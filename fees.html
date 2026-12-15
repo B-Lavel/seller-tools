@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Free browser-only seller tools: price and margin, VAT, quote maker, marketplace fee comparison. KO EN JA."><title>Fees</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="l" id="l"></div><p><a id="back"></a></p><h1 id="h"></h1><p id="ex"></p>
+<label id="lp" for="price"></label><input id="price" type="number" min="0" step="any" value="20000">
+<table><thead><tr><th id="tm"></th><th id="tf" style="width:90px"></th><th id="tx" style="width:100px"></th><th id="tn" class="r" style="width:100px"></th></tr></thead><tbody id="rows"></tbody></table>
+<button id="add"></button><small id="ai"></small>
+<script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;document.title=s.fee;
+$('l').innerHTML=langLinks();$('h').textContent=s.fee;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;$('ex').textContent=s.example;
+[['lp','sprice'],['tm','market'],['tf','feepct'],['tx','fixed'],['tn','net'],['add','addm']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
+function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
+function addRow(n,p,x){var tr=document.createElement('tr');tr.innerHTML='<td><input class="n" value="'+n+'"></td><td><input class="f" type="number" min="0" step="any" value="'+p+'"></td><td><input class="x" type="number" min="0" value="'+x+'"></td><td class="r a"></td>';tr.oninput=calc;$('rows').appendChild(tr);calc()}
+function calc(){var pr=parseFloat($('price').value)||0;[].forEach.call($('rows').children,function(tr){var o=Calc2.payout(pr,parseFloat(tr.querySelector('.f').value)||0,parseFloat(tr.querySelector('.x').value)||0);tr.querySelector('.a').textContent=f(o.net)})}
+$('price').oninput=calc;$('add').onclick=function(){addRow('',0,0)};addRow(s.mine+' A',10,0);addRow(s.mine+' B',5.5,0);addRow(s.mine+' C',12,300);
+</script></body></html>

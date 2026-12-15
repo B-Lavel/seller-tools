@@ -1,10 +1,10 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Free browser-only seller tools: price and margin, VAT, quote maker, marketplace fee comparison. KO EN JA.">
 <title>Free Seller Tools</title>
 <style>body{font-family:system-ui,'Malgun Gothic',sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#222}a{color:#1a5fb4}.card{border:1px solid #ddd;border-radius:8px;padding:16px;margin:16px 0}.l{float:right;font-size:14px}small{color:#777}</style></head>
 <body><div class="l" id="l"></div><h1 id="h"></h1><p id="t"></p>
-<div class="card"><a id="a" href="price.html"></a><p id="d"></p></div><small id="ai"></small>
-<script src="i18n.js"></script><script>
+<div class="card"><a id="a" href="price.html"></a><p id="d"></p></div><div id="more"></div><small id="ai"></small>
+<script src="i18n.js"></script><script src="i18n2.js"></script><script>
 var L=lang(),s=T[L];document.documentElement.lang=L;document.title=s.site;
 document.getElementById('l').innerHTML=langLinks();document.getElementById('h').textContent=s.site;document.getElementById('t').textContent=s.tag;
-var a=document.getElementById('a');a.textContent=s.tool1;a.href='price.html?lang='+L;document.getElementById('d').textContent=s.tool1d;document.getElementById('ai').textContent=s.ai;
+var a=document.getElementById('a');a.textContent=s.tool1;a.href='price.html?lang='+L;document.getElementById('d').textContent=s.tool1d;document.getElementById('ai').textContent=s.ai;document.getElementById('more').innerHTML=[['vat.html','vat','vatd'],['quote.html','quote','quoted'],['fees.html','fee','feed']].map(function(x){return '<div class="card"><a href="'+x[0]+'?lang='+L+'">'+s[x[1]]+'</a><p>'+s[x[2]]+'</p></div>'}).join('');
 </script></body></html>

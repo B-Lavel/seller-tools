@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://b-lavel.github.io/seller-tools/sitemap.xml

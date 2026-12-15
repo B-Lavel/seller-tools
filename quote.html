@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Free browser-only seller tools: price and margin, VAT, quote maker, marketplace fee comparison. KO EN JA."><title>Quote</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="l noprint" id="l"></div><p class="noprint"><a id="back"></a></p><h1 id="h"></h1>
+<label id="lto"></label><input id="to"><label id="lfrom"></label><input id="from"><label id="ld"></label><input id="date" type="date">
+<table><thead><tr><th id="thi"></th><th id="thq" style="width:70px"></th><th id="thu" style="width:110px"></th><th id="thl" class="r" style="width:110px"></th><th class="noprint"></th></tr></thead><tbody id="rows"></tbody></table>
+<button class="noprint" id="add"></button>
+<label id="lr" class="noprint"></label><input id="rate" class="noprint" type="number" min="0" step="any" value="10">
+<div id="out"></div><label id="ln"></label><input id="note"><p id="qv"></p>
+<button class="noprint" id="pr"></button><small class="noprint" id="ai"></small>
+<script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;document.title=s.quote;
+$('l').innerHTML=langLinks();$('h').textContent=s.qh;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;
+[['lto','qto'],['lfrom','qfrom'],['ld','qdate'],['thi','item'],['thq','qty'],['thu','unit'],['thl','line'],['add','add'],['lr','rate'],['ln','qnote'],['qv','qv'],['pr','print']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
+$('date').value=new Date().toISOString().slice(0,10);
+function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
+function addRow(n,q,p){var tr=document.createElement('tr');tr.innerHTML='<td><input class="n" value="'+n+'"></td><td><input class="q" type="number" min="0" value="'+q+'"></td><td><input class="p" type="number" min="0" value="'+p+'"></td><td class="r a">0</td><td class="noprint"><button type="button" style="margin:0;padding:4px 8px">'+s.del+'</button></td>';
+ tr.querySelector('button').onclick=function(){tr.remove();calc()};tr.oninput=calc;$('rows').appendChild(tr);calc()}
+function calc(){var items=[].map.call($('rows').children,function(tr){return{name:tr.querySelector('.n').value,qty:parseFloat(tr.querySelector('.q').value)||0,price:parseFloat(tr.querySelector('.p').value)||0}});
+ var q=Calc2.quote(items,parseFloat($('rate').value)||0);[].forEach.call($('rows').children,function(tr,i){tr.querySelector('.a').textContent=f(q.rows[i].amount)});
+ $('out').innerHTML='<div class="card"><div style="display:flex;justify-content:space-between"><span>'+s.supply+'</span><b>'+f(q.supply)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.vatv+'</span><b>'+f(q.vat)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.total+'</span><b>'+f(q.total)+'</b></div></div>'}
+$('add').onclick=function(){addRow('',1,0)};$('rate').oninput=calc;$('pr').onclick=function(){window.print()};addRow('',1,0);
+</script></body></html>
