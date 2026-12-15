@@ -12,7 +12,7 @@ var X = {
   qh:'見積書',qto:'宛先',qfrom:'発行者',qdate:'見積日',item:'品目',qty:'数量',unit:'単価',line:'金額',add:'品目を追加',del:'削除',print:'印刷 / PDF保存',qnote:'備考',qv:'有効期限は見積日から14日間です。',
   market:'販売先',feepct:'手数料率 (%)',fixed:'1件あたり固定費',net:'受取額',sprice:'販売価格',addm:'販売先を追加',example:'以下の手数料率は例です。各販売先で確認して書き換えてください。',mine:'自社ショップ'}};
 Object.keys(X).forEach(function(k){for(var p in X[k])T[k][p]=X[k][p];});
-var Y={ko:{cnt:'글자 수 세기',cntd:'상품명·제목·소개글의 글자 수와 바이트를 셉니다.',ph:'여기에 글을 붙여 넣으세요',c1:'글자 수(공백 포함)',c2:'글자 수(공백 제외)',c3:'바이트(UTF-8)',c4:'바이트(한글 2바이트 방식)',c5:'단어 수',c6:'줄 수'},
-en:{cnt:'Character Counter',cntd:'Count characters and bytes for titles and descriptions.',ph:'Paste your text here',c1:'Characters (with spaces)',c2:'Characters (no spaces)',c3:'Bytes (UTF-8)',c4:'Bytes (2 per Korean char)',c5:'Words',c6:'Lines'},
-ja:{cnt:'文字数カウント',cntd:'タイトルや説明文の文字数とバイト数を数えます。',ph:'ここに文章を貼り付けてください',c1:'文字数(空白含む)',c2:'文字数(空白除く)',c3:'バイト(UTF-8)',c4:'バイト(全角2バイト方式)',c5:'単語数',c6:'行数'}};
+var Y={ko:{roas:'손익분기 ROAS 계산기',roasd:'광고비를 써도 손해가 없는 최소 ROAS를 구합니다.',cnt:'글자 수 세기',cntd:'상품명·제목·소개글의 글자 수와 바이트를 셉니다.',ph:'여기에 글을 붙여 넣으세요',c1:'글자 수(공백 포함)',c2:'글자 수(공백 제외)',c3:'바이트(UTF-8)',c4:'바이트(한글 2바이트 방식)',c5:'단어 수',c6:'줄 수'},
+en:{roas:'Break-even ROAS Calculator',roasd:'Find the minimum ROAS where ads still break even.',cnt:'Character Counter',cntd:'Count characters and bytes for titles and descriptions.',ph:'Paste your text here',c1:'Characters (with spaces)',c2:'Characters (no spaces)',c3:'Bytes (UTF-8)',c4:'Bytes (2 per Korean char)',c5:'Words',c6:'Lines'},
+ja:{roas:'損益分岐ROAS計算',roasd:'広告費をかけても赤字にならない最低ROASを計算します。',cnt:'文字数カウント',cntd:'タイトルや説明文の文字数とバイト数を数えます。',ph:'ここに文章を貼り付けてください',c1:'文字数(空白含む)',c2:'文字数(空白除く)',c3:'バイト(UTF-8)',c4:'バイト(全角2バイト方式)',c5:'単語数',c6:'行数'}};
 Object.keys(Y).forEach(function(k){for(var p in Y[k])T[k][p]=Y[k][p];});
