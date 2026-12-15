@@ -1,0 +1,17 @@
+name: 메뉴 사진 문의
+description: 카페·음식점 메뉴 사진/홍보 이미지 문의 (내용은 공개됩니다. 전화번호·주소는 적지 마세요)
+title: "[메뉴사진 문의] "
+body:
+  - type: input
+    attributes:
+      label: 메뉴 이름
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: 쓸 곳
+      options: [배달앱, 인스타그램, 매장 포스터, 기타]
+  - type: textarea
+    attributes:
+      label: 원하는 분위기와 요청
+      description: 예) 따뜻한 느낌, 정사각형, 가격 글자는 제가 알려 드릴게요
