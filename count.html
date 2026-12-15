@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Free browser-only seller tools: price and margin, VAT, quote maker, marketplace fee comparison, character counter. KO EN JA."><title>Counter</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="l" id="l"></div><p><a id="back"></a></p><h1 id="h"></h1>
+<textarea id="t" rows="8" style="width:100%;font-size:16px;padding:8px;box-sizing:border-box"></textarea><div id="out"></div><small id="ai"></small>
+<script src="calc3.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;document.title=s.cnt;
+$('l').innerHTML=langLinks();$('h').textContent=s.cnt;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;$('t').placeholder=s.ph;
+function show(){var c=Calc3.count($('t').value);$('out').innerHTML=[['c1',c.chars],['c2',c.noSpace],['c3',c.utf8],['c4',c.euc],['c5',c.words],['c6',c.lines]].map(function(x){return '<div><span>'+s[x[0]]+'</span><b>'+x[1]+'</b></div>'}).join('')}
+$('t').oninput=show;show();
+</script></body></html>
