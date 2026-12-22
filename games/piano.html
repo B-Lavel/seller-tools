@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI 피아노</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;background:linear-gradient(#1b1030,#0b0618);color:#fff;font-family:system-ui,'Malgun Gothic',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#title{font-size:30px;font-weight:900;color:#ffe066;margin-bottom:6px}
+#hint{font-size:16px;opacity:.85;margin-bottom:22px;min-height:22px}
+#notes{height:190px;width:92%;max-width:440px;position:relative;overflow:hidden;margin-bottom:10px}
+.fall{position:absolute;width:11.5%;border-radius:8px;opacity:.9;bottom:0;animation:up 2.2s linear forwards}
+@keyframes up{from{transform:translateY(0);opacity:.95}to{transform:translateY(-190px);opacity:0}}
+#kb{display:flex;gap:6px;width:92%;max-width:440px;height:260px}
+.key{flex:1;border-radius:0 0 12px 12px;background:#fff;color:#222;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-weight:800;font-size:18px;transition:transform .05s,background .1s;box-shadow:0 6px 0 #aaa}
+.key.on{transform:translateY(6px);box-shadow:0 0 0 #aaa}
+#count{margin-top:18px;font-size:18px;opacity:.9}
+#count b{color:#ffe066}
+</style></head><body>
+<div id="title">AI 피아노</div>
+<div id="hint">건반을 눌러 보세요</div>
+<div id="notes"></div>
+<div id="kb"></div>
+<div id="count">누른 음 <b id="n">0</b></div>
+<script>
+const NOTES=[['도',261.63,'#ff6b6b'],['레',293.66,'#ffa94d'],['미',329.63,'#ffe066'],['파',349.23,'#69db7c'],['솔',392.0,'#4dabf7'],['라',440.0,'#9775fa'],['시',493.88,'#f783ac'],['도',523.25,'#ff6b6b']];
+let ctx=null,cnt=0;
+const kb=document.getElementById('kb'),nt=document.getElementById('notes'),nEl=document.getElementById('n');
+function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)()}if(ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f){
+ const c=audio(),t=c.currentTime,g=c.createGain();g.connect(c.destination);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.3);
+ [[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+1.4)});
+}
+function play(i){
+ tone(NOTES[i][1]);cnt++;nEl.textContent=cnt;
+ const k=kb.children[i];k.classList.add('on');setTimeout(()=>k.classList.remove('on'),140);
+ const d=document.createElement('div');d.className='fall';d.style.left=(i*12.5+.5)+'%';d.style.height='34px';d.style.background=NOTES[i][2];nt.appendChild(d);setTimeout(()=>d.remove(),2300);
+}
+NOTES.forEach((n,i)=>{const k=document.createElement('div');k.className='key';k.textContent=n[0];k.addEventListener('pointerdown',e=>{e.preventDefault();play(i)});kb.appendChild(k)});
+const KEYS='asdfghjk';addEventListener('keydown',e=>{if(e.repeat)return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)play(i)});
+window.__play=play;window.__count=()=>cnt;
+</script></body></html>

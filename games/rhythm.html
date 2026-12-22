@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>AI 리듬 탭</title>
+<style>
+html,body{margin:0;height:100%;background:#12162b;color:#fff;font-family:"Malgun Gothic",sans-serif;overflow:hidden;touch-action:manipulation}
+#wrap{max-width:450px;margin:0 auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{margin:0 0 6px;font-size:26px;color:#ffe066}
+#hud{display:flex;justify-content:space-between;width:340px;font-size:15px;margin-bottom:8px}
+#hud b{color:#ffe066}
+canvas{background:#1b2040;border-radius:12px}
+#msg{margin-top:10px;font-size:15px;color:#9fe7ff;height:20px}
+</style></head><body><div id="wrap">
+<h1>AI 리듬 탭</h1>
+<div id="hud"><span>점수 <b id="sc">0</b></span><span>콤보 <b id="cb">0</b></span><span>최고 <b id="bs">0</b></span></div>
+<canvas id="c" width="340" height="460"></canvas>
+<div id="msg">아래 줄에 닿을 때 칸을 누르세요</div>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=340,H=460,LY=400,LW=W/4;
+const COL=['#ff6b6b','#ffd93d','#6bcb77','#4d96ff'];
+let notes=[],score=0,combo=0,best=+(localStorage.rhythmBest||0),t=0,run=false,over=false,spawnAt=0,flash=[0,0,0,0],fb=null,miss=0,LIFE=5;
+let seq=0;
+const hit=document.getElementById('sc');
+function ui(){document.getElementById('sc').textContent=score;document.getElementById('cb').textContent=combo;document.getElementById('bs').textContent=best}
+function reset(){notes=[];score=0;combo=0;t=0;miss=0;over=false;run=true;spawnAt=30;seq=0;ui()}
+function speed(){return 3+Math.min(3,score/400)}
+function step(){
+  if(!run)return;
+  t++;
+  if(t>=spawnAt){const lane=Math.floor(Math.random()*4);notes.push({l:lane,y:-20});spawnAt=t+Math.max(16,42-Math.floor(score/60))}
+  for(const n of notes)n.y+=speed();
+  for(let i=notes.length-1;i>=0;i--){if(notes[i].y>LY+34){notes.splice(i,1);miss++;combo=0;fb={t:'놓침',c:'#ff8a8a',k:30};if(miss>=LIFE)end();ui()}}
+  for(let i=0;i<4;i++)if(flash[i]>0)flash[i]--;
+  if(fb&&--fb.k<=0)fb=null;
+}
+function end(){run=false;over=true;if(score>best){best=score;localStorage.rhythmBest=best}ui()}
+function tap(l){
+  if(over||!run){reset();return}
+  flash[l]=8;
+  let bi=-1,bd=1e9;
+  notes.forEach((n,i)=>{if(n.l===l){const d=Math.abs(n.y-LY);if(d<bd){bd=d;bi=i}}});
+  if(bi>=0&&bd<=34){notes.splice(bi,1);combo++;const g=bd<=14;score+=(g?30:15)+Math.min(combo,20);fb={t:g?'완벽!':'좋아요',c:g?'#ffe066':'#9fe7ff',k:30}}
+  else{combo=0;fb={t:'빗나감',c:'#ff8a8a',k:30}}
+  ui();
+}
+function draw(){
+  x.clearRect(0,0,W,H);
+  for(let i=0;i<4;i++){x.fillStyle=flash[i]>0?'rgba(255,255,255,.18)':(i%2?'rgba(255,255,255,.03)':'rgba(255,255,255,.06)');x.fillRect(i*LW,0,LW,H)}
+  x.fillStyle='#fff';x.globalAlpha=.7;x.fillRect(0,LY-2,W,4);x.globalAlpha=1;
+  for(let i=0;i<4;i++){x.strokeStyle=COL[i];x.lineWidth=3;x.strokeRect(i*LW+8,LY+14,LW-16,34)}
+  for(const n of notes){x.fillStyle=COL[n.l];x.beginPath();x.roundRect(n.l*LW+10,n.y-14,LW-20,28,8);x.fill()}
+  x.fillStyle='#fff';x.font='bold 15px Malgun Gothic';x.textAlign='center';
+  for(let i=0;i<LIFE;i++){x.globalAlpha=i<LIFE-miss?1:.2;x.fillText('♥',14+i*18,22)}x.globalAlpha=1;
+  if(fb){x.fillStyle=fb.c;x.font='bold 24px Malgun Gothic';x.fillText(fb.t,W/2,LY-60)}
+  if(!run&&!over){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,W,H);x.fillStyle='#ffe066';x.font='bold 28px Malgun Gothic';x.fillText('눌러서 시작',W/2,H/2)}
+  if(over){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#ff8a8a';x.font='bold 28px Malgun Gothic';x.fillText('끝!',W/2,H/2-30);x.fillStyle='#fff';x.font='bold 22px Malgun Gothic';x.fillText('점수 '+score,W/2,H/2+4);x.font='16px Malgun Gothic';x.fillText('눌러서 다시 하기',W/2,H/2+40)}
+}
+function loop(){if(!window.__manual)step();draw();requestAnimationFrame(loop)}
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();tap(Math.min(3,Math.max(0,Math.floor((e.clientX-r.left)/r.width*4))));e.preventDefault()});
+window.__tap=tap;window.__step=n=>{for(let i=0;i<n;i++)step()};window.__state=()=>({run,over,score,combo,miss,notes:notes.map(n=>({l:n.l,y:n.y}))});
+ui();loop();
+</script></body></html>

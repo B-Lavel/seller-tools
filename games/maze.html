@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>AI 미로 탈출</title>
+<style>
+html,body{margin:0;height:100%;background:#101a2b;color:#fff;font-family:"Malgun Gothic",sans-serif;overflow:hidden;touch-action:manipulation}
+#wrap{max-width:450px;margin:0 auto;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+h1{margin:0 0 6px;font-size:26px;color:#ffe066}
+#hud{display:flex;justify-content:space-between;width:340px;font-size:15px;margin-bottom:8px}
+#hud b{color:#ffe066}
+canvas{background:#0b1220;border-radius:10px}
+#msg{margin-top:10px;font-size:15px;color:#9fe7ff;height:20px}
+button{margin-top:8px;padding:8px 22px;font-size:16px;font-weight:bold;border:0;border-radius:10px;background:#ffd93d;color:#222}
+</style></head><body><div id="wrap">
+<h1>AI 미로 탈출</h1>
+<div id="hud"><span>탐색한 칸 <b id="ex">0</b></span><span>길 길이 <b id="pl">0</b></span><span>미로 <b id="n">1</b></span></div>
+<canvas id="c" width="340" height="340"></canvas>
+<div id="msg">버튼을 누르면 AI가 출구를 찾아요</div>
+<button id="go">새 미로 · 길 찾기</button>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const N=17,S=340/N; // 17x17 칸(벽 포함), 통로는 홀수 칸
+let g,seed=7,mazeNo=1,order=[],path=[],t=0,phase='idle',vis=null,pathShown=0;
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function build(){
+  g=Array.from({length:N},()=>Array(N).fill(1));
+  const st=[[1,1]];g[1][1]=0;
+  while(st.length){
+    const [cx,cy]=st[st.length-1];
+    const d=[[2,0],[-2,0],[0,2],[0,-2]].sort(()=>rnd()-.5).filter(([dx,dy])=>{const nx=cx+dx,ny=cy+dy;return nx>0&&ny>0&&nx<N-1&&ny<N-1&&g[ny][nx]===1});
+    if(!d.length){st.pop();continue}
+    const [dx,dy]=d[0];g[cy+dy/2][cx+dx/2]=0;g[cy+dy][cx+dx]=0;st.push([cx+dx,cy+dy]);
+  }
+}
+function solve(){ // 너비 우선 탐색: 퍼져 나가는 순서와 최단 길을 기록
+  const prev=Array.from({length:N},()=>Array(N).fill(null));const seen=Array.from({length:N},()=>Array(N).fill(false));
+  const q=[[1,1]];seen[1][1]=true;order=[];
+  while(q.length){
+    const [cx,cy]=q.shift();order.push([cx,cy]);
+    if(cx===N-2&&cy===N-2)break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(g[ny][nx]===0&&!seen[ny][nx]){seen[ny][nx]=true;prev[ny][nx]=[cx,cy];q.push([nx,ny])}}
+  }
+  path=[];let p=[N-2,N-2];while(p){path.push(p);p=prev[p[1]][p[0]]}path.reverse();
+}
+function reset(){build();solve();t=0;pathShown=0;phase='explore';vis=Array.from({length:N},()=>Array(N).fill(0));ui()}
+function ui(){document.getElementById('ex').textContent=Math.min(t,order.length);document.getElementById('pl').textContent=phase==='path'||phase==='done'?pathShown:0;document.getElementById('n').textContent=mazeNo;
+ document.getElementById('msg').textContent=phase==='idle'?'버튼을 누르면 AI가 출구를 찾아요':phase==='explore'?'AI가 사방으로 퍼지며 찾는 중...':phase==='path'?'가장 짧은 길을 그리는 중!':'출구 발견! 길 '+path.length+'칸'}
+function step(){
+  if(phase==='explore'){t+=2;for(let i=0;i<Math.min(t,order.length);i++)vis[order[i][1]][order[i][0]]=1;if(t>=order.length){t=order.length;phase='path'}}
+  else if(phase==='path'){pathShown+=2;if(pathShown>=path.length){pathShown=path.length;phase='done'}}
+  ui();
+}
+function draw(){
+  x.clearRect(0,0,340,340);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    if(g&&g[j][i]===1){x.fillStyle='#2b3a55';x.fillRect(i*S,j*S,S,S)}
+    else if(g&&vis&&vis[j][i]){const k=order.findIndex(o=>o[0]===i&&o[1]===j);const h=200+((k/order.length)*140)|0;x.fillStyle=`hsl(${h},70%,40%)`;x.fillRect(i*S+1,j*S+1,S-2,S-2)}
+  }
+  if(g){x.fillStyle='#6bcb77';x.fillRect(1*S+3,1*S+3,S-6,S-6);x.fillStyle='#ff6b6b';x.fillRect((N-2)*S+3,(N-2)*S+3,S-6,S-6)}
+  if(phase==='path'||phase==='done'){x.fillStyle='#ffe066';for(let i=0;i<pathShown;i++){const p=path[i];x.fillRect(p[0]*S+5,p[1]*S+5,S-10,S-10)}}
+  if(phase==='idle'){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,340,340);x.fillStyle='#ffe066';x.font='bold 24px Malgun Gothic';x.textAlign='center';x.fillText('아래 버튼을 눌러요',170,175)}
+}
+function loop(){if(!window.__manual)step();draw();requestAnimationFrame(loop)}
+document.getElementById('go').onclick=()=>{if(phase!=='idle'){mazeNo++}reset()};
+window.__go=()=>document.getElementById('go').click();window.__step=n=>{for(let i=0;i<n;i++)step()};
+window.__state=()=>({phase,t,exp:order.length,path:path.length,shown:pathShown,mazeNo});
+loop();
+</script></body></html>

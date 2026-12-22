@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>AI 점프 러너</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
+body{margin:0;background:#10202e;color:#fff;font-family:system-ui,'Malgun Gothic',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#title{font-size:28px;font-weight:900;color:#ffe066;margin-bottom:8px}
+#hud{width:92%;max-width:440px;display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin-bottom:8px}
+#hud b{color:#ffe066}
+canvas{width:92%;max-width:440px;background:linear-gradient(#1d3b5a,#2f6b8f 70%,#e8c98a 70%);border-radius:14px;display:block}
+#msg{margin-top:14px;font-size:18px;min-height:26px;opacity:.9}
+</style></head><body>
+<div id="title">AI 점프 러너</div>
+<div id="hud"><span>점수 <b id="sc">0</b></span><span>속도 <b id="sp">1.0</b>x</span><span>최고 <b id="bs">0</b></span></div>
+<canvas id="c" width="440" height="300"></canvas>
+<div id="msg">화면을 누르면 점프! (눌러서 시작)</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+const GY=210,W=440;
+let run=false,over=false,score=0,speed=1,t=0,best=+(localStorage.getItem('runBest')||0);
+let p={y:GY,vy:0,on:true},obs=[],nextSpawn=60,clouds=[{x:80,y:50},{x:300,y:80}];
+document.getElementById('bs').textContent=best;
+function reset(){score=0;speed=1;t=0;obs=[];nextSpawn=70;p={y:GY,vy:0,on:true};over=false;run=true;document.getElementById('msg').textContent='점프! 장애물을 피하세요'}
+function jump(){if(!run){reset();return}if(p.on){p.vy=-11.5;p.on=false}}
+function step(){
+ if(!run)return;
+ t++;speed=1+Math.min(1.6,score/400);
+ p.vy+=0.62;p.y+=p.vy;if(p.y>=GY){p.y=GY;p.vy=0;p.on=true}
+ nextSpawn--;if(nextSpawn<=0){const h=26+Math.random()*26,w=22+Math.random()*16;obs.push({x:W+10,w,h,k:Math.random()<.5?0:1});nextSpawn=Math.max(38,(75+Math.random()*55)/speed)}
+ obs.forEach(o=>o.x-=4.2*speed);obs=obs.filter(o=>o.x+o.w>-10);
+ score+=0.35*speed;
+ const px=70,pw=26,ph=30;
+ for(const o of obs){if(px+pw-4>o.x&&px+4<o.x+o.w&&p.y>GY-o.h+2-0){die();break}}
+ document.getElementById('sc').textContent=Math.floor(score);document.getElementById('sp').textContent=speed.toFixed(1);
+}
+function die(){run=false;over=true;shake=0;const s=Math.floor(score);if(s>best){best=s;localStorage.setItem('runBest',best);document.getElementById('bs').textContent=best}
+ document.getElementById('msg').textContent='부딪혔어요! 점수 '+s+' (눌러서 다시)'}
+function draw(){
+ g.clearRect(0,0,W,300);
+ g.fillStyle='rgba(255,255,255,.55)';clouds.forEach(c=>{c.x-=0.3;if(c.x<-60)c.x=W+40;g.beginPath();g.ellipse(c.x,c.y,34,12,0,0,7);g.fill()});
+ g.fillStyle='#e8c98a';g.fillRect(0,GY+30,W,300-GY-30);
+ g.fillStyle='#c9a35a';for(let i=0;i<12;i++){g.fillRect(((i*60-t*4*speed)%(W+60)+W+60)%(W+60)-30,GY+44,26,4)}
+ obs.forEach(o=>{const y0=GY+30-o.h;if(o.k===0){g.fillStyle='#2fa84f';g.fillRect(o.x+o.w/2-5,y0,10,o.h);g.fillRect(o.x,y0+o.h*.3,o.w/2,8);g.fillRect(o.x+o.w/2,y0+o.h*.5,o.w/2,8);g.fillRect(o.x,y0+o.h*.3-10,8,12);g.fillRect(o.x+o.w-8,y0+o.h*.5-10,8,12)}else{g.fillStyle='#ff6b6b';g.fillRect(o.x,y0,o.w,o.h);g.fillStyle='#ff9a9a';g.fillRect(o.x+3,y0+3,o.w-6,5)}});
+ const py=p.y;g.save();if(over){g.translate((Math.random()-.5)*8*Math.max(0,1-shake/18),0);shake++}
+ g.font='34px serif';g.textBaseline='bottom';g.fillText('🤖',64,py+34);g.restore();
+ if(over){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,W,300)}
+ if(!run&&!over){g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,0,W,300);g.fillStyle='#ffe066';g.font='900 34px system-ui,Malgun Gothic';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('눌러서 시작',W/2,150);g.textAlign='left'}
+}
+let shake=0;
+function loop(){if(!window.__manual)step();draw();requestAnimationFrame(loop)}
+addEventListener('pointerdown',e=>{e.preventDefault();jump()});addEventListener('keydown',e=>{if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault();jump()}});
+loop();
+window.__jump=jump;window.__state=()=>({run,over,score:Math.floor(score),speed:+speed.toFixed(2),obs:obs.map(o=>({x:Math.round(o.x),w:Math.round(o.w),h:Math.round(o.h)})),onGround:p.on});window.__step=(n)=>{for(let i=0;i<n;i++)step();draw()};
+</script></body></html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>반응속도 테스트</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;font-family:system-ui,'Malgun Gothic',sans-serif;color:#fff;background:#111}
+#pad{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:background .08s;background:#c0392b}
+#pad.wait{background:#c0392b}
+#pad.go{background:#27ae60}
+#pad.idle{background:#2c3e50}
+#pad.early{background:#8e44ad}
+#big{font-size:44px;font-weight:900;line-height:1.3}
+#sub{font-size:22px;margin-top:14px;opacity:.9;min-height:60px}
+#stat{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:space-around;font-size:18px;font-weight:700}
+#stat b{color:#ffe066}
+#hist{position:fixed;bottom:20px;left:0;right:0;text-align:center;font-size:18px;opacity:.9}
+</style></head><body>
+<div id="stat"><span>시도 <b id="n">0</b></span><span>이번 <b id="cur">-</b></span><span>최고 <b id="best">-</b></span><span>평균 <b id="avg">-</b></span></div>
+<div id="pad" class="idle"><div id="big">반응속도 테스트</div><div id="sub">화면이 초록색으로 바뀌면 바로 누르세요.<br>지금 눌러서 시작</div></div>
+<div id="hist"></div>
+<script>
+const pad=document.getElementById('pad'),big=document.getElementById('big'),sub=document.getElementById('sub'),nEl=document.getElementById('n'),cur=document.getElementById('cur'),bestEl=document.getElementById('best'),avgEl=document.getElementById('avg'),hist=document.getElementById('hist');
+let state='idle',tmr=null,t0=0,res=[],best=+(localStorage.getItem('rtBest')||0)||null;
+if(best)bestEl.textContent=best+'ms';
+function rating(ms){return ms<200?'번개처럼 빠름!':ms<250?'아주 빠름':ms<300?'빠른 편':ms<400?'보통':'조금 느림'}
+function arm(){state='wait';pad.className='wait';big.textContent='기다리세요...';sub.textContent='초록색이 되면 누르기';clearTimeout(tmr);tmr=setTimeout(go,1200+Math.random()*2600)}
+function go(){state='go';pad.className='go';big.textContent='지금!';sub.textContent='';t0=performance.now()}
+function press(){
+ if(state==='idle'||state==='done'||state==='early'){arm();return}
+ if(state==='wait'){clearTimeout(tmr);state='early';pad.className='early';big.textContent='너무 빨라요!';sub.textContent='눌러서 다시 시작';return}
+ if(state==='go'){const ms=Math.round(performance.now()-t0);fin(ms)}
+}
+function fin(ms){state='done';res.push(ms);pad.className='idle';big.textContent=ms+'ms';sub.innerHTML=rating(ms)+'<br>눌러서 다시';cur.textContent=ms+'ms';nEl.textContent=res.length;
+ if(!best||ms<best){best=ms;localStorage.setItem('rtBest',best);bestEl.textContent=best+'ms'}
+ avgEl.textContent=Math.round(res.reduce((a,b)=>a+b,0)/res.length)+'ms';hist.textContent=res.slice(-5).join('  ·  ')+' ms'}
+pad.addEventListener('pointerdown',press);
+window.__press=press;window.__state=()=>state;window.__fin=fin;
+</script></body></html>
