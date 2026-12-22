@@ -37,7 +37,7 @@ body.play{background:#fff;overflow:hidden}.play .wrap{display:block;padding:0;ma
 <div class="t"><label>몇 점부터<input id="s1" type="number" inputmode="numeric" min="1" max="999"></label><label>쿠폰<input id="p1" maxlength="20"></label></div>
 <label>점수가 모자라면<input id="p2" maxlength="20"></label></fieldset>
 <label class="chk"><input id="o" type="checkbox">한 폰에서 하루 한 번만 하기</label>
-<div><button type="button" id="link">손님용 주소 복사</button></div><p id="msg" role="status"></p>
+<div><button type="button" id="link">손님용 주소 복사</button> <button type="button" class="s" id="qr">QR 안내판 만들기</button></div><p id="msg" role="status"></p>
 <p class="note">이 화면은 견본입니다. 넣은 내용은 저장되거나 어디로 보내지지 않고, 손님용 주소 안에만 담깁니다.</p>
 <p class="note">쿠폰은 운이 아니라 점수로만 정해집니다. 하루 한 번 제한은 인터넷 기록을 지우면 풀리니, 비싼 경품은 매장 태블릿에서 직원과 함께 쓰세요. 게임은 AI(Claude)가 만들었습니다.</p>
 <p class="note"><a href="roulette.html">이벤트 룰렛도 돌려 보기</a></p>
@@ -50,11 +50,12 @@ body.play{background:#fff;overflow:hidden}.play .wrap{display:block;padding:0;ma
 const $=i=>document.getElementById(i),DEF={n:'초록길 카페',k:'cup',c:'#1f7a4d',s:[40,20],p:['아메리카노 1잔','쿠키 1개','다음에 500원 할인'],o:false};
 const NAME={cup:['커피','를'],bun:['빵','을'],flower:['꽃','을'],leg:['치킨','을']},SEC=20;let cfg=JSON.parse(JSON.stringify(DEF)),play=false;
 const str=(v,m,d)=>typeof v==='string'?v.slice(0,m):d,num=(v,d)=>Number.isFinite(+v)&&+v>=1?Math.min(999,Math.round(+v)):d;
+const pack=c=>[c.n,c.k,c.c.slice(1),...c.s,...c.p,+c.o],unpack=a=>Array.isArray(a)?{n:a[0],k:a[1],c:'#'+a[2],s:a.slice(3,5),p:a.slice(5,8),o:a[8]}:a;
 function clean(o){o=o&&typeof o==='object'?o:{};const s=Array.isArray(o.s)?o.s:[],p=Array.isArray(o.p)?o.p:[];return{n:str(o.n,16,DEF.n),k:Object.hasOwn(NAME,o.k)?o.k:DEF.k,c:/^#[0-9a-f]{6}$/i.test(o.c)?o.c:DEF.c,s:[num(s[0],DEF.s[0]),num(s[1],DEF.s[1])],p:DEF.p.map((d,i)=>str(p[i],20,d)),o:!!o.o}}
 const enc=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(h,t,a)=>'rgb('+rgb(h).map((v,i)=>Math.round(v+(t[i]-v)*a)).join(',')+')';
 function lum(h){const l=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*l[0]+.7152*l[1]+.0722*l[2]}
-if(location.hash.length>2){try{cfg=clean(dec(location.hash.slice(1)));play=true;document.body.classList.add('play')}catch(e){}}
+if(location.hash.length>2){try{cfg=clean(unpack(dec(location.hash.slice(1))));play=true;document.body.classList.add('play')}catch(e){}}
 // 화면과 크기
 const cv=$('cv'),g=cv.getContext('2d');let W=380,H=640,phase='menu',items=[],fx=[],score=0,left=SEC,bx=190,tx=190,spawn=0,combo=0,last=0,shake=0,squash=0,keys={};
 function fit(){const r=$('stage').getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);bx=tx=Math.min(bx,W-50)}
@@ -99,7 +100,8 @@ function paint(){const r=document.documentElement.style;r.setProperty('--c',cfg.
 const F=['n','k','c','s0','s1','p0','p1','p2','o'];function fill(){$('n').value=cfg.n;$('k').value=cfg.k;$('c').value=cfg.c;$('s0').value=cfg.s[0];$('s1').value=cfg.s[1];cfg.p.forEach((v,i)=>$('p'+i).value=v);$('o').checked=cfg.o}
 function read(){cfg=clean({n:$('n').value.trim(),k:$('k').value,c:$('c').value,s:[$('s0').value,$('s1').value],p:[0,1,2].map(i=>$('p'+i).value.trim()),o:$('o').checked});const bad=cfg.s[0]<=cfg.s[1];$('msg').textContent=bad?'위 쿠폰의 점수가 아래 쿠폰보다 높아야 해요.':'';paint();if(phase!=='play')menu();return!bad}
 F.forEach(i=>$(i).addEventListener('input',read));
-$('link').onclick=async()=>{if(!read())return;const u=location.href.split('#')[0]+'#'+enc(cfg);try{await navigator.clipboard.writeText(u);$('msg').textContent='복사했어요. 새 창에 붙여 넣으면 손님 화면이 열립니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 이 주소를 직접 복사하세요: '+u}};
+$('link').onclick=async()=>{if(!read())return;const u=location.href.split('#')[0]+'#'+enc(pack(cfg));try{await navigator.clipboard.writeText(u);$('msg').textContent='복사했어요. 새 창에 붙여 넣으면 손님 화면이 열립니다.'}catch(e){$('msg').textContent='복사가 막혀 있어요. 이 주소를 직접 복사하세요: '+u}};
+$('qr').onclick=()=>{if(!read())return;const b=location.href.split('#')[0],[a]=NAME[cfg.k];location.href='qr-poster.html#'+enc({u:b+'#'+enc(pack(cfg)),n:cfg.n,c:cfg.c,h:a+' 받고 쿠폰 받으세요'})};
 $('go').onclick=start;$('again').onclick=start;let ht;const hold=$('hold'),off=()=>{clearTimeout(ht);hold.classList.remove('on')},on=()=>{off();hold.classList.add('on');ht=setTimeout(()=>{off();cur.used=true;if(play&&cfg.o)store(cur);result(cur)},1500)};
 hold.onpointerdown=on;hold.onpointerup=hold.onpointerleave=hold.onpointercancel=off;hold.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();on()}};hold.onkeyup=hold.onblur=off;hold.oncontextmenu=e=>e.preventDefault();
 const mv=e=>{if(phase==='play')tx=e.clientX-$('stage').getBoundingClientRect().left};$('stage').addEventListener('pointerdown',mv);$('stage').addEventListener('pointermove',mv);
