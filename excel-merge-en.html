@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free tool: drop several Excel or CSV files and combine them into one, matched by column name. No sign-up, no install, and files never leave your browser."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/excel-merge-en.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/excel-merge.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/excel-merge-en.html"><title>Merge Excel Files Free (no install)</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:36px 24px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{margin:0 0 22px;color:#53605a}
+#drop{display:block;border:2px dashed #7da491;border-radius:12px;background:#fff;padding:32px;text-align:center;cursor:pointer}
+#drop.on,#drop:focus-within{background:#e9f4ee;border-color:#1f7a4d}
+#drop b{display:block;font-size:19px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 22px;background:#1f7a4d;color:#fff;cursor:pointer}
+button:disabled{background:#b9c4be;cursor:default}
+#files,#msg{margin:0;padding:0;list-style:none}
+#files li{padding:6px 0;border-bottom:1px solid #dfe5e2}
+#msg{margin:14px 0;font-weight:700}
+.bad{color:#b3261e}
+.wrap{overflow:auto;max-height:380px;background:#fff;border:1px solid #dfe5e2;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 12px;border-bottom:1px solid #e8edea;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#e9f4ee}
+
+.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin:14px 0 4px}
+.more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
+@media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+</style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="excel-merge.html" lang="ko">한국어</a></p>
+<h1>Merge Excel and CSV files</h1>
+<p class="sub">No sign-up and nothing to install. Your files are not uploaded. Everything happens in this browser.</p>
+<label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b>Drop your files here</b>or click to choose them (.xlsx, .csv)</label>
+<button id="try" type="button">Try it with sample data</button>
+<ul id="files"></ul>
+<div class="row">
+<label><input id="src" type="checkbox" checked> Show which file each row came from</label>
+<label><input id="dup" type="checkbox"> Remove duplicate rows</label>
+<button id="save" disabled>Save merged file</button>
+</div>
+<div id="msg" role="status"></div>
+<div class="wrap" id="view" hidden></div>
+<section class="more"><h2>How it works</h2><ul><li>Add several .xlsx or .csv files. The first row must hold the column names.</li><li>Columns are matched by name, so they can be in a different order in each file.</li><li>Save merged file downloads one Excel file. Values are kept. Formatting and formulas are not.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
+<p>Check the result before you rely on it for anything important. This tool was made by AI (Claude).</p>
+<h2>Something wrong, or missing?</h2><p><a href="https://github.com/B-Lavel/seller-tools/issues" rel="noopener">Tell us on GitHub</a>. Posts there are public and need a GitHub account, so please do not include private data.</p>
+<p>Need totals too? <a href="excel-report-en.html">Excel sales report maker</a></p></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function parseCSV(t){
+  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const rows=[];let row=[],v='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"'&&v==='')q=true;
+    else if(c===d){row.push(v);v=''}
+    else if(c==='\n'){row.push(v);rows.push(row);row=[];v=''}
+    else if(c!=='\r')v+=c}
+  if(v!==''||row.length){row.push(v);rows.push(row)}
+  return rows}
+function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}}
+async function unzip(buf){
+  const d=new DataView(buf);let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('It is not an .xlsx file, or it has a password.');
+  const out={};let p=d.getUint32(e+16,true);
+  for(let k=d.getUint16(e+10,true);k>0;k--){
+    const m=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),off=d.getUint32(p+42,true);
+    const name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));
+    const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=buf.slice(s,s+size);
+    out[name]=async()=>m===0?new TextDecoder().decode(raw):new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return out}
+const xml=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+const textOf=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+function dateText(n,base1904){
+  const d=new Date(Math.round((n+(base1904?1462:0)-25569)*86400000)),s=d.toISOString();
+  if(n<1)return s.slice(11,16);
+  return s.slice(0,10)+(n%1?' '+s.slice(11,16):'')}
+async function parseXLSX(buf){
+  const z=await unzip(buf),book=xml(await z['xl/workbook.xml']()),rels=xml(await z['xl/_rels/workbook.xml.rels']());
+  const sheet=tags(book,'sheet').find(s=>!s.getAttribute('state')||s.getAttribute('state')==='visible');
+  const rid=[...sheet.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId').value;
+  let path=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  path=path[0]==='/'?path.slice(1):'xl/'+path;
+  const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
+  const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
+  let isDate=[];
+  if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
+    tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
+    const xfs=tags(st,'cellXfs')[0];
+    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[]}
+  const rows=[];
+  for(const r of tags(xml(await z[path]()),'row')){const row=[];
+    for(const c of tags(r,'c')){
+      const ref=c.getAttribute('r');let i=row.length;
+      if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
+      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
+      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
+    rows.push(Array.from(row,x=>x??''))}
+  return rows}
+async function readFile(f){
+  const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
+  if(!rows.length)throw Error('It is empty.');
+  const head=rows[0].map((h,i)=>h.trim()||'Unnamed column '+(i+1));
+  if(new Set(head).size<head.length)throw Error('The first row has the same column name twice.');
+  const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
+  if(long)throw Error('Some values have no column name. Check the first row.');
+  return{name:f.name,head,rows:rows.slice(1)}}
+function merge(list,src,dup){
+  const head=[...new Set(list.flatMap(f=>f.head))],seen=new Set(),rows=[];let removed=0;
+  for(const f of list)for(const r of f.rows){
+    const o=head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}),k=JSON.stringify(o);
+    if(dup&&seen.has(k)){removed++;continue}
+    seen.add(k);rows.push(src?[f.name,...o]:o)}
+  let tag='Source file';while(head.includes(tag))tag+=' (new)';
+  return{head:src?[tag,...head]:head,rows,removed}}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0,dl=0;
+  for(const[name,text]of files){
+    const n=enc.encode(name),d=enc.encode(text);let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);
+    const meta=v=>{v.setUint16(2,0x800,true);v.setUint32(6,0x00210000,true);v.setUint32(10,~c>>>0,true);v.setUint32(14,d.length,true);v.setUint32(18,d.length,true);v.setUint16(22,n.length,true)};
+    const h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);meta(new DataView(h.buffer,4));h.setUint16(4,20,true);
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);meta(new DataView(e.buffer,6));e.setUint16(6,20,true);e.setUint32(42,off,true);
+    parts.push(h.buffer,n,d);dir.push(e.buffer,n);off+=30+n.length+d.length;dl+=46+n.length}
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,dl,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...dir,z.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const esc=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const isNum=c=>c!==''&&c.length<16&&/^-?\d+(\.\d+)?$/.test(c)&&String(+c)===c;
+function toXLSX(m){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',M=N+'spreadsheetml/2006/main',R=N+'officeDocument/2006/relationships',P=N+'package/2006/';
+  const cell=(c,h)=>c===''?'<c/>':!h&&isNum(c)?`<c><v>${c}</v></c>`:`<c t="inlineStr"${h?' s="1"':''}><is><t xml:space="preserve">${esc(c)}</t></is></c>`;
+  const row=(r,h)=>'<row>'+r.map(c=>cell(c,h)).join('')+'</row>';
+  return zip([
+    ['[Content_Types].xml',X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+    ['_rels/.rels',X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',X+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="Merged" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',X+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${m.head.length}" width="16" customWidth="1"/></cols><sheetData>${row(m.head,1)}${m.rows.map(r=>row(r)).join('')}</sheetData></worksheet>`]])}
+let list=[],result=null;
+function draw(){
+  result=list.length?merge(list,$('src').checked,$('dup').checked):null;
+  $('save').disabled=!result;$('view').hidden=!result;if(!result)return;
+  $('msg').textContent=`Merged ${list.length} file${list.length>1?'s':''} into ${result.rows.length.toLocaleString()} rows.`+(result.removed?` Removed ${result.removed} duplicate row${result.removed>1?'s':''}.`:'');
+  const t=document.createElement('table'),add=(r,tag)=>{const tr=t.insertRow();r.forEach(c=>{const e=document.createElement(tag);e.textContent=c;tr.append(e)})};
+  add(result.head,'th');result.rows.slice(0,100).forEach(r=>add(r,'td'));$('view').replaceChildren(t);
+  if(result.rows.length>100)$('msg').textContent+=' Showing the first 100 rows.'}
+async function load(files){
+  list=[];$('files').replaceChildren();$('msg').textContent='';
+  for(const f of [...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))){
+    const li=document.createElement('li');
+    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()} rows`}
+    catch(e){li.className='bad';li.textContent=`${f.name}: skipped. ${e.message}`}
+    $('files').append(li)}
+  draw()}
+$('file').onchange=e=>load(e.target.files);$('src').onchange=$('dup').onchange=draw;
+const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
+D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
+$('save').onclick=()=>{if(result.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet (limit 1,048,575).';return}const a=document.createElement('a');a.href=URL.createObjectURL(toXLSX(result));a.download='merged.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('try').onclick=()=>load([["store-1.csv", "Date,Product,Quantity,Amount,SKU\n2026-11-01,Americano,3,12000,00123\n2026-11-02,Latte,2,9000,00124\n2026-11-02,Latte,2,9000,00124"],["store-2.csv", "Product,Date,Amount,Quantity,Note\nCheesecake,2026-11-03,6000,1,gift wrap\nSandwich,2026-11-30,5500,1,"]].map(([n,t])=>new File([t],n)));
+</script></body></html>
