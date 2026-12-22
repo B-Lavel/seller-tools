@@ -34,7 +34,7 @@ h1{font-size:calc(52*var(--u));line-height:1.12;font-weight:900;letter-spacing:-
 #sub button{padding:calc(13*var(--u)) calc(16*var(--u));font-size:calc(16*var(--u));font-weight:600;color:#b9c3ee}
 [hidden]{display:none!important}
 </style>
-</head>
+<!--og--><meta property="og:type" content="website"><meta property="og:title" content="네온 벽돌깨기"><meta property="og:description" content="연속으로 깨서 콤보를 쌓아 보세요."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-brick-neon.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/brick-neon.html"><!--/og--></head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
@@ -539,5 +539,5 @@ addEventListener('resize', resize);
 resize(); loadLevel(); go('menu');
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
-</body>
+<!--share--><script>window.gameResult=function(){return state==='over'?'네온 벽돌깨기 '+level+'판, '+score.toLocaleString()+'점! 나를 이길 수 있어?':'';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/brick-neon.html" data-title="네온 벽돌깨기" data-more="index.html"></script><!--/share--></body>
 </html>
