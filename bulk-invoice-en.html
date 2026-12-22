@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free bulk invoice generator. Drop in an Excel or CSV order list and get one invoice per customer, with tax, as an Excel file or a print-ready PDF. No install, no sign-up, and your files stay on your computer."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/bulk-invoice-en.html"><title>Bulk Invoice Generator from Excel or CSV (Free)</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:36px 24px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{margin:0 0 22px;color:#53605a}
+#drop{display:block;border:2px dashed #7da491;border-radius:12px;background:#fff;padding:32px;text-align:center;cursor:pointer}
+#drop.on,#drop:focus-within{background:#e9f4ee;border-color:#1f7a4d}
+#drop b{display:block;font-size:19px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 22px;background:#1f7a4d;color:#fff;cursor:pointer}
+button:disabled{background:#b9c4be;cursor:default}
+#files,#msg{margin:0;padding:0;list-style:none}
+#files li{padding:6px 0;border-bottom:1px solid #dfe5e2}
+#msg{margin:14px 0;font-weight:700}
+.bad{color:#b3261e}
+.wrap{overflow:auto;max-height:380px;background:#fff;border:1px solid #dfe5e2;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 12px;border-bottom:1px solid #e8edea;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#e9f4ee}
+.pick label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+select{font:inherit;font-weight:400;padding:8px 12px;border:1px solid #aebbb4;border-radius:8px;background:#fff;min-width:150px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td,.sum{font-weight:700;background:#f1f7f4}
+.row button{margin-left:auto}
+
+.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin:14px 0 4px}
+.more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
+@media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+fieldset{border:1px solid #cfd9d4;border-radius:10px;background:#fff;margin:18px 0;padding:14px 18px 18px}legend{font-weight:700;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.grid select,.grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #aebbb4;border-radius:8px;background:#fff;min-width:0;width:100%}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#print{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d}#print:disabled{color:#8b9790;border-color:#b9c4be}
+.look{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:start}#who{max-height:520px;overflow:auto;background:#fff;border:1px solid #dfe5e2;border-radius:8px}
+#who button{display:block;width:100%;text-align:left;background:none;color:#1d2521;border-radius:0;border-bottom:1px solid #e8edea;padding:9px 12px;font-weight:400}#who button[aria-pressed=true]{background:#e9f4ee;font-weight:700}#who small{display:block;color:#53605a}
+#one{overflow:auto;background:#fff;border:1px solid #dfe5e2;border-radius:8px;padding:22px}
+.doc h2{text-align:center;font-size:24px;letter-spacing:.12em;margin:0 0 16px}.doc .top{display:flex;justify-content:space-between;gap:24px;margin-bottom:12px}.doc .top p{margin:0;white-space:pre-line}.doc .to{font-size:18px;font-weight:700}
+.doc table{font-size:13px}.doc th,.doc td{position:static;border:1px solid #9aa8a1;padding:5px 8px}.doc tfoot td{background:#f1f7f4}.doc .tot{font-size:17px;font-weight:700;margin:0 0 10px}.doc .foot{margin:12px 0 0;white-space:pre-line}
+#sheets{display:none}@media(max-width:700px){.look{grid-template-columns:1fr}#who{max-height:200px}#one{padding:14px 10px}}
+@page{margin:14mm}@media print{body{background:#fff}main{display:none}#sheets{display:block}.doc{break-after:page}.doc:last-child{break-after:auto}.doc tr{break-inside:avoid}.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a></p>
+<h1>Bulk invoice generator</h1>
+<p class="sub">Drop in your order list and get one invoice per customer. Your files and details are never uploaded. Everything runs inside this browser.</p>
+<label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b>Drop your order list here</b>or click to choose files (.xlsx, .csv)</label>
+<button id="try" type="button">Try it with sample data</button>
+<ul id="files"></ul>
+<div id="set" hidden>
+<fieldset><legend>1. Match your columns</legend><div class="grid" id="cols"></div></fieldset>
+<fieldset><legend>2. Tax, currency and dates</legend><div class="grid"><label>Your amounts are<select id="vat"><option value="ex">before tax (add tax)</option><option value="in">including tax (show the tax part)</option><option value="no">not taxed</option></select></label><label>Tax rate (%)<input id="rate" type="number" min="0" max="100" step="any" placeholder="0"></label><label>Currency sign<input id="cur" maxlength="4" value="$" autocomplete="off"></label><label>Dates like 3/11/2026 are<select id="dmy"><option value="mdy">month/day/year</option><option value="dmy">day/month/year</option></select></label><label>Period<select id="month"></select></label></div></fieldset>
+<fieldset><legend>3. What to print on the invoices (optional)</legend><div class="grid"><label>Your business name<input id="me" maxlength="60" autocomplete="off"></label><label>Contact or tax ID<input id="tel" maxlength="80" autocomplete="off"></label><label>Invoice date<input id="day" type="date"></label><label>First invoice number<input id="no" type="number" min="1" step="1" value="1001"></label><label>Note at the bottom<input id="memo" maxlength="150" placeholder="e.g. Payment due in 14 days" autocomplete="off"></label></div></fieldset>
+</div>
+<div id="msg" role="status"></div><ul id="warn"></ul>
+<div id="out" hidden><div class="acts"><button id="save">Save as Excel</button><button id="print">Print all</button></div><div class="look"><div id="who"></div><div id="one"></div></div></div>
+<section class="more"><h2>How to use it</h2><ul><li>Use an .xlsx or .csv file with column names in the first row and one order line per row: customer, item, quantity and unit price (or amount).</li><li>Columns are matched by name. Change them if the guess is wrong.</li><li>The Excel file has a summary sheet and one sheet per customer. Totals are formulas, so they update if you edit a line.</li><li>Print all puts each customer on a new page. Choose "Save as PDF" in the print window to get a PDF.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and files with a password can't be read.</li></ul>
+<p><b>How tax is calculated:</b> tax is worked out line by line and rounded to 2 decimals, so it can differ by a few cents from tax on the total. Invoice rules differ by country, so check what yours must include, and check the numbers before you send anything. This tool was made by AI (Claude).</p>
+<p>More free tools: <a href="excel-report-en.html">Excel sales report maker</a> · <a href="excel-merge-en.html">Merge Excel and CSV files</a></p></section></main><div id="sheets"></div>
+<script>
+const $=id=>document.getElementById(id);
+function parseCSV(t){
+  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const rows=[];let row=[],v='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"'&&v==='')q=true;
+    else if(c===d){row.push(v);v=''}
+    else if(c==='\n'){row.push(v);rows.push(row);row=[];v=''}
+    else if(c!=='\r')v+=c}
+  if(v!==''||row.length){row.push(v);rows.push(row)}
+  return rows}
+function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('windows-1252').decode(buf)}}
+async function unzip(buf){
+  const d=new DataView(buf);let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('It is not an .xlsx file, or it has a password.');
+  const out={};let p=d.getUint32(e+16,true);
+  for(let k=d.getUint16(e+10,true);k>0;k--){
+    const m=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),off=d.getUint32(p+42,true);
+    const name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));
+    const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=buf.slice(s,s+size);
+    out[name]=async()=>m===0?new TextDecoder().decode(raw):new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return out}
+const xml=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+const textOf=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+function dateText(n,base1904){
+  const d=new Date(Math.round((n+(base1904?1462:0)-25569)*86400000)),s=d.toISOString();
+  if(n<1)return s.slice(11,16);
+  return s.slice(0,10)+(n%1?' '+s.slice(11,16):'')}
+async function parseXLSX(buf){
+  const z=await unzip(buf),book=xml(await z['xl/workbook.xml']()),rels=xml(await z['xl/_rels/workbook.xml.rels']());
+  const sheet=tags(book,'sheet').find(s=>!s.getAttribute('state')||s.getAttribute('state')==='visible');
+  const rid=[...sheet.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId').value;
+  let path=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  path=path[0]==='/'?path.slice(1):'xl/'+path;
+  const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
+  const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
+  let isDate=[];
+  if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
+    tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
+    const xfs=tags(st,'cellXfs')[0];
+    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[]}
+  const rows=[];
+  for(const r of tags(xml(await z[path]()),'row')){const row=[];
+    for(const c of tags(r,'c')){
+      const ref=c.getAttribute('r');let i=row.length;
+      if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
+      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
+      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
+    rows.push(Array.from(row,x=>x??''))}
+  return rows}
+async function readFile(f){
+  const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
+  if(!rows.length)throw Error('It is empty.');
+  const head=rows[0].map((h,i)=>h.trim()||'Unnamed column '+(i+1));
+  if(new Set(head).size<head.length)throw Error('The first row has the same column name twice.');
+  const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
+  if(long)throw Error('Some values have no column name. Check the first row.');
+  return{name:f.name,head,rows:rows.slice(1)}}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0,dl=0;
+  for(const[name,text]of files){
+    const n=enc.encode(name),d=enc.encode(text);let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);
+    const meta=v=>{v.setUint16(2,0x800,true);v.setUint32(6,0x00210000,true);v.setUint32(10,~c>>>0,true);v.setUint32(14,d.length,true);v.setUint32(18,d.length,true);v.setUint16(22,n.length,true)};
+    const h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);meta(new DataView(h.buffer,4));h.setUint16(4,20,true);
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);meta(new DataView(e.buffer,6));e.setUint16(6,20,true);e.setUint32(42,off,true);
+    parts.push(h.buffer,n,d);dir.push(e.buffer,n);off+=30+n.length+d.length;dl+=46+n.length}
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,dl,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...dir,z.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const esc=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function num(t){let s=t.trim();if(s==='')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s$€£¥₩]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
+
+const NO='(none)',cents=n=>Math.sign(n)*Math.round(Math.abs(n)*100+1e-7)/100,rd=cents,qt=n=>n.toLocaleString('en-US',{maximumFractionDigits:4}),won=n=>(n<0?'-':'')+$('cur').value.trim()+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const COLS=[['cust','Customer',['customer','client','bill to','company','buyer','account']],['date','Date',['date','day']],['item','Item',['item','product','description','service']],['spec','Details',['size','variant','option','sku','unit of']],['qty','Quantity',['quantity','qty','hours','units']],['price','Unit price',['unit price','price','rate']],['amt','Amount',['amount','subtotal','line total','total']],['note','Note',['note','memo','comment','remark']]];
+const DAY=/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/,DAY2=/^(\d{1,2})[-./](\d{1,2})[-./](\d{4})/;
+let data=null,docs=[],sel=0,bad=[];
+const dayKey=t=>{t=t.trim();let m=t.match(DAY),y,mo,d;if(m)[,y,mo,d]=m;else{m=t.match(DAY2);if(!m)return'';y=m[3];[mo,d]=$('dmy').value==='mdy'?[m[1],m[2]]:[m[2],m[1]]}return +mo<1||+mo>12||+d<1||+d>31?'':y+'-'+mo.padStart(2,'0')+'-'+d.padStart(2,'0')};
+function build(){
+  const ix={};COLS.forEach(([k])=>ix[k]=data.head.indexOf($('c_'+k).value));
+  const mode=$('vat').value,rate=Math.min(100,Math.max(0,+$('rate').value||0))/100,mon=$('month').value,g=new Map();bad=[];let odd=0,used=0;
+  data.rows.forEach((r,n)=>{const at=k=>ix[k]<0?'':(r[ix[k]]||'').trim(),where=data.at[n],key=dayKey(at('date'));
+    if(mon&&key.slice(0,7)!==mon)return;
+    const c=at('cust').replace(/\s+/g,' ');if(!c){bad.push(where+' has no customer');return}
+    const q=at('qty')===''?null:num(at('qty')),p=at('price')===''?null:num(at('price')),a=at('amt')===''?null:num(at('amt'));
+    for(const[k,v,t]of[['qty',q,'quantity'],['price',p,'unit price'],['amt',a,'amount']])if(at(k)!==''&&v===null){bad.push(`${where}: ${t} is not a number (${at(k)})`);return}
+    if(a===null&&(q===null||p===null)){bad.push(where+' needs an amount, or both quantity and unit price');return}
+    const base=rd(a!==null?a:q*p);if(a!==null&&q!==null&&p!==null&&Math.abs(q*p-a)>=.01)odd++;
+    const sup=mode==='in'?rd(base/(1+rate)):base,tax=mode==='no'?0:mode==='in'?cents(base-sup):rd(base*rate);
+    if(!g.has(c))g.set(c,[]);g.get(c).push({key,date:key||at('date'),item:at('item'),spec:at('spec'),qty:q,price:p,sup,tax,note:at('note')});used++});
+  docs=[...g].map(([name,rows])=>{if(rows.every(r=>r.key))rows=rows.map((r,i)=>[r,i]).sort((x,y)=>x[0].key.localeCompare(y[0].key)||x[1]-y[1]).map(x=>x[0]);
+    return{name,rows,sup:cents(rows.reduce((s,r)=>s+r.sup,0)),tax:cents(rows.reduce((s,r)=>s+r.tax,0))}}).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true}));
+  docs.forEach((d,i)=>{d.sum=cents(d.sup+d.tax);d.i=i});const S=cents(docs.reduce((s,d)=>s+d.sup,0)),T=cents(docs.reduce((s,d)=>s+d.tax,0));
+  $('msg').className=docs.length?'':'bad';$('msg').textContent=docs.length?`Made ${docs.length} invoice${docs.length>1?'s':''} from ${used.toLocaleString('en-US')} lines. Total ${won(cents(S+T))} (before tax ${won(S)}, tax ${won(T)}).`:'No line could be used. Check that the columns are matched correctly.';
+  const W=[];if(bad.length)W.push(`${bad.length} line${bad.length>1?'s were':' was'} left out: ${bad.slice(0,5).join(' / ')}${bad.length>5?' …':''}`);
+  if(odd)W.push(`In ${odd} line${odd>1?'s':''} the amount is not quantity x unit price. The amount in your file was used.`);
+  if(docs.some(d=>d.rows.some(r=>!r.key))&&ix.date>=0)W.push('Some dates could not be read and were kept as written.');
+  $('warn').replaceChildren(...W.map(t=>{const e=document.createElement('li');e.className='bad';e.textContent=t;return e}));
+  sel=Math.min(sel,Math.max(0,docs.length-1));$('out').hidden=!docs.length;show()}
+function el(t,x,c){const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e}
+function fields(){const h=k=>docs.some(d=>d.rows.some(r=>r[k]!==''&&r[k]!==null));
+  return [['date','Date'],['item','Item'],['spec','Details'],['qty','Qty',1],['price','Unit price',1],['sup',$('vat').value==='no'?'Amount':'Amount before tax',1],['tax','Tax',1],['note','Note']].filter(([k])=>['item','sup'].includes(k)||(k==='tax'?$('vat').value!=='no':h(k)))}
+const inv=d=>String((Math.floor(+$('no').value)||1)+d.i);
+function sheet(d){
+  const F=fields(),x=el('section',undefined,'doc');x.append(el('h2','INVOICE'));
+  const top=el('div',undefined,'top'),l=el('p',undefined,'to'),r=el('p',[$('me').value.trim(),$('tel').value.trim(),'Invoice no. '+inv(d),$('day').value?'Date '+$('day').value:''].filter(Boolean).join('\n'));l.textContent='Bill to: '+d.name;top.append(l,r);x.append(top,el('p',`Total ${won(d.sum)}`,'tot'));
+  const t=el('table'),h=t.createTHead().insertRow();F.forEach(f=>h.append(el('th',f[1])));const b=t.createTBody();
+  d.rows.forEach(o=>{const tr=b.insertRow();F.forEach(f=>tr.append(el('td',o[f[0]]===null?'':f[0]==='qty'?qt(o.qty):f[0]==='price'&&o.price!==null?won(o.price).replace(/[\d,.]+$/,Math.abs(o.price).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})):f[2]?won(o[f[0]]):o[f[0]],f[2]?'n':'')))});
+  const u=t.createTFoot().insertRow();F.forEach((f,i)=>u.append(el('td',f[0]==='sup'?won(d.sup):f[0]==='tax'?won(d.tax):i===0?'Total':'',f[2]?'n':'')));x.append(t);
+  if($('memo').value.trim())x.append(el('p',$('memo').value.trim(),'foot'));return x}
+function show(){
+  $('who').replaceChildren(...docs.map((d,i)=>{const b=el('button',d.name);b.type='button';b.setAttribute('aria-pressed',i===sel);b.append(el('small',`No. ${inv(d)}, ${won(d.sum)}`));b.onclick=()=>{sel=i;show()};return b}));
+  if(docs.length)$('one').replaceChildren(sheet(docs[sel]))}
+function names(){const used=new Set(['summary']);return docs.map(d=>{let b=d.name.replace(/[\[\]:*?\/\\]/g,' ').replace(/^'+|'+$/g,'').trim()||'Customer',n=b.slice(0,31).trim(),i=2;while(used.has(n.toLowerCase())||n.toLowerCase()==='history'){const t=` (${i++})`;n=b.slice(0,31-t.length)+t}used.add(n.toLowerCase());return n})}
+function book(){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',M=N+'spreadsheetml/2006/main',R=N+'officeDocument/2006/relationships',P=N+'package/2006/',T='application/vnd.openxmlformats-officedocument.spreadsheetml.',A=i=>String.fromCharCode(65+i);
+  const F=fields(),L=F.length,iS=F.findIndex(f=>f[0]==='sup'),iT=F.findIndex(f=>f[0]==='tax'),nm=names(),q=n=>"'"+n.replace(/'/g,"''")+"'";
+  const c=(ref,v,st,f)=>typeof v==='number'?`<c r="${ref}" s="${st}">${f?`<f>${esc(f)}</f>`:''}<v>${v}</v></c>`:v===''||v===null?`<c r="${ref}" s="${st}"/>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`;
+  const page=(rows,w,mg,rep)=>X+`<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><cols>${w.map((x,i)=>`<col min="${i+1}" max="${i+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.join('')}</sheetData>${mg.length?`<mergeCells count="${mg.length}">${mg.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  const W={date:12,item:26,spec:12,qty:9,price:12,sup:18,tax:12,note:16},right=[$('me').value.trim(),$('tel').value.trim(),$('day').value?'Date '+$('day').value:''];
+  const pages=docs.map(d=>{const f0=8,f1=f0+d.rows.length-1,e=f1+1,rows=[`<row r="1" ht="34" customHeight="1">${c('A1','INVOICE '+inv(d),1)}</row>`,`<row r="2">${c('A2','Bill to: '+d.name,2)}</row>`],tot=iT<0?`${A(iS)}${e}`:`${A(iS)}${e}+${A(iT)}${e}`;
+    right.forEach((t,i)=>rows.push(`<row r="${3+i}">${c('A'+(3+i),t,3)}</row>`));
+    rows.push(`<row r="6" ht="24" customHeight="1">${c('A6','Total ('+($('cur').value.trim()||'amount')+')',2)}${c('C6',d.sum,10,tot)}</row>`,`<row r="7">${F.map((f,i)=>c(A(i)+7,f[1],4)).join('')}</row>`);
+    d.rows.forEach((o,k)=>rows.push(`<row r="${f0+k}">${F.map((f,i)=>{const v=o[f[0]];return c(A(i)+(f0+k),v,typeof v==='number'?(f[0]==='qty'?12:f[0]==='price'?13:7):5)}).join('')}</row>`));
+    rows.push(`<row r="${e}">${F.map((f,i)=>f[0]==='sup'||f[0]==='tax'?c(A(i)+e,d[f[0]],9,`SUM(${A(i)}${f0}:${A(i)}${f1})`):c(A(i)+e,i===0?'Total':'',8)).join('')}</row>`);
+    const mg=[`A1:${A(L-1)}1`,`A2:${A(L-1)}2`,...[3,4,5].map(i=>`A${i}:${A(L-1)}${i}`),'A6:B6'];if(L>3)mg.push(`C6:${A(Math.min(L-1,4))}6`);
+    const m=$('memo').value.trim();if(m){rows.push(`<row r="${e+2}">${c('A'+(e+2),m,11)}</row>`);mg.push(`A${e+2}:${A(L-1)}${e+2}`)}
+    return page(rows,F.map(f=>W[f[0]]),mg)});
+  const z=docs.length+2,sr=[`<row r="1">${['Customer','Lines','Before tax','Tax','Total'].map((t,i)=>c(A(i)+1,t,4)).join('')}</row>`,...docs.map((d,k)=>{const r=k+2,e=8+d.rows.length;return `<row r="${r}">${c('A'+r,d.name,5)}${c('B'+r,d.rows.length,12)}${c('C'+r,d.sup,7,`${q(nm[k])}!${A(iS)}${e}`)}${c('D'+r,d.tax,7,iT<0?'':`${q(nm[k])}!${A(iT)}${e}`)}${c('E'+r,d.sum,7,`C${r}+D${r}`)}</row>`}),
+    `<row r="${z}">${c('A'+z,'Total',8)}${['B','C','D','E'].map((a,i)=>c(a+z,cents(docs.reduce((s,d)=>s+[d.rows.length,d.sup,d.tax,d.sum][i],0)),i?9:8,`SUM(${a}2:${a}${z-1})`)).join('')}</row>`];
+  const all=[page(sr,[28,9,16,14,16],[]),...pages],nn=['Summary',...nm],B='<border><left/><right/><top/><bottom/><diagonal/></border><border>'+['left','right','top','bottom'].map(x=>`<${x} style="thin"><color rgb="FF9AA8A1"/></${x}>`).join('')+'<diagonal/></border>',fn=(b,z)=>`<font>${b?'<b/>':''}<sz val="${z}"/><name val="Calibri"/><family val="2"/></font>`;
+  const xf=(font,fill,bd,nf,al)=>`<xf numFmtId="${nf}" fontId="${font}" fillId="${fill}" borderId="${bd}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1"${al?` applyAlignment="1"><alignment ${al}/></xf>`:'/>'}`;
+  const xfs=[xf(0,0,0,0),xf(2,0,0,0,'horizontal="center" vertical="center"'),xf(3,0,0,0,'vertical="center"'),xf(0,0,0,0,'horizontal="right"'),xf(1,2,1,0,'horizontal="center" vertical="center"'),xf(0,0,1,0,'vertical="center" wrapText="1"'),xf(0,0,1,4,'vertical="center"'),xf(0,0,1,4,'vertical="center"'),xf(1,2,1,0),xf(1,2,1,4),xf(3,0,0,4,'horizontal="left" vertical="center"'),xf(0,0,0,0,'wrapText="1" vertical="top"'),xf(0,0,1,0,'vertical="center"'),xf(0,0,1,164,'vertical="center"')];
+  return zip([
+    ['[Content_Types].xml',X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/>${all.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',X+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${nn.map((n,i)=>`<sheet name="${esc(n).replace(/"/g,'&quot;')}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${P}relationships">${all.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId9999" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',X+`<styleSheet xmlns="${M}"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00##"/></numFmts><fonts count="4">${fn(0,11)}${fn(1,11)}${fn(1,20)}${fn(1,13)}</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9F4EE"/></patternFill></fill></fills><borders count="2">${B}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs></styleSheet>`],
+    ...all.map((t,i)=>[`xl/worksheets/sheet${i+1}.xml`,t])])}
+const EX={me:'Sample Supplies Co.',tel:'your contact here',memo:'This is sample data.',rate:'10'};
+async function load(files,ex){
+  for(const k in EX)if(ex)$(k).value=EX[k];else if($(k).value===EX[k])$(k).value='';
+  const list=[];$('files').replaceChildren();$('warn').replaceChildren();$('msg').textContent='';$('set').hidden=$('out').hidden=true;sel=0;
+  for(const f of files){const li=el('li');try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString('en-US')} lines`}catch(e){li.className='bad';li.textContent=`${f.name}: could not be read. ${e.message}`}$('files').append(li)}
+  if(!list.length)return;
+  const head=[...new Set(list.flatMap(f=>f.head))];
+  data={head,rows:list.flatMap(f=>f.rows.map(r=>head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}))),at:list.flatMap(f=>f.rows.map((_,i)=>(list.length>1?f.name+' ':'')+`data row ${i+1}`))};
+  const taken=new Set();$('cols').replaceChildren(...COLS.map(([k,t,w])=>{const l=el('label',t),s=document.createElement('select');s.id='c_'+k;[NO,...head].forEach(h=>s.add(new Option(h,h)));
+    const p=w.map(x=>head.find(h=>!taken.has(h)&&h.toLowerCase().replace(/[\s_]+/g,' ').includes(x))).find(Boolean);if(p)taken.add(p);s.value=p||NO;s.onchange=()=>{if(k==='date')months();build()};l.append(s);return l}));
+  $('set').hidden=false;months();build()}
+function months(){const i=data.head.indexOf($('c_date').value),m=i<0?[]:[...new Set(data.rows.map(r=>dayKey(r[i]||'').slice(0,7)).filter(Boolean))].sort();$('month').replaceChildren(new Option('All dates',''),...m.map(x=>new Option(new Date(x+'-15').toLocaleString('en-US',{month:'long',year:'numeric'}),x)))}
+const now=new Date();$('day').value=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+$('file').onchange=e=>{if(e.target.files.length)load([...e.target.files]);e.target.value=''};['vat','month'].forEach(i=>$(i).onchange=build);$('rate').oninput=$('cur').oninput=build;$('dmy').onchange=()=>{months();build()};['me','tel','day','memo','no'].forEach(i=>$(i).oninput=show);
+const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load([...e.dataTransfer.files])};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='invoices'+($('month').value?'_'+$('month').value:'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+const fillPrint=()=>$('sheets').replaceChildren(...docs.map(sheet));addEventListener('beforeprint',fillPrint);$('print').onclick=()=>{fillPrint();print()};
+$('try').onclick=()=>{load([new File(["Date,Customer,Item,Size,Qty,Unit Price,Note\n11/3/2026,Green Cafe,House blend coffee,2 lb,6,18.50,\n11/3/2026,Harbor Diner,Paper cups,1000 pcs,2,42.00,\n11/5/2026,Green Cafe,Vanilla syrup,750 ml,4,9.95,\n11/9/2026,Sky Bakery,House blend coffee,2 lb,3,18.50,\n11/12/2026,Harbor Diner,Napkins,5000 pcs,1,31.25,\n11/17/2026,Green Cafe,Paper cups,1000 pcs,3,42.00,\n11/20/2026,Sky Bakery,Cake boxes,100 pcs,5,27.80,\n11/24/2026,Green Cafe,Vanilla syrup,750 ml,-1,9.95,returned\n12/2/2026,Green Cafe,House blend coffee,2 lb,8,18.50,\n12/4/2026,Sky Bakery,Cake boxes,100 pcs,4,27.80,"],'sample_orders.csv')],true)};
+</script></body></html>
