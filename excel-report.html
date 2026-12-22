@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="지점별 엑셀 파일을 끌어다 놓으면 품목별, 지점별, 월별 매출 합계표가 나오는 무료 도구. 설치와 가입이 필요 없고 파일을 인터넷으로 보내지 않습니다."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/excel-report.html"><title>엑셀 매출 합계 보고서 만들기 (무료)</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Malgun Gothic",sans-serif}
+main{max-width:960px;margin:0 auto;padding:36px 24px}
+h1{font-size:28px;margin:0 0 4px}
+.sub{margin:0 0 22px;color:#53605a}
+#drop{display:block;border:2px dashed #7da491;border-radius:12px;background:#fff;padding:32px;text-align:center;cursor:pointer}
+#drop.on,#drop:focus-within{background:#e9f4ee;border-color:#1f7a4d}
+#drop b{display:block;font-size:19px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 22px;background:#1f7a4d;color:#fff;cursor:pointer}
+button:disabled{background:#b9c4be;cursor:default}
+#files,#msg{margin:0;padding:0;list-style:none}
+#files li{padding:6px 0;border-bottom:1px solid #dfe5e2}
+#msg{margin:14px 0;font-weight:700}
+.bad{color:#b3261e}
+.wrap{overflow:auto;max-height:380px;background:#fff;border:1px solid #dfe5e2;border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 12px;border-bottom:1px solid #e8edea;text-align:left;white-space:nowrap}
+th{position:sticky;top:0;background:#e9f4ee}
+.pick label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+select{font:inherit;font-weight:400;padding:8px 12px;border:1px solid #aebbb4;border-radius:8px;background:#fff;min-width:150px}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+tfoot td,.sum{font-weight:700;background:#f1f7f4}
+.row button{margin-left:auto}
+
+.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin:14px 0 4px}
+.more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
+@media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
+<h1>매출 합계 보고서</h1>
+<p class="sub">지점별·월별 파일을 넣으면 합계표를 만듭니다. 넣은 파일은 인터넷으로 보내지 않고 이 브라우저 안에서만 처리합니다.</p>
+<label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b>여기에 매출 파일을 끌어다 놓으세요</b>눌러서 고를 수도 있습니다 (.xlsx, .csv)</label>
+<button id="try" type="button">예시 자료로 해 보기</button>
+<ul id="files"></ul>
+<div class="row pick" id="pick" hidden>
+<label>줄로 나눌 것<select id="by"></select></label>
+<label>칸으로 나눌 것<select id="col"></select></label>
+<label>더할 값<select id="val"></select></label>
+<button id="save">보고서 저장</button>
+</div>
+<div id="msg" role="status"></div>
+<div class="wrap" id="view" hidden></div>
+<section class="more"><h2>쓰는 법</h2><ul><li>첫 줄이 열 제목인 .xlsx 또는 .csv 파일을 넣습니다. 여러 개를 한꺼번에 넣어도 됩니다.</li><li>무엇으로 나누고 어떤 값을 더할지 고릅니다. 날짜 열이 있으면 월별로도 묶을 수 있습니다.</li><li>보고서 저장을 누르면 합계표와 원본 자료가 든 엑셀 파일이 내려받아집니다.</li><li>엑셀 파일은 첫 번째로 보이는 시트만 읽습니다. 옛 형식(.xls)과 암호가 걸린 파일은 읽지 못합니다.</li></ul>
+<p>중요한 자료에 쓰기 전에는 합계가 맞는지 한 번 더 확인해 주세요. 이 도구는 AI(Claude)가 만들었습니다.</p>
+<h2>내 양식에 맞춘 도구가 필요하다면</h2><p>파일 양식이나 계산 규칙이 다르면 맞춤으로 만들어 드립니다(유료). <a href="https://kmong.com/gig/924383" rel="noopener">크몽에서 업무 자동화 제작 보기</a></p>
+<p>파일을 합치기만 하면 되나요? <a href="excel-merge.html">엑셀 파일 합치기</a></p></section></main>
+<script>
+const $=id=>document.getElementById(id);
+function parseCSV(t){
+  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const rows=[];let row=[],v='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"'&&v==='')q=true;
+    else if(c===d){row.push(v);v=''}
+    else if(c==='\n'){row.push(v);rows.push(row);row=[];v=''}
+    else if(c!=='\r')v+=c}
+  if(v!==''||row.length){row.push(v);rows.push(row)}
+  return rows}
+function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){return new TextDecoder('euc-kr').decode(buf)}}
+async function unzip(buf){
+  const d=new DataView(buf);let e=buf.byteLength-22;
+  while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('엑셀 파일이 아니거나 암호가 걸려 있습니다');
+  const out={};let p=d.getUint32(e+16,true);
+  for(let k=d.getUint16(e+10,true);k>0;k--){
+    const m=d.getUint16(p+10,true),size=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),off=d.getUint32(p+42,true);
+    const name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));
+    const s=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=buf.slice(s,s+size);
+    out[name]=async()=>m===0?new TextDecoder().decode(raw):new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true)}
+  return out}
+const xml=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+const textOf=n=>tags(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+function dateText(n,base1904){
+  const d=new Date(Math.round((n+(base1904?1462:0)-25569)*86400000)),s=d.toISOString();
+  if(n<1)return s.slice(11,16);
+  return s.slice(0,10)+(n%1?' '+s.slice(11,16):'')}
+async function parseXLSX(buf){
+  const z=await unzip(buf),book=xml(await z['xl/workbook.xml']()),rels=xml(await z['xl/_rels/workbook.xml.rels']());
+  const sheet=tags(book,'sheet').find(s=>!s.getAttribute('state')||s.getAttribute('state')==='visible');
+  const rid=[...sheet.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId').value;
+  let path=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  path=path[0]==='/'?path.slice(1):'xl/'+path;
+  const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
+  const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
+  let isDate=[];
+  if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
+    tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
+    const xfs=tags(st,'cellXfs')[0];
+    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[]}
+  const rows=[];
+  for(const r of tags(xml(await z[path]()),'row')){const row=[];
+    for(const c of tags(r,'c')){
+      const ref=c.getAttribute('r');let i=row.length;
+      if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
+      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
+      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
+    rows.push(Array.from(row,x=>x??''))}
+  return rows}
+async function readFile(f){
+  const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
+  if(!rows.length)throw Error('내용이 없습니다');
+  const head=rows[0].map((h,i)=>h.trim()||'이름없는 열 '+(i+1));
+  if(new Set(head).size<head.length)throw Error('첫 줄에 같은 제목이 두 번 있습니다');
+  const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
+  if(long)throw Error('제목이 없는 칸에 값이 있습니다. 첫 줄을 확인해 주세요');
+  return{name:f.name,head,rows:rows.slice(1)}}
+function merge(list,src,dup){
+  const head=[...new Set(list.flatMap(f=>f.head))],seen=new Set(),rows=[];let removed=0;
+  for(const f of list)for(const r of f.rows){
+    const o=head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}),k=JSON.stringify(o);
+    if(dup&&seen.has(k)){removed++;continue}
+    seen.add(k);rows.push(src?[f.name,...o]:o)}
+  let tag='원본 파일';while(head.includes(tag))tag+=' (이번)';
+  return{head:src?[tag,...head]:head,rows,removed}}
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0,dl=0;
+  for(const[name,text]of files){
+    const n=enc.encode(name),d=enc.encode(text);let c=-1;for(const x of d)c=CRC[(c^x)&255]^(c>>>8);
+    const meta=v=>{v.setUint16(2,0x800,true);v.setUint32(6,0x00210000,true);v.setUint32(10,~c>>>0,true);v.setUint32(14,d.length,true);v.setUint32(18,d.length,true);v.setUint16(22,n.length,true)};
+    const h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);meta(new DataView(h.buffer,4));h.setUint16(4,20,true);
+    e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);meta(new DataView(e.buffer,6));e.setUint16(6,20,true);e.setUint32(42,off,true);
+    parts.push(h.buffer,n,d);dir.push(e.buffer,n);off+=30+n.length+d.length;dl+=46+n.length}
+  const z=new DataView(new ArrayBuffer(22));z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,dl,true);z.setUint32(16,off,true);
+  return new Blob([...parts,...dir,z.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+const esc=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const isNum=c=>c!==''&&c.length<16&&/^-?\d+(\.\d+)?$/.test(c)&&String(+c)===c;
+function toXLSX(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',N='http://schemas.openxmlformats.org/',M=N+'spreadsheetml/2006/main',R=N+'officeDocument/2006/relationships',P=N+'package/2006/',T='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+  const cell=(c,b)=>typeof c==='number'?`<c s="${(b?3:2)+(Number.isInteger(c)?0:2)}"><v>${c}</v></c>`:c===''?'<c/>':!b&&isNum(c)?`<c><v>${c}</v></c>`:`<c t="inlineStr"${b?' s="1"':''}><is><t xml:space="preserve">${esc(c)}</t></is></c>`;
+  const row=(r,b)=>'<row>'+r.map(c=>cell(c,b)).join('')+'</row>';
+  return zip([
+    ['[Content_Types].xml',X+`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${T}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${T}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${T}worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',X+`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',X+`<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${s.name}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',X+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9F4EE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="3" applyNumberFormat="1"/><xf xfId="0" numFmtId="3" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/></cellXfs></styleSheet>`],
+    ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${s.head.length}" width="16" customWidth="1"/></cols><sheetData>${row(s.head,1)}${s.rows.map(r=>row(r)).join('')}${s.foot?row(s.foot,1):''}</sheetData></worksheet>`])])}
+// 엑셀 글자로 된 금액('12,000원', '₩5,000', '(300)')도 숫자로 읽는다. 읽지 못하면 null
+function num(t){let s=t.trim();if(s==='')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s,₩원]/g,'');return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)?(neg?-1:1)*+s:null}
+const tidy=n=>Math.round(n*1e6)/1e6,FILE='파일 이름',NONE='나누지 않음';
+const YM=/^(\d{4})[-./년]\s*(\d{1,2})[-./월]/;let list=[],data=null,rep=null,origin=null;
+function report(m,by,col,val){
+  const b=m.head.indexOf(by),c=col===NONE?-1:m.head.indexOf(col),v=m.head.indexOf(val),cells=new Map(),cols=[],bad=[];let raw=0,rowsByName=false;
+  for(const r of m.rows){
+    const n=num(r[v]);if(n===null){bad.push(r[v]);continue}
+    raw+=n;const k=r[b].trim()||'(빈칸)',h=c<0?val:r[c].trim()||'(빈칸)';
+    if(!cols.includes(h))cols.push(h);
+    if(!cells.has(k))cells.set(k,new Map());
+    const g=cells.get(k);g.set(h,(g.get(h)||0)+n)}
+  if(by.endsWith(' (월별)'))rowsByName=true;
+  if(c>=0&&col!==FILE)cols.sort((x,y)=>x.localeCompare(y,'ko',{numeric:true}));
+  const rows=[...cells].map(([k,g])=>{const x=cols.map(h=>tidy(g.get(h)||0));return[k,...x,...(c<0?[]:[tidy(x.reduce((p,q)=>p+q,0))])]});
+  rows.sort((x,y)=>rowsByName?x[0].localeCompare(y[0]):y[y.length-1]-x[x.length-1]);
+  const head=[by,...cols,...(c<0?[]:['합계'])],foot=['합계',...head.slice(1).map((_,i)=>tidy(rows.reduce((p,r)=>p+r[i+1],0)))];
+  return{head,rows,foot,bad,raw:tidy(raw)}}
+function draw(){
+  rep=report(data,$('by').value,$('col').value,$('val').value);
+  const ok=Math.abs(rep.raw-rep.foot[rep.foot.length-1])<1e-4,f=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:6});
+  $('msg').className=rep.bad.length||!ok?'bad':'';
+  $('msg').textContent=`파일 ${list.length}개, ${data.rows.length.toLocaleString()}줄의 ${$('val').value} 합계는 ${f(rep.raw)}입니다. `+(!ok?'표의 합계와 맞지 않습니다. 저장하지 마세요.':'표의 합계와 맞는지 확인했습니다.')+(rep.bad.length?` 숫자가 아니어서 뺀 줄이 ${rep.bad.length}개 있습니다(예: ${rep.bad[0]}).`:'');
+  $('save').disabled=!ok||!rep.rows.length;
+  const t=document.createElement('table'),line=(p,r,tag,last)=>{const tr=p.insertRow();r.forEach((x,i)=>{const e=document.createElement(tag);e.textContent=typeof x==='number'?f(x):x;if(i)e.className='n';if(last&&i===r.length-1)e.className+=' sum';tr.append(e)})};
+  line(t.createTHead(),rep.head,'th');const body=t.createTBody(),multi=$('col').value!==NONE;rep.rows.slice(0,300).forEach(r=>line(body,r,'td',multi));line(t.createTFoot(),rep.foot,'td');
+  $('view').replaceChildren(t);$('view').hidden=false;
+  if(rep.rows.length>300)$('msg').textContent+=' 화면에는 300줄까지만 보여 줍니다.'}
+function guess(names,want){return want.map(w=>names.find(n=>n.includes(w))).find(Boolean)}
+async function load(files){
+  list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=true;
+  for(const f of [...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))){
+    const li=document.createElement('li');
+    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()}줄`}
+    catch(e){li.className='bad';li.textContent=`${f.name}: 읽지 못해서 뺐습니다. ${e.message}`}
+    $('files').append(li)}
+  if(!list.length)return;
+  const head=[...new Set(list.flatMap(f=>f.head))].filter(h=>h!==FILE);
+  data={head:[FILE,...head],rows:list.flatMap(f=>f.rows.map(r=>[f.name.replace(/\.[^.]+$/,''),...head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''})]))};
+  const months=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>YM.test(x.trim())).length>v.length/2});
+  origin={head:[...data.head],rows:data.rows.map(r=>[...r])};
+  for(const h of months){const i=data.head.indexOf(h);data.head.push(h+' (월별)');data.rows.forEach(r=>{const m=r[i].trim().match(YM);r.push(m?m[1]+'-'+m[2].padStart(2,'0'):r[i])})}
+  const numeric=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>num(x)!==null).length>v.length/2});
+  if(!numeric.length){$('msg').className='bad';$('msg').textContent='더할 수 있는 숫자 열을 찾지 못했습니다.';return}
+  const fill=(id,items,pick)=>{$(id).replaceChildren(...items.map(x=>new Option(x,x)));$(id).value=pick||items[0]};
+  const extra=months.map(h=>h+' (월별)'),text=head.filter(h=>!numeric.includes(h));
+  fill('by',[...head,...extra,FILE],guess(text,['품목','상품','제품','메뉴','거래처','분류'])||text[0]);
+  fill('col',[FILE,...head,...extra,NONE],list.length>1?FILE:NONE);
+  fill('val',numeric,guess(numeric,['금액','매출','합계','수량']));
+  $('pick').hidden=false;draw()}
+$('file').onchange=e=>load(e.target.files);['by','col','val'].forEach(i=>$(i).onchange=draw);
+const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
+D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
+const book=()=>toXLSX([{name:'보고서',...rep},{name:'원본 자료',...origin}]);
+$('save').onclick=()=>{if(data.rows.length>1048575){$('msg').textContent='엑셀 한 시트에 들어가는 줄 수를 넘어 저장할 수 없습니다.';return}
+const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='매출보고서.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('try').onclick=()=>load([["강남점.csv", "날짜,품목,수량,금액\n2026-10-03,아메리카노,1,4000\n2026-10-07,라떼,4,18000\n2026-10-11,치즈케이크,7,42000\n2026-10-15,아메리카노,3,12000\n2026-10-19,라떼,6,27000\n2026-10-23,치즈케이크,2,12000\n2026-11-03,아메리카노,5,20000\n2026-11-07,라떼,1,4500\n2026-11-11,치즈케이크,4,24000\n2026-11-15,아메리카노,7,28000\n2026-11-19,라떼,3,13500\n2026-11-23,치즈케이크,6,36000"],["마포점.csv", "날짜,품목,수량,금액\n2026-10-03,라떼,2,9000\n2026-10-07,치즈케이크,5,30000\n2026-10-11,아메리카노,1,4000\n2026-10-15,라떼,4,18000\n2026-10-19,치즈케이크,7,42000\n2026-10-23,아메리카노,3,12000\n2026-11-03,라떼,6,27000\n2026-11-07,치즈케이크,2,12000\n2026-11-11,아메리카노,5,20000\n2026-11-15,라떼,1,4500\n2026-11-19,치즈케이크,4,24000\n2026-11-23,아메리카노,7,28000"],["송파점.csv", "날짜,품목,수량,금액\n2026-10-03,치즈케이크,3,18000\n2026-10-07,아메리카노,6,24000\n2026-10-11,라떼,2,9000\n2026-10-15,치즈케이크,5,30000\n2026-10-19,아메리카노,1,4000\n2026-10-23,라떼,4,18000\n2026-11-03,치즈케이크,7,42000\n2026-11-07,아메리카노,3,12000\n2026-11-11,라떼,6,27000\n2026-11-15,치즈케이크,2,12000\n2026-11-19,아메리카노,5,20000\n2026-11-23,라떼,1,4500"]].map(([n,t])=>new File([t],n)));
+</script></body></html>
