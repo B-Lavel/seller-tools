@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>두더지 잡기 처음 판</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;background:#2d5a27;font-family:system-ui,'Malgun Gothic',sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
+#title{font-size:30px;font-weight:900;margin-bottom:4px;color:#ffe066}
+#bar{width:100%;max-width:420px;display:flex;justify-content:space-between;padding:14px 18px;font-size:20px;font-weight:700}
+#bar span b{color:#ffe066}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;max-width:420px;padding:10px 18px}
+.hole{position:relative;aspect-ratio:1;background:#4a3320;border-radius:50%;overflow:hidden;box-shadow:inset 0 -10px 0 #2c1d10}
+.mole{position:absolute;left:12%;right:12%;bottom:-100%;height:80%;background:#8a5a2b;border-radius:50% 50% 30% 30%;transition:bottom .12s;display:flex;align-items:center;justify-content:center;font-size:44px}
+.mole.up{bottom:6%}
+.mole.hit{background:#e24b4b}
+#msg{margin-top:14px;font-size:22px;font-weight:700;min-height:30px;color:#ffe066}
+#start{margin:16px;padding:14px 40px;font-size:22px;font-weight:800;border:0;border-radius:14px;background:#ffe066;color:#3b2a00}
+.pop{position:fixed;font-weight:900;font-size:26px;color:#fff;pointer-events:none;animation:up .6s forwards}
+@keyframes up{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-40px)}}
+</style><meta name="robots" content="noindex"></head><body>
+<div id="title">두더지 잡기</div>
+<div id="bar"><span>점수 <b id="sc">0</b></span><span>시간 <b id="tm">20</b></span><span>최고 <b id="bs">0</b></span></div>
+<div id="grid"></div>
+<div id="msg">시작을 눌러요</div>
+<button id="start">시작</button>
+<script>
+const grid=document.getElementById('grid'),sc=document.getElementById('sc'),tm=document.getElementById('tm'),bs=document.getElementById('bs'),msg=document.getElementById('msg'),startBtn=document.getElementById('start');
+let holes=[],score=0,time=20,run=false,timer=null,spawn=null,best=+(localStorage.getItem('moleBest')||0);
+bs.textContent=best;
+for(let i=0;i<9;i++){const h=document.createElement('div');h.className='hole';const m=document.createElement('div');m.className='mole';m.textContent='🐹';h.appendChild(m);grid.appendChild(h);
+ h.addEventListener('pointerdown',e=>hit(i,e));holes.push({h,m,up:false,t:null});}
+function pop(x,y,t){const d=document.createElement('div');d.className='pop';d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),650)}
+function show(){if(!run)return;const free=holes.map((o,i)=>i).filter(i=>!holes[i].up);if(!free.length)return;const i=free[Math.floor(Math.random()*free.length)],o=holes[i];o.up=true;o.m.classList.remove('hit');o.m.classList.add('up');
+ const stay=Math.max(450,900-score*12);o.t=setTimeout(()=>hide(i),stay)}
+function hide(i){const o=holes[i];o.up=false;o.m.classList.remove('up');clearTimeout(o.t)}
+function hit(i,e){if(!run)return;const o=holes[i];if(!o.up)return;o.m.classList.add('hit');score++;sc.textContent=score;pop(e.clientX-10,e.clientY-30,'+1');setTimeout(()=>hide(i),90)}
+function begin(){if(run)return;score=0;time=20;sc.textContent=0;tm.textContent=20;msg.textContent='두더지를 눌러요!';run=true;startBtn.style.display='none';
+ timer=setInterval(()=>{time--;tm.textContent=time;if(time<=0)end()},1000);
+ spawn=setInterval(show,Math.max(380,700));setTimeout(show,150)}
+function end(){run=false;clearInterval(timer);clearInterval(spawn);holes.forEach((o,i)=>hide(i));
+ if(score>best){best=score;localStorage.setItem('moleBest',best);bs.textContent=best;msg.textContent='새 기록! '+score+'마리';}else msg.textContent='끝! '+score+'마리';
+ startBtn.textContent='다시 하기';startBtn.style.display='inline-block'}
+startBtn.addEventListener('click',begin);
+window.__begin=begin;window.__hit=i=>hit(i,{clientX:200,clientY:300});window.__up=()=>holes.map((o,i)=>o.up?i:-1).filter(i=>i>=0);window.__state=()=>({score,time,run});
+</script><a href="/remake.html" onpointerdown="event.stopPropagation()" style="position:fixed;left:10px;top:10px;padding:8px 14px;border-radius:10px;background:#fff;color:#14284b;font:700 15px system-ui,sans-serif;text-decoration:none;z-index:9">← 고친 이야기로</a></body></html>
