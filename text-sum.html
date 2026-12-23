@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>엑셀 합계가 0으로 나올 때 고치기 (무료)</title>
+<meta name="description" content="12,000원처럼 글자로 적힌 금액은 SUM으로 더하면 0이 나올 수 있습니다. 엑셀 칸을 붙여 넣으면 합계와 문제 칸을 찾고, 내 표에 맞는 수식을 만들어 줍니다. 무료, 가입 없음."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/text-sum.html">
+<meta property="og:type" content="website"><meta property="og:title" content="엑셀 합계가 0으로 나올 때 고치기"><meta property="og:description" content="금액 칸을 붙여 넣으면 합계와 내 표에 맞는 수식이 나옵니다."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/text-sum.html">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 0 4px;line-height:1.3}h2{font-size:20px;margin:30px 0 8px}
+.sub{margin:0 0 20px;color:#53605a}.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+label{display:block;font-weight:700;margin:0 0 6px}textarea,input,select{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%}textarea{height:300px;resize:vertical;font-variant-numeric:tabular-nums}
+#ref{width:110px;text-transform:uppercase}.in{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}.in p{margin:0;font-size:14px;color:#53605a;flex:1 1 180px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 20px;background:#1f7a4d;color:#fff;cursor:pointer}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin-top:12px}
+:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
+#sum{font-size:40px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#cnt{margin:2px 0 14px}.warn{color:#9a2a1c;font-weight:700}
+#fx{display:block;background:#1d2521;color:#eaf6ef;border-radius:8px;padding:14px;font:15px/1.5 Consolas,"D2Coding","Malgun Gothic",monospace;word-break:break-all;margin:0 0 10px;user-select:all}
+.wrap{overflow:auto;max-height:300px;background:#fff;border:1px solid #dfe5e2;border-radius:8px;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 12px;border-bottom:1px solid #e8edea;text-align:left}th{position:sticky;top:0;background:#e9f4ee}.n{text-align:right;font-variant-numeric:tabular-nums}tr.x td{background:#fdeceA}tr.c td{background:#fff7d9}
+.bt{display:flex;gap:10px;flex-wrap:wrap}#ok{min-height:26px;margin:8px 0 0;font-weight:700;color:#1f7a4d}.more p,.more li{max-width:62ch;color:#35413b}
+@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr)}textarea{height:180px}}
+</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
+<h1>엑셀 합계가 0으로 나올 때</h1>
+<p class="sub">"12,000원"처럼 글자로 적힌 금액을 더하고, 내 표에 넣을 수식을 만듭니다. 붙여 넣은 내용은 인터넷으로 보내지 않습니다.</p>
+<div class="two"><div><label for="t">엑셀에서 금액 칸을 복사해 붙여 넣기</label><textarea id="t" spellcheck="false" autocomplete="off"></textarea>
+<div class="in" id="cw" hidden><div><label for="col">금액이 있는 줄</label><select id="col"></select></div></div>
+<div class="in"><div><label for="ref">첫 칸 주소</label><input id="ref" value="B2" maxlength="10" spellcheck="false" autocomplete="off"></div><p>붙여 넣은 금액의 맨 위 칸 주소입니다. 수식에 들어갑니다.</p></div>
+<button id="try" type="button">예시로 해 보기</button></div>
+<div aria-live="polite"><div id="em"><b>붙여 넣으면 여기에 합계와 수식이 나옵니다.</b></div>
+<div id="out" hidden><div id="sum"></div><p id="cnt"></p>
+<div id="fw"><label>내 표에 넣을 수식</label><code id="fx"></code></div><p id="fn" class="warn" hidden></p>
+<div class="bt"><button id="cf" type="button">수식 복사</button><button id="cn" type="button">숫자로 바꾼 값 복사</button></div><p id="ok" role="status"></p>
+<div class="wrap" tabindex="0"><table><thead><tr><th>칸</th><th>적힌 것</th><th class="n">숫자</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></div>
+<section class="more"><h2>수식 없이 고치는 방법</h2><ol><li>금액 칸을 모두 고릅니다.</li><li>Ctrl+H를 누르고 "찾을 내용"에 원, "바꿀 내용"은 비워 둡니다.</li><li>모두 바꾸기를 누릅니다. 글자가 숫자로 바뀌면서 SUM 합계가 나옵니다.</li></ol><p>윈도우용 엑셀에서 확인한 방법입니다. 다른 글자나 빈칸이 섞여 있으면 남을 수 있으니, 바꾼 뒤 합계를 이 화면의 합계와 비교해 보세요. 원본은 먼저 복사해 두세요.</p>
+<h2>왜 0이 나오나요?</h2><p>엑셀의 SUM은 글자로 적힌 칸을 건너뜁니다. 칸을 눌렀을 때 위쪽 수식 줄에 "12,000원"이 그대로 보이면 글자입니다. 12000만 보이면 이미 숫자이고, "원"은 보기 좋게 꾸민 표시라서 고칠 필요가 없습니다.</p>
+<h2>알아 두세요</h2><ul><li>원, 쉼표, 빈칸, ₩ 표시를 지우고 더합니다. (3,000)과 △3,000은 마이너스로 봅니다.</li><li>"3만원" 같은 말은 계산해서 노란색으로 보여 줍니다. 맞는지 확인해 주세요. 이런 칸은 수식으로는 더할 수 없습니다.</li><li>읽지 못한 칸은 빨간색으로 보여 주고 합계에서 뺍니다.</li><li>중요한 자료는 합계를 한 번 더 확인해 주세요. 이 도구는 AI(Claude)가 만들었습니다.</li></ul>
+<h2>매번 같은 정리를 하고 있다면</h2><p>파일을 넣으면 정리와 합계까지 끝나는 도구를 맞춤으로 만들어 드립니다(유료). <a href="https://kmong.com/gig/924383" rel="noopener">크몽에서 업무 자동화 제작 보기</a></p>
+<p>다른 무료 도구: <a href="excel-report.html">매출 합계 보고서</a> · <a href="excel-merge.html">엑셀 파일 합치기</a> · <a href="sales-ledger.html">매출관리 엑셀 양식</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i);
+/* 글자 하나를 숫자로. 돌려주는 k: n 숫자, b 빈칸, c 확인 필요(만·천), x 못 읽음 */
+function read(raw){
+  let s=raw.normalize('NFKC').replace(/[\u200b\ufeff]/g,'').replace(/[\s\u00a0]/g,'');
+  if(!s)return{k:'b',v:0};
+  if(/^[-–—]$/.test(s))return{k:'x'};
+  s=s.replace(/[₩\\]/g,'').replace(/원정?$|원(?=\)$)/,'').replace(/[−–]/g,'-');
+  let neg=false,m;
+  if(m=s.match(/^\((.+)\)$/)){neg=true;s=m[1].replace(/원$/,'')}
+  if(/^[△▲]/.test(s)){if(neg)return{k:'x'};neg=true;s=s.slice(1)}
+  if(/^[-+]/.test(s)){if(neg)return{k:'x'};neg=s[0]==='-';s=s.slice(1)}
+  const num=t=>/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(t)?+t.replace(/,/g,''):NaN;
+  let v=num(s),k='n';
+  if(isNaN(v)&&/[억만천]/.test(s)){const q=s.match(/^(?:([\d,.]+)억)?(?:([\d,.]+)만)?(?:([\d,.]+)천)?([\d,]+)?$/);if(!q)return{k:'x'};v=0;for(const[i,u]of[[1,1e8],[2,1e4],[3,1e3],[4,1]])if(q[i]){const z=num(q[i]);if(isNaN(z))return{k:'x'};v+=z*u}k='c'}
+  if(isNaN(v))return{k:'x'};return{k,v:neg?-v:v}}
+const add=a=>{let n=0;for(const v of a)n+=Math.round(v*1e4);return n/1e4},show=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:4});
+/* 엑셀에서 온 글: 줄바꿈이 든 칸은 따옴표로 묶여 온다 */
+function rows(t){const R=[];let r=[],v='',q=false;t=t.replace(/\r\n?/g,'\n');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}else if(c==='"'&&v==='')q=true;else if(c==='\t'){r.push(v);v=''}else if(c==='\n'){r.push(v);R.push(r);r=[];v=''}else v+=c}if(v!==''||r.length){r.push(v);R.push(r)}return R}
+function formula(list,a){
+  const has=re=>list.some(x=>re.test(x));let f=a;const sub=(o,n='')=>{f=`SUBSTITUTE(${f},${o},"${n}")`};
+  if(has(/원정/))sub('"원정"');if(has(/원/))sub('"원"');if(has(/ /))sub('" "');if(has(/\u00a0/))sub('UNICHAR(160)');if(has(/\u3000/))sub('UNICHAR(12288)');if(has(/₩/))sub('UNICHAR(8361)');if(has(/￦/))sub('UNICHAR(65510)');if(has(/\\/))sub('"\\"');
+  if(has(/,/))sub('","');if(has(/[(]/)){sub('"("','-');sub('")"')}if(has(/△/))sub('UNICHAR(9651)','-');if(has(/▲/))sub('UNICHAR(9650)','-');if(has(/−/))sub('UNICHAR(8722)','-');if(has(/–/))sub('UNICHAR(8211)','-');
+  const sp=list.some(x=>x!==''&&!x.trim());return `=SUMPRODUCT(--(${f}&REPT("0",${sp?`LEN(${f})=0`:`${a}=""`})))`}
+let D=[],picked=-1;
+function go(){
+  const R=rows($('t').value),W=Math.max(0,...R.map(r=>r.length));$('out').hidden=!R.length;$('em').hidden=!!R.length;if(!R.length)return;
+  $('cw').hidden=W<2;
+  if(W>1){const sc=[...Array(W).keys()].map(c=>R.filter(r=>/\d/.test(r[c]||'')&&/[nc]/.test(read(r[c]).k)).length+R.filter(r=>/원|,\d{3}/.test(r[c]||'')).length*2);if(picked<0||picked>=W)picked=sc.indexOf(Math.max(...sc));$('col').innerHTML='';sc.forEach((_,c)=>{const o=new Option(`${c+1}번째 줄 (${(R.find(r=>r[c]&&r[c].trim())||[])[c]||'빈칸'})`.slice(0,28),c);$('col').add(o)});$('col').value=picked}else picked=-1;
+  const c=W>1?picked:0,m=$('ref').value.trim().toUpperCase().match(/^\$?([A-Z]{1,3})\$?([1-9]\d{0,6})$/);
+  D=R.map(r=>({t:r[c]||'',...read(r[c]||'')}));
+  /* 맨 위가 제목이면 빼고, 주소는 한 칸 내린다 */
+  let head=D.length>1&&D[0].k==='x'&&!/\d/.test(D[0].t);const L=head?D.slice(1):D,col=m?m[1]:'B',r0=m?+m[2]:2;
+  const cnt=k=>L.filter(d=>d.k===k).length,bad=L.map((d,i)=>[d,i]).filter(([d])=>d.k==='x'||d.k==='c'),tot=add(L.filter(d=>d.k==='n'||d.k==='c').map(d=>d.v));
+  $('sum').textContent=show(tot);$('cnt').textContent=`${cnt('n')+cnt('c')}칸을 더했습니다.`+(cnt('b')?` 빈칸 ${cnt('b')}개는 0으로 봤습니다.`:'')+(cnt('x')?` 읽지 못한 ${cnt('x')}칸은 뺐습니다.`:'')+(head?` 맨 위 "${D[0].t.trim().slice(0,12)}"은 제목으로 보고 뺐습니다.`:'');
+  $('cnt').className=cnt('x')?'warn':'';
+  const full=/[０-９，．（）]/.test(L.map(d=>d.t).join('')),okf=!bad.length&&m&&!full&&(cnt('n')>0);
+  $('fw').hidden=!okf;$('cf').hidden=!okf;$('fn').hidden=okf;
+  if(okf)$('fx').textContent=formula(L.map(d=>d.t),`${col}${r0}:${col}${r0+L.length-1}`);
+  else $('fn').textContent=!m?'첫 칸 주소를 B2처럼 적어 주세요.':!cnt('n')&&!bad.length?'더할 숫자가 없습니다.':full?'넓은 글자(１２３)가 있어 수식 하나로는 더하기 어렵습니다. 아래 값을 복사해 쓰세요.':`${bad.slice(0,5).map(([,i])=>col+(r0+i)).join(', ')}${bad.length>5?' 등':''} 칸은 수식으로 더할 수 없습니다. 그 칸을 고치거나, 아래 값을 복사해 쓰세요.`;
+  $('tb').textContent='';L.slice(0,2000).forEach((d,i)=>{const tr=$('tb').insertRow();tr.className=d.k==='x'?'x':d.k==='c'?'c':'';tr.insertCell().textContent=m?col+(r0+i):i+1;tr.insertCell().textContent=d.t;const e=tr.insertCell();e.className='n';e.textContent=d.k==='x'?'못 읽음':d.k==='b'?'빈칸':show(d.v)+(d.k==='c'?' (확인)':'')});
+  $('ok').textContent='';D=L}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('ok').textContent=msg}catch(e){$('ok').textContent='복사가 막혀 있습니다. 직접 골라서 복사해 주세요.'}}
+$('t').addEventListener('input',()=>{picked=-1;go()});$('ref').addEventListener('input',go);$('col').onchange=()=>{picked=+$('col').value;go()};
+$('cf').onclick=()=>copy($('fx').textContent,'수식을 복사했습니다. 빈 칸에 붙여 넣으세요.');
+$('cn').onclick=()=>copy(D.map(d=>d.k==='x'?d.t:d.k==='b'?'':d.v).join('\n'),'복사했습니다. 빈 열에 붙여 넣으면 SUM으로 더할 수 있습니다.'+(D.some(d=>d.k==='x')?' 못 읽은 칸은 그대로 뒀습니다.':''));
+$('try').onclick=()=>{$('t').value='12,000원\n8,500원\n\n4,900원\n-3,000원\n₩15,600';$('ref').value='B2';picked=-1;go()};go();
+</script></body></html>
