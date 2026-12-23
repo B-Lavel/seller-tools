@@ -23,7 +23,7 @@ var STR={
   sky:['밤하늘','분홍 성운','초록 오로라','황금 은하'],
   best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],near:'아슬아슬!',
   newBest:'새 기록!',crash:'쾅!',score:'점수',dist:'거리',again:'다시 하기',paused:'잠깐 멈춤',resume:'누르면 계속',
-  got:'모은 별',all:'전체',goals:'도전 목표',goalDone:'목표 달성!',
+  got:'모은 별',all:'전체',goals:'도전 목표',goalDone:'목표 달성!',today:'오늘: ',todayDone:'오늘의 도전 성공!',days:'{n}일째',cut:'한 판에 ',
   closet:'가게',max:'다 키웠어요',up:'키우기',lv:{mag:'별 자석',shd:'방패',pow:'무적'},lvd:{mag:'가까운 별을 끌어와요',shd:'방패 방울이 더 자주 나와요',pow:'무지개 별 무적이 길어져요'},tabs:{up:'능력',fur:'털 무늬',hat:'장식',jet:'불꽃'},buy:'사기',on:'입는 중',wear:'입기',need:'별 {n}개 더 모아요',
   items:{cheese:'치즈',black:'검은 고양이',gray:'회색 줄무늬',calico:'삼색',none:'없음',flower:'꽃',beanie:'털모자',patch:'안대',crown:'왕관',fire:'주황',ice:'파랑',magic:'보라'},
   goal:{dist:'한 판에 {n}m 가기',stars:'한 판에 별 {n}개 모으기',near:'한 판에 "아슬아슬!" {n}번',rainbow:'한 판에 무지개 별 {n}개',combo:'별 {n}개 이어 먹기',smash:'한 판에 운석 {n}개 부수기',stage:'{s}까지 가기',score:'한 판에 {n}점 넘기',
@@ -32,10 +32,10 @@ var STR={
   sky:['Night Sky','Pink Nebula','Green Aurora','Golden Galaxy'],
   best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],near:'SO CLOSE!',
   newBest:'New best!',crash:'Crash!',score:'Score',dist:'Distance',again:'Play again',paused:'Paused',resume:'Tap to go on',
-  got:'Stars',all:'Total',goals:'Goals',goalDone:'Goal done!',
+  got:'Stars',all:'Total',goals:'Goals',goalDone:'Goal done!',today:'Today: ',todayDone:'Daily challenge done!',days:'Day {n}',cut:' in a run',
   closet:'Shop',max:'All maxed out',up:'Upgrade',lv:{mag:'Magnet',shd:'Shield',pow:'Rainbow'},lvd:{mag:'Pulls in nearby stars',shd:'Shield bubbles come more often',pow:'Rainbow power lasts longer'},tabs:{up:'Power',fur:'Fur',hat:'Extras',jet:'Flame'},buy:'Buy',on:'Wearing',wear:'Wear',need:'{n} more stars to go',
   items:{cheese:'Ginger',black:'Black',gray:'Gray tabby',calico:'Calico',none:'None',flower:'Flower',beanie:'Beanie',patch:'Eye patch',crown:'Crown',fire:'Orange',ice:'Blue',magic:'Purple'},
-  goal:{dist:'Fly {n}m in a run',stars:'Get {n} stars in a run',near:'{n} close calls in a run',rainbow:'{n} rainbows in a run',combo:'Catch {n} stars in a row',smash:'Smash {n} rocks in a run',stage:'Reach the {s}',score:'Score {n} in a run',
+  goal:{dist:'Fly {n}m in a run',stars:'Get {n} stars in a run',near:'{n} close calls in a run',rainbow:'{n} rainbows in a run',combo:'{n} stars in a row',smash:'Smash {n} rocks in a run',stage:'Reach the {s}',score:'Score {n} in a run',
    distAll:'Fly {n}m in total',starsAll:'Get {n} stars in total',nearAll:'{n} close calls in total'},goal1:{near:'Get a close call',rainbow:'Catch a rainbow star'}}
 };
 var L=STR[LANG];
@@ -73,6 +73,10 @@ function price(k,id){for(var i=0;i<SHOP[k].length;i++)if(SHOP[k][i][0]===id)retu
 var GOALS=[['dist',100,10],['stars',15,10],['near',1,10],['rainbow',1,15],['combo',20,15],['dist',300,20],['smash',2,20],['near',3,25],['stage',2,30],['score',3000,30],
   ['stars',80,30],['combo',50,40],['stage',3,40],['near',6,45],['smash',5,50],['dist',1000,60],['rainbow',3,60],['score',8000,70],['dist',1500,100]];
 // 다 이룬 뒤 되풀이하는 목표 (여러 판을 합친다)
+var DAILY=[['stars',40],['near',2],['dist',400],['combo',30],['rainbow',2],['score',2500],['smash',3],['stars',60],['near',3],['dist',600]];
+function today(){var d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);}
+function streakOn(n){return S.day.last===n?S.day.n:S.day.last===n-1?S.day.n+1:1;}   // 오늘 이루면(이루었으면) 며칠째인가
+function dailyRow(){var n=today();return {q:{day:n},done:S.day.last===n};}
 var REPS=[['distAll',3000,50],['starsAll',300,50],['nearAll',15,50]];
 
 /* ───────── 저장 (막히거나 깨져도 게임은 계속) ───────── */
@@ -95,6 +99,7 @@ function readSave(){
     S.owned[k]=SHOP[k].map(function(a){return a[0];}).filter(function(id,n){return n===0||o.indexOf(id)>=0;});
     S.wear[k]=S.owned[k].indexOf(w)>=0?w:S.owned[k][0];
   }
+  S.day={last:int(d.day&&d.day.last),n:int(d.day&&d.day.n)};if(!S.day.n)S.day.last=0;
   S.up={};SHOP.up.forEach(function(a){S.up[a[0]]=Math.min(UPC.length,int(d.up&&d.up[a[0]]));});
   for(i=0;i<REPS.length;i++)S.reps.push(int(d.reps&&d.reps[i]));
   var seen={},sl=Array.isArray(d.slots)?d.slots:[];
@@ -124,12 +129,13 @@ function wear(k,id){if(!has(k,id))return false;S.wear[k]=id;persist();return tru
 var run={stars:0,near:0,rainbow:0,smash:0,combo:0,prize:0}, runGoals=[], toasts=[];
 function slotKey(q){return q.g!==undefined?'g'+q.g:'r'+q.r+'_'+q.n;}
 function goalOf(q){ // 종류, 목표, 상, 지금까지, 글
-  var a=q.g!==undefined?GOALS[q.g]:REPS[q.r], k=a[0], t=a[1], now=q.p||0;
-  if(q.g===undefined)t=Math.round(t*(1+Math.min(q.n,4)*0.25));
+  var a=q.day!==undefined?DAILY[q.day%DAILY.length].concat(30+10*Math.min(streakOn(q.day),7)):q.g!==undefined?GOALS[q.g]:REPS[q.r], k=a[0], t=a[1], now=q.p||0;
+  if(q.r!==undefined)t=Math.round(t*(1+Math.min(q.n,4)*0.25));
   if(k==='stage')now=Math.floor(dist/250);
   else if(k==='dist'||k==='distAll')now+=Math.floor(dist);
   else if(k==='score')now=score();
   else now+=run[k.replace('All','')];
+  if(q.day!==undefined)return {k:k,t:t,prize:a[2],now:now,text:L.today+(t===1&&L.goal1[k]?L.goal1[k]:say(L.goal[k],t)).replace(L.cut,'')};
   return {k:k,t:t,prize:a[2],now:now,text:k==='stage'?L.goal.stage.replace('{s}',L.sky[t]):t===1&&L.goal1[k]?L.goal1[k]:say(L.goal[k],t)};
 }
 function checkGoals(){
@@ -137,6 +143,11 @@ function checkGoals(){
     var r=runGoals[i];if(r.done)continue;
     var o=goalOf(r.q);if(o.now<o.t)continue;
     r.done=true;
+    if(r.q.day!==undefined){
+      if(S.day.last===r.q.day)continue; // 다른 탭에서 이미 받음
+      S.day={last:r.q.day,n:streakOn(r.q.day)};addStars(o.prize);run.prize+=o.prize;persist();
+      toasts.push({text:o.text.replace(L.today,''),prize:o.prize,t:0,day:1});sfx.goal();continue;
+    }
     if(!S.slots[i]||slotKey(S.slots[i])!==slotKey(r.q))continue; // 다른 탭에서 이미 받은 상은 또 주지 않는다
     if(r.q.r!==undefined)S.reps[r.q.r]++;
     addStars(o.prize);run.prize+=o.prize;S.slots[i]=newSlot(i);persist();
@@ -186,6 +197,31 @@ var sfx={
   no:function(){tone(940,720,0.12,0.12,'triangle');},
   start:function(){tone(784,1568,0.14,0.18,'triangle');}
 };
+/* ───────── 배경 음악: 직접 지은 32마디(64초). 낮은 소리 없이 작게 ───────── */
+var CH_A=[[65,69,72,76],[67,71,74,79],[64,67,71,76],[69,72,76,79]], CH_B=[[62,65,69,72],[64,67,72,76],[65,69,72,77],[67,71,74,79]];
+var MEL_A=[[0,81,1.5,84,3,88,5,86,6,84],[0,83,1.5,86,3,91,6,88],[0,88,1.5,86,3,83,5,79,6,83],[0,84,1,86,2,88,4,93,6,91],[0,93,1.5,91,3,88,5,84,6,88],[0,86,1.5,91,3,95,6,91],[0,88,1,91,2,95,4,91,6,88],[0,84,1.5,88,3,93,5,96]];
+var MEL_B=[[0,89,2,86,4,81],[0,88,2,84,4,79,6,84],[0,86,1,88,2,89,4,93],[0,91,3,86,6,83],[0,89,2,93,4,96],[0,95,2,91,4,88,6,86],[0,84,1,86,2,88,3,89,4,93],[0,91,4,95]];
+var mg=null, mStep=0, mNext=0;
+function note(m,t0,len,vol,type){
+  var o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);
+  v.gain.setValueAtTime(0.0001,t0);v.gain.exponentialRampToValueAtTime(vol,t0+0.006);v.gain.exponentialRampToValueAtTime(0.0001,t0+len);
+  o.connect(v);v.connect(mg);o.start(t0);o.stop(t0+len+0.02);
+}
+function music(){ // 한 번에 조금씩 미리 놓는다. 8분음표 하나가 0.25초
+  if(!ac||muted||paused||ac.state!=='running')return;
+  try{
+    if(!mg){mg=ac.createGain();mg.gain.value=0.5;mg.connect(master);}
+    var now=ac.currentTime;mg.gain.setTargetAtTime(phase==='play'?1:0.55,now,0.3);
+    if(mNext<now)mNext=now+0.04;
+    while(mNext<now+0.25){
+      var bar=Math.floor(mStep/8)%32,i=mStep%8,part=Math.floor(bar/8),b=part===2,c=(b?CH_B:CH_A)[bar%4],k;
+      if(part!==1||i%2===0||bar%2){note(c[i%2]+(i%4>1?12:0),mNext,0.2,0.05,'triangle');note(c[i%2+2],mNext,0.2,0.04,'triangle');}
+      var ml=(b?MEL_B:MEL_A)[bar%8];
+      if(part!==1||bar%8>3)for(k=0;k<ml.length;k+=2)if(Math.floor(ml[k])===i){var t=mNext+(ml[k]-i)*0.25;note(ml[k+1],t,0.8,0.085,'sine');note(ml[k+1]+12,t,0.35,0.022,'sine');}
+      mStep++;mNext+=0.25;
+    }
+  }catch(e){}
+}
 function toggleMute(){muted=!muted; if(master)master.gain.value=muted?0:0.5; if(!muted){audioOn();sfx.star(2);}}
 
 /* ───────── 네 가지 하늘 ───────── */
@@ -277,7 +313,7 @@ function start(){
   cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150; shield=0; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
   nearT=9; multT=9; banner=0; setStage(0); sfx.start();
   run={stars:0,near:0,rainbow:0,smash:0,combo:0,prize:0}; toasts=[];
-  runGoals=S.slots.map(function(q){return {q:JSON.parse(JSON.stringify(q)),done:false};});
+  runGoals=S.slots.map(function(q){return {q:JSON.parse(JSON.stringify(q)),done:false};});runGoals.push(dailyRow());
 }
 
 /* ───────── 장애물 놓기: 늘 닿을 수 있는 자리에 빈 길을 먼저 정한다 ───────── */
@@ -779,12 +815,12 @@ function drawTexts(){
   if(toasts.length){ // 목표 달성: 날아다니는 자리 아래쪽에 짧게
     p=toasts[0];k=Math.min(smooth(p.t/0.2),smooth((1.9-p.t)/0.25));
     g.save();g.translate(0,(1-k)*80);rr(14,H-62,W-28,52,20);g.fillStyle='#ffe066';g.strokeStyle=INK;g.lineWidth=5;g.stroke();g.fill();
-    txt(L.goalDone,30,H-47,18,'#c2255c',null,0,'left');fitTxt(p.text,30,H-25,18,W-142,INK,null,0,'left');
+    txt(p.day?L.todayDone:L.goalDone,30,H-47,18,'#c2255c',null,0,'left');fitTxt(p.text,30,H-25,18,W-142,INK,null,0,'left');
     starNum('+'+p.prize,W-28,H-36,24,INK,'right');g.restore();
   }
 }
 function menuLay(){
-  var row=H*0.9, how=row-32-14-48, goals=how-12-100, ty=Math.max(92,H*0.135), top=ty+(best>0?66:42), bot=goals-6, s=clamp((bot-top-26)/152,1,1.75);
+  var row=H*0.9, how=row-32-14-48, goals=how-12-130, ty=Math.max(92,H*0.135), top=ty+(best>0?66:42), bot=goals-6, s=clamp((bot-top-26)/152,1,1.75);
   return {row:row,how:how,goals:goals,ty:ty,catS:s,catY:bot-60*s-13*s};
 }
 function goalRows(x,y,w,h,list,end){ // 목표 세 줄
@@ -793,9 +829,11 @@ function goalRows(x,y,w,h,list,end){ // 목표 세 줄
     g.beginPath();g.arc(x+9,yy,9,0,TAU);g.fillStyle=r.done?'#2fbf71':end?'#d5cbef':'rgba(255,255,255,.2)';g.fill();
     if(r.done){g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(x+4.5,yy);g.lineTo(x+8,yy+4);g.lineTo(x+14,yy-4);g.stroke();}
     var right=0;
-    if(r.done||!end)right=starNum('+'+o.prize,x+w,yy,18,end?'#a85a00':'#ffe9a8','right');
+    var dy=r.q.day!==undefined;
+    if(dy&&r.done){var ds=say(L.days,S.day.n);txt(ds,x+w,yy,18,end?'#1c8a4e':'#7dffb2',null,0,'right');right=g.measureText(ds).width;}
+    else if(r.done||!end)right=starNum('+'+o.prize,x+w,yy,18,end?'#a85a00':'#ffe9a8','right');
     else{var pr=Math.min(now,o.t)+'/'+o.t;txt(pr,x+w,yy,18,'#6d6199',null,0,'right');right=g.measureText(pr).width;}
-    fitTxt(o.text,x+25,yy,18,w-31-right,r.done?'#1c8a4e':end?'#2a1d55':'#fff',null,0,'left');
+    fitTxt(o.text,x+25,yy,18,w-31-right,r.done?(end?'#1c8a4e':'#7dffb2'):end?(dy?'#c2255c':'#2a1d55'):dy?'#ffe066':'#fff',null,0,'left');
   }
 }
 function canBuy(){for(var u=0;u<SHOP.up.length;u++){var c=cost('up',SHOP.up[u][0]);if(c>0&&S.stars>=c)return true;}for(var i=0;i<KINDS.length;i++)for(var j=0;j<SHOP[KINDS[i]].length;j++){var a=SHOP[KINDS[i]][j];if(!has(KINDS[i],a[0])&&S.stars>=a[1])return true;}return false;}
@@ -812,8 +850,8 @@ function drawMenu(){
   starNum(S.stars,18,36,24,'#ffe9a8','left',7);
   fitTxt(L.name,W/2,y,64,H<720?W-96:W-36,'#ffe066',INK,18);
   if(best>0)txt(L.best+' '+best,W/2,y+52,21,'#fff',INK,6);
-  rr(24,m.goals,W-48,100,20);g.fillStyle='rgba(12,12,48,.72)';g.fill();
-  goalRows(38,m.goals+5,W-76,30,S.slots.map(function(q){return {q:q};}),false);
+  rr(24,m.goals,W-48,130,20);g.fillStyle='rgba(12,12,48,.72)';g.fill();
+  goalRows(38,m.goals+5,W-76,30,[dailyRow()].concat(S.slots.map(function(q){return {q:q};})),false);
   rr(24,m.how,W-48,48,20);g.fillStyle='rgba(255,255,255,.14)';g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2.5;g.stroke();
   fitTxt(L.how,W/2,m.how+25,25,W-76,'#fff');
   closetButton(20,m.row-32,116,64);
@@ -822,7 +860,7 @@ function drawMenu(){
 function drawOver(){
   if(overT<0.75)return;
   var k=smooth((overT-0.75)/0.25);g.fillStyle='rgba(5,5,28,'+0.55*k+')';g.fillRect(-OX,0,WW,H);
-  var PH=466,top=Math.max(62,Math.min(H*0.47-PH/2,H-RES-10-PH)),s=backOut((overT-0.75)/0.35),mid=top+PH/2,ready=overT>1;
+  var PH=494,top=Math.max(62,Math.min(H*0.47-PH/2,H-RES-10-PH)),s=backOut((overT-0.75)/0.35),mid=top+PH/2,ready=overT>1;
   g.save();g.translate(W/2,mid);g.scale(s,s);g.translate(-W/2,-mid);
   rr(24,top,W-48,PH,32);g.fillStyle='#fbf8ff';g.strokeStyle=INK;g.lineWidth=8;g.stroke();g.fill();
   txt(newBest?L.newBest:L.crash,W/2,top+36,32,newBest?'#e0356a':'#5a4a8c');
@@ -831,9 +869,9 @@ function drawOver(){
   g.fillStyle='#fff0c2';rr(42,top+166,W-84,44,18);g.fill();
   txt(L.got,56,top+189,18,'#8a5a10',null,0,'left');var gw=g.measureText(L.got).width;starNum(run.stars,64+gw,top+188,23,'#5a3500','left');
   var tw=starNum(S.stars,W-56,top+188,23,'#5a3500','right');txt(L.all,W-64-tw,top+189,18,'#8a5a10',null,0,'right');
-  goalRows(46,top+217,W-92,28,runGoals,true);
-  button(46,top+312,W-92,76,L.again,36,'#ff4f7d',ready?start:null);
-  closetButton(W/2-70,top+402,140,50);
+  goalRows(46,top+217,W-92,28,[runGoals[3]].concat(runGoals.slice(0,3)),true);
+  button(46,top+340,W-92,76,L.again,36,'#ff4f7d',ready?start:null);
+  closetButton(W/2-70,top+430,140,50);
   if(!ready)hits=[];
   g.restore();
 }
@@ -935,6 +973,7 @@ function frame(ts){
     if(hitStop>0)hitStop-=dt;
     else{acc+=dt;while(acc>=STEP){acc-=STEP;step(STEP);}if(phase==='play')checkGoals();}
   }
+  music();
   render();
 }
 
