@@ -71,6 +71,7 @@ const LEVELS = [
   ['1122211', '1111111', '2.111.2', '2.111.2', '1111111', '1122211', '.11111.', '..222..']
 ];
 
+let OX = 0, VW = W;
 let H = 800, S = 1, topY = 0, bottomPad = 0, bg, stars = [];
 let state = 'menu', level = 1, score = 0, lives = 3, best = 0;
 let bricks = [], balls = [], items = [], shards = [], pops = [], rings = [];
@@ -123,6 +124,7 @@ function brickSprite(row, hard) {
 }
 
 function buildBackground() {
+  const W = VW, L = Math.max(H, W * .75), many = Math.max(1, W / 400);
   const horizon = H * .86;
   bg = makeCanvas(W, H, S, x => {
     let q = x.createLinearGradient(0, 0, 0, H);
@@ -130,17 +132,17 @@ function buildBackground() {
     x.fillStyle = q; x.fillRect(0, 0, W, H);
 
     x.save(); x.translate(W * .5, H * .42); x.rotate(-.95);
-    for (let i = 0; i < 46; i++) {
-      const a = rnd(-H * .6, H * .6), b = rnd(-30, 30), r = rnd(30, 80);
+    for (let i = 0; i < 46 * many; i++) {
+      const a = rnd(-L * .6, L * .6), b = rnd(-30, 30), r = rnd(30, 80);
       q = x.createRadialGradient(a, b, 0, a, b, r);
       q.addColorStop(0, i % 2 ? 'rgba(110,90,255,.055)' : 'rgba(40,170,230,.045)'); q.addColorStop(1, 'rgba(0,0,0,0)');
       x.fillStyle = q; x.fillRect(a - r, b - r, r * 2, r * 2);
     }
     x.fillStyle = '#fff';
-    for (let i = 0; i < 260; i++) { x.globalAlpha = rnd(.08, .4); x.fillRect(rnd(-H * .6, H * .6), (rnd(-1, 1) + rnd(-1, 1)) * 34, .8, .8); }
+    for (let i = 0; i < 260 * many; i++) { x.globalAlpha = rnd(.08, .4); x.fillRect(rnd(-L * .6, L * .6), (rnd(-1, 1) + rnd(-1, 1)) * 34, .8, .8); }
     x.restore();
     x.fillStyle = '#dfe6ff';
-    for (let i = 0; i < 150; i++) { x.globalAlpha = rnd(.15, .7); x.beginPath(); x.arc(rnd(0, W), rnd(0, horizon), rnd(.3, .9), 0, TAU); x.fill(); }
+    for (let i = 0; i < 150 * many; i++) { x.globalAlpha = rnd(.15, .7); x.beginPath(); x.arc(rnd(0, W), rnd(0, horizon), rnd(.3, .9), 0, TAU); x.fill(); }
     x.globalAlpha = 1;
 
     const ridge = (base, amp, seed, fill, line) => {
@@ -153,19 +155,21 @@ function buildBackground() {
     ridge(H * .9, 44, 1.2, '#1c0c44', 'rgba(255,80,190,.55)');
     ridge(H * .965, 34, 3.9, '#0b0524', 'rgba(60,200,255,.5)');
   });
-  stars = Array.from({ length: 26 }, () => ({ x: rnd(8, W - 8), y: rnd(0, H * .8), r: rnd(2.5, 6), p: rnd(0, TAU), s: rnd(.7, 2.2), c: Math.random() < .5 ? '#bcd4ff' : '#ffc9f2' }));
+  stars = Array.from({ length: Math.round(26 * many) }, () => ({ x: rnd(8, W - 8) - OX, y: rnd(0, H * .8), r: rnd(2.5, 6), p: rnd(0, TAU), s: rnd(.7, 2.2), c: Math.random() < .5 ? '#bcd4ff' : '#ffc9f2' }));
 }
 
 
 function resize() {
   const vw = innerWidth, vh = innerHeight;
   const w = vw / vh > .68 ? Math.round(vh * .5625) : vw;
-  stage.style.width = w + 'px'; stage.style.height = vh + 'px';
+  stage.style.width = vw + 'px'; stage.style.height = vh + 'px';
   const u = w / W;
   stage.style.setProperty('--u', u + 'px');
-  const dpr = Math.min(devicePixelRatio || 1, 2.5);
-  cv.width = Math.round(w * dpr); cv.height = Math.round(vh * dpr);
-  S = cv.width / W;
+  VW = vw / u; OX = (VW - W) / 2;
+  $('pauseBtn').style.right = (OX + 10) * u + 'px';
+  const dpr = Math.min(devicePixelRatio || 1, 2.5, Math.max(1, Math.sqrt(4e6 / (vw * vh))));
+  cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
+  S = cv.width / VW;
   const oldH = H; H = vh / u;
   const cs = getComputedStyle($('probe'));
   topY = (parseFloat(cs.paddingTop) || 0) / u; bottomPad = (parseFloat(cs.paddingBottom) || 0) / u;
@@ -267,7 +271,7 @@ muteLabel();
 
 let held = null;
 const keys = {};
-function aim(e) { const b = stage.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width * W; }
+function aim(e) { const b = stage.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width * VW - OX; }
 cv.addEventListener('pointerdown', e => { e.preventDefault(); audio(); if (held === null) { held = e.pointerId; aim(e); } });
 addEventListener('pointermove', e => { if (e.pointerId === held || (e.pointerType === 'mouse' && state === 'play')) aim(e); });
 addEventListener('pointerup', e => { if (e.pointerId !== held) return; held = null; if (state === 'play') launch(); });
@@ -381,7 +385,7 @@ function update(real) {
   for (const r of rings) r.t += real * 2.6; rings = rings.filter(r => r.t < 1);
   for (const k of bricks) { k.born = Math.min(1, k.born + real * 3.5); k.hit = Math.max(0, k.hit - real * 5); }
   meteorT -= real;
-  if (meteorT < 0) { meteor = { x: rnd(120, W + 60), y: rnd(20, H * .3), t: 0 }; meteorT = rnd(5, 11); }
+  if (meteorT < 0) { meteor = { x: rnd(120 - OX, W + OX + 60), y: rnd(20, H * .3), t: 0 }; meteorT = rnd(5, 11); }
   if (meteor && (meteor.t += real * 1.3) > 1) meteor = null;
   if (state !== 'play') return;
 
@@ -426,8 +430,8 @@ function heart(x, y, s, on) {
   if (on) { g.fillStyle = '#ff3b7f'; g.fill(); } else { g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 1.3; g.stroke(); }
 }
 function draw() {
-  g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.textBaseline = 'middle';
-  g.drawImage(bg, 0, 0, W, H);
+  g.setTransform(S, 0, 0, S, OX * S, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.textBaseline = 'middle';
+  g.drawImage(bg, -OX, 0, VW, H);
   g.globalCompositeOperation = 'lighter';
   for (const s of stars) drawGlow(s.c, s.x, s.y, s.r, .35 + .6 * Math.pow(.5 + .5 * Math.sin(time * s.s + s.p), 2));
   if (meteor) {
@@ -451,6 +455,14 @@ function draw() {
     g.restore();
     g.globalAlpha = .9; g.fillStyle = comboColor;
     const w = 110 * clamp(comboT / COMBO_TIME, 0, 1); rr(g, W / 2 - w / 2, y + 72 + (size - 104) * .3, w, 3, 1.5); g.fill();
+    g.globalAlpha = 1;
+  }
+
+
+  if (OX > 4) for (const x of [-3, W + 3]) {
+    const y0 = topY + 57, q = g.createLinearGradient(0, y0, 0, H);
+    q.addColorStop(0, '#25ecdf'); q.addColorStop(.55, '#8d6cff'); q.addColorStop(1, '#ff3b7f');
+    g.fillStyle = q; g.globalAlpha = .13; g.fillRect(x - 6, y0, 12, H - y0); g.globalAlpha = .22; g.fillRect(x - 3, y0, 6, H - y0); g.globalAlpha = .95; g.fillRect(x - 1, y0, 2, H - y0);
     g.globalAlpha = 1;
   }
 
@@ -526,7 +538,7 @@ function draw() {
     for (let i = 0; i < 3; i++) heart(W - 124 + i * 25, y, 9, i < lives);
     g.fillStyle = 'rgba(150,170,255,.28)'; g.fillRect(0, topY + 57, W, 1);
   }
-  if (flash > 0) { g.globalAlpha = flash * .5; g.fillStyle = flashColor; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (flash > 0) { g.globalAlpha = flash * .5; g.fillStyle = flashColor; g.fillRect(-OX, 0, VW, H); g.globalAlpha = 1; }
 }
 
 let last = 0;
