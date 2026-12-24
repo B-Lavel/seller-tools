@@ -10,10 +10,10 @@
 var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=s.quote;
 $('l').innerHTML=langLinks();$('h').textContent=s.qh;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;
 [['lto','qto'],['lfrom','qfrom'],['ld','qdate'],['thi','item'],['thq','qty'],['thu','unit'],['thl','line'],['add','add'],['lr','rate'],['ln','qnote'],['qv','qv'],['pr','print']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
-$('date').value=new Date().toISOString().slice(0,10);
+var D=new Date();$('date').value=D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 function addRow(n,q,p){var tr=document.createElement('tr');tr.innerHTML='<td><input class="n" value="'+n+'"></td><td><input class="q" type="number" min="0" value="'+q+'"></td><td><input class="p" type="number" min="0" value="'+p+'"></td><td class="r a">0</td><td class="noprint"><button type="button" style="margin:0;padding:4px 8px">'+s.del+'</button></td>';
- tr.querySelector('button').onclick=function(){tr.remove();calc()};tr.oninput=calc;$('rows').appendChild(tr);calc()}
+ tr.querySelector('button').onclick=function(){tr.remove();calc()};tr.oninput=calc;[].forEach.call(tr.children,function(td,i){var h=document.querySelectorAll('th')[i].textContent;if(h){td.dataset.l=h;var x=td.querySelector('input');if(x)x.setAttribute('aria-label',h)}});$('rows').appendChild(tr);calc()}
 function calc(){var items=[].map.call($('rows').children,function(tr){return{name:tr.querySelector('.n').value,qty:parseFloat(tr.querySelector('.q').value)||0,price:parseFloat(tr.querySelector('.p').value)||0}});
  var q=Calc2.quote(items,parseFloat($('rate').value)||0);[].forEach.call($('rows').children,function(tr,i){tr.querySelector('.a').textContent=f(q.rows[i].amount)});
  $('out').innerHTML='<div class="card"><div style="display:flex;justify-content:space-between"><span>'+s.supply+'</span><b>'+f(q.supply)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.vatv+'</span><b>'+f(q.vat)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.total+'</span><b>'+f(q.total)+'</b></div></div>'}

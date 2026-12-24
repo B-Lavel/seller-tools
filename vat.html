@@ -11,4 +11,5 @@ $('lm').textContent=s.vatd;$('mode').options[0].text=s.m1;$('mode').options[1].t
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 $('go').onclick=function(){var a=parseFloat($('amt').value)||0,t=parseFloat($('rate').value)||0;var v=$('mode').value==='1'?Calc2.vatAdd(a,t):Calc2.vatSplit(a,t);
 $('out').innerHTML='<div><span>'+s.supply+'</span><b>'+f(v.supply)+'</b></div><div><span>'+s.vatv+'</span><b>'+f(v.vat)+'</b></div><div><span>'+s.total+'</span><b>'+f(v.total)+'</b></div>'};
+document.body.addEventListener('input',function(){$('go').click()});$('go').click();
 </script></body></html>
