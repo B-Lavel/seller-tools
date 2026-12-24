@@ -27,8 +27,8 @@ button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:
 <script>
 // 이 프로그램은 AI(Claude)가 만들었습니다. 새해까지 남은 시간은 보는 사람의 기기 시계를 따릅니다.
 const EN=document.documentElement.lang==='en',S=EN?{
- left:y=>'Until '+y,d:'d',tap:'Tap the sky to launch fireworks',on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
- left:y=>y+'년까지',d:'일',tap:'하늘을 누르면 불꽃이 터져요',on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
+ left:y=>'Until '+y,d:'d',tap:'Tap the sky to launch fireworks',on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',pre:'This is a preview',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
+ left:y=>y+'년까지',d:'일',tap:'하늘을 누르면 불꽃이 터져요',on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',pre:'미리 보기예요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
 const $=i=>document.getElementById(i),fx=$('fx'),bg=$('bg'),g=fx.getContext('2d'),b=bg.getContext('2d'),R=Math.random,TAU=Math.PI*2;
 let W,H,D,G,off=0;const now=()=>Date.now()+off;
 /* 도시: 늘 같은 모양이 나오게 정해진 난수를 쓴다 */
@@ -73,7 +73,7 @@ const say=s=>word(s,W/2,G*.4,P[1+Math.floor(R()*5)]);
 let show=null;const year=()=>new Date(now()).getFullYear()+1,left=()=>(new Date(year(),0,1)-now())/1000;
 function start(rem,y,real){if(show)return;show={t:-rem,y,real,last:99,k:0,next:0,sung:0};$('say').textContent=''}
 function tickShow(d){const s=show;s.t+=d;const t=s.t;if(t<0){const n=Math.ceil(-t);if(n<=10&&n!==s.last){s.last=n;$('cd').textContent=n;bell(n<4?84:79,0,.5,.12)}const f=1-((-t)%1);$('cd').style.transform=`scale(${1.15-.15*Math.min(1,f*5)})`;return}
- $('cd').textContent='';if(!s.sung){s.sung=1;song();word(String(s.y),W/2,G*.4,P[1],3.2);$('say').textContent=S.new(s.y)}
+ $('cd').textContent='';if(!s.sung){s.sung=1;song();word(String(s.y),W/2,G*.4,P[1],3.2);$('say').textContent=s.real?S.new(s.y):S.pre}
  if(t>s.next&&t<18.5){s.next=t+(t>14?.16:.36)+R()*.2;const e=s.k++%2?1:-1,m=t<3.8||t>7.8&&t<11.6;launch(W*(m?.5+e*(.34+R()*.12):.12+R()*.76),G*(m?.14+R()*.6:.12+R()*.42),{T:.7})}
  if(t>7.8&&!s.w){s.w=1;word(S.end,W/2,G*.4,P[6],3)}if(t>21){show=null;$('say').textContent=''}}
 /* 한 장면 */
