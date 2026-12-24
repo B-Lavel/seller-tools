@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산 영수증 모음표: 간소화에 안 뜬 것 모아 더하기 (무료)</title><meta name="description" content="안경, 교복, 월세, 학원비처럼 연말정산 간소화에 안 뜬 영수증을 적으면 항목별로 더해 줍니다. 아직 못 받은 영수증도 따로 보여 줍니다. 가입과 설치가 없습니다.">
+<link rel="canonical" href="https://b-lavel.github.io/seller-tools/year-end-receipts.html"><meta property="og:type" content="website"><meta property="og:title" content="연말정산 영수증 모음표"><meta property="og:description" content="간소화에 안 뜬 영수증을 모아 항목별로 더합니다."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/year-end-receipts.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-receipts.jpg">
+<style>
+*{box-sizing:border-box}:root{--bg:#dfe7f3;--ink:#16223a;--re:#c8321a;--mu:#4c5a75;--li:#b5c2d8}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1060px;margin:0 auto;padding:26px 16px 30px}h1{font-size:clamp(30px,8vw,52px);line-height:1.14;letter-spacing:-.05em;font-weight:900;margin:0 0 8px}h1 em{font-style:normal;color:var(--re)}.in{margin:0 0 20px;font-size:18px}
+h2{font-size:23px;letter-spacing:-.04em;margin:0 0 10px;font-weight:900}button,input,select{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--re);outline-offset:2px}
+.dt{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}.dt li{padding:10px 8px 10px 0;border-bottom:1px solid var(--li);font-size:15px;line-height:1.4}.dt b{display:block;font-size:22px;letter-spacing:-.03em}.dt .on b{color:var(--re)}.dt .past{color:var(--mu)}
+.w{display:grid;gap:34px}.w>*{min-width:0}form{background:#fff;border-radius:16px;padding:18px 16px}label{display:block;font-weight:700;font-size:15px;margin-bottom:12px}label input,label select{display:block;width:100%;height:48px;margin-top:4px;border:1px solid #8c9ab4;border-radius:10px;background:#fff;padding:0 12px;font-weight:400;font-size:17px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.tip{margin:-2px 0 14px;font-size:15px;line-height:1.5;border-top:1px solid var(--li);border-bottom:1px solid var(--li);padding:9px 0}.tip b{color:var(--re)}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:17px;margin:0 0 8px}.ck input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--re)}
+.go{width:100%;min-height:56px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:900;font-size:19px}.er{margin:10px 0 0;font-weight:700;color:var(--re);min-height:26px}
+.rc{background:#fff;padding:24px 18px 34px;position:relative;filter:drop-shadow(0 8px 14px #16223a30);--z:9px;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--z)),95% 100%,90% calc(100% - var(--z)),85% 100%,80% calc(100% - var(--z)),75% 100%,70% calc(100% - var(--z)),65% 100%,60% calc(100% - var(--z)),55% 100%,50% calc(100% - var(--z)),45% 100%,40% calc(100% - var(--z)),35% 100%,30% calc(100% - var(--z)),25% 100%,20% calc(100% - var(--z)),15% 100%,10% calc(100% - var(--z)),5% 100%,0 calc(100% - var(--z)))}
+.rc h2{text-align:center;margin-bottom:4px}.rc .st{text-align:center;margin:0 0 14px;font-size:15px;color:var(--mu)}.g{border-top:2px dashed #8c9ab4;padding:12px 0 6px}.g h3{display:flex;justify-content:space-between;gap:12px;margin:0 0 6px;font-size:18px}.g h3 span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.r{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 0;font-size:16px}.r .a{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}.r small{font-size:14px;color:var(--mu);display:block}.r .no{color:var(--re);font-weight:700}.r .bt{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}.r .bt button{min-height:40px;border:1px solid var(--li);background:#fff;border-radius:8px;padding:0 12px;font-size:14px}
+.tt{display:flex;justify-content:space-between;gap:12px;border-top:3px solid var(--ink);padding-top:12px;font-weight:900;font-size:24px;letter-spacing:-.03em}.tt span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.wa{margin:8px 0 0;font-weight:700;color:var(--re)}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.ac button{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:none;font-weight:900}.ac .x{background:var(--ink);color:#fff}.ac .d{grid-column:1/-1;border:0;min-height:44px;font-weight:400;text-decoration:underline}.ac button:disabled{opacity:.45;cursor:default}
+.how{margin-top:36px;border-top:2px solid var(--ink);padding-top:18px}.how ul{margin:0;padding-left:20px}.how li{margin:0 0 7px}a{color:inherit}
+@media(min-width:860px){.dt{grid-template-columns:repeat(4,1fr)}.w{grid-template-columns:1fr 440px;gap:44px}}
+@page{size:A4;margin:14mm}@media print{body{background:#fff;font-size:11pt}h1,.in,.dt,.w>div:first-child,.ac,.how,.bt{display:none!important}main{padding:0;max-width:none}.w{display:block}.rc{clip-path:none;filter:none;padding:0}.r{break-inside:avoid}}
+</style></head><body><main>
+<h1>간소화에 안 뜬 영수증,<br><em>여기 모아 더하세요</em></h1><p class="in">적으면 항목별로 더하고, 아직 못 받은 것도 알려 줍니다.</p>
+<ul class="dt" id="dt"></ul>
+<div class="w"><div><form id="f" autocomplete="off" novalidate><h2 id="fh">영수증 적기</h2>
+<label>무엇인가요<select id="k"></select></label><p class="tip" id="tip" aria-live="polite"></p>
+<div class="two"><label>누구 것<input id="who" maxlength="12" placeholder="예: 첫째"></label><label>낸 날<input id="d" type="date" min="2026-01-01" max="2026-12-31"></label></div>
+<div class="two"><label>어디에 냈나요<input id="sh" maxlength="24" placeholder="예: 동네 안경점"></label><label>금액(원)<input id="a" inputmode="numeric" maxlength="13" placeholder="0"></label></div>
+<label class="ck"><input type="checkbox" id="ok" checked>영수증이나 증명서를 받았어요</label>
+<button class="go" id="go">더하기</button><p class="er" id="er" role="status"></p></form></div>
+<div><section class="rc" id="rc" aria-label="모은 영수증"><h2>영수증 모음표</h2><p class="st" id="st"></p><div id="ls"></div><p class="tt"><span>모두</span><span id="sum">0원</span></p><p class="wa" id="wa"></p></section>
+<div class="ac"><button class="x" id="cs">엑셀용으로 저장</button><button id="pr">인쇄하기</button><button class="d" id="cl">모두 지우기</button></div></div></div>
+<section class="how"><h2>알아 두세요</h2><ul>
+<li>이 표는 영수증을 모아 더하기만 합니다. 공제가 되는지, 얼마를 돌려받는지는 알려 주지 않습니다. 회사 담당자나 국세상담센터(국번 없이 126)에 물어보세요.</li>
+<li>간소화에 뜬 금액은 적지 마세요. 두 번 더해질 수 있습니다.</li>
+<li>빠진 증빙은 발급한 곳에서 받아 회사에 내면 됩니다. 회사마다 내는 날이 다르니 먼저 확인하세요.</li>
+<li>병원비는 실손보험금 등으로 돌려받은 돈을 빼고 적으세요.</li>
+<li>적은 내용은 이 기기의 브라우저에만 남고 어디로도 보내지 않습니다. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 '모두 지우기'를 누르세요.</li>
+<li>날짜와 올해 바뀐 내용은 <a href="https://www.korea.kr/news/policyNewsView.do?newsId=148978036">정부 정책뉴스(2026년 12월)</a>를 보고 적었습니다.</li>
+<li>AI(Claude)로 만든 도구입니다. <a href="index.html?lang=ko">무료 도구 모음</a></li></ul></section>
+</main><script>
+const $=i=>document.getElementById(i),KEY='yearEndReceipts2026',won=n=>n.toLocaleString('ko-KR')+'원';
+const DT=[['2027-01-15','1월 15일','간소화 자료 조회 시작'],['2027-01-17','1월 17일','안 뜬 병원비 신고 마감'],['2027-01-19','1월 19일','회사로 자료 보내기 동의 마감'],['2027-01-20','1월 20일','고쳐진 자료까지 다시 확인']];
+const K=[['안경·콘택트렌즈','안경점에서 시력 교정용이라고 확인해 준 영수증을 받으세요.'],
+['병원비·약값','1월 15일부터 17일까지 홈택스 신고센터에 먼저 알리세요. 그래도 안 뜨면 병원이나 약국에서 영수증을 받으세요.'],
+['보청기·의료기기','산 곳이나 빌린 곳에서 영수증을 받으세요. 의료기기는 처방전도 챙기세요.'],
+['교복','교복을 산 곳에서 받으세요. 중학생과 고등학생 교복입니다.'],
+['취학 전 아이 학원비','학원이나 체육시설에서 교육비납입증명서를 받으세요.'],
+['초등 저학년 예능·체육 학원비','<b>올해부터 새로 들어갔어요.</b> 12월 31일 기준 9세 미만이거나 2학년 이하이고, 주 1회 이상 월 단위로 다닌 경우입니다. 교육비납입증명서를 받으세요.'],
+['월세','임대차계약서 사본, 월세를 보낸 내역, 주민등록표등본을 준비하세요.'],
+['기부금','기부한 단체에서 기부금영수증을 받으세요.'],
+['그 밖','돈을 낸 곳에서 증명서나 영수증을 받으세요.']];
+let L=[],ed=-1,ar=false;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))L=s.filter(r=>r&&K[r.k]&&Number.isSafeInteger(r.a)&&r.a>0).slice(0,300).map(r=>({k:r.k,w:String(r.w||'').slice(0,12),d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'',s:String(r.s||'').slice(0,24),a:r.a,o:!!r.o}))}catch(e){}
+const put=()=>{try{localStorage.setItem(KEY,JSON.stringify(L));return true}catch(e){return false}},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+(()=>{const n=new Date,t=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'),nx=DT.findIndex(x=>x[0]>=t);DT.forEach((x,i)=>{const l=el('li',i===nx?'on':x[0]<t?'past':'');l.append(el('b','',x[1]),x[2]);$('dt').append(l)})})();
+K.forEach((x,i)=>{const o=el('option','',x[0]);o.value=i;$('k').append(o)});const tip=()=>$('tip').innerHTML=K[$('k').value][1];$('k').onchange=tip;tip();
+$('a').oninput=()=>{const v=$('a').value.replace(/[^\d]/g,'').slice(0,10);$('a').value=v?Number(v).toLocaleString('ko-KR'):''};
+function draw(){const b=$('ls');b.textContent='';K.forEach((x,k)=>{const R=L.map((r,i)=>[r,i]).filter(q=>q[0].k===k);if(!R.length)return;R.sort((p,q)=>(p[0].d||'9').localeCompare(q[0].d||'9'));const g=el('div','g'),h=el('h3');h.append(el('span','',x[0]),el('span','',won(R.reduce((s,q)=>s+q[0].a,0))));g.append(h);
+ for(const[r,i]of R){const e=el('div','r'),t=el('div');t.append(r.s||'(어디인지 안 적음)');t.append(el('small','',[r.w,r.d&&r.d.slice(5).replace('-','월 ').replace(/^0/,'').replace(' 0',' ')+'일'].filter(Boolean).join(' · ')));if(!r.o)t.append(el('small','no','아직 못 받음'));const B=el('div','bt'),nm=x[0]+' '+won(r.a);for(const[n,f]of[[r.o?'못 받음으로':'받았어요',()=>{r.o=!r.o;sv()}],['고치기',()=>edit(i)],['지우기',()=>{L.splice(i,1);ed=-1;form();sv();say('지웠어요.')}]]){const c=el('button','',n);c.type='button';c.setAttribute('aria-label',nm+' '+n);c.onclick=f;B.append(c)}e.append(t,el('div','a',won(r.a)),B);g.append(e)}b.append(g)});
+ const no=L.filter(r=>!r.o);$('st').textContent=L.length?`2026년에 낸 돈 ${L.length}건`:'적은 영수증이 여기에 쌓입니다';$('sum').textContent=won(L.reduce((s,r)=>s+r.a,0));$('wa').textContent=no.length?`이 가운데 ${no.length}건, ${won(no.reduce((s,r)=>s+r.a,0))}은 아직 영수증을 못 받았어요.`:'';$('cs').disabled=$('pr').disabled=$('cl').disabled=!L.length}
+const say=(s,bad)=>{$('er').textContent=s;$('er').style.color=bad===false?'#1b6b45':''};
+function sv(){const ok=put();draw();return ok}
+function form(r){$('fh').textContent=r?'영수증 고치기':'영수증 적기';$('go').textContent=r?'고친 것 넣기':'더하기';if(r)$('k').value=r.k;$('who').value=r?r.w:$('who').value;$('d').value=r?r.d:'';$('sh').value=r?r.s:'';$('a').value=r?r.a.toLocaleString('ko-KR'):'';$('ok').checked=r?r.o:true;tip()}
+function edit(i){ed=i;form(L[i]);say('');$('f').scrollIntoView({block:'start'});$('a').focus({preventScroll:true})}
+let dup='';$('f').onsubmit=e=>{e.preventDefault();const a=Number($('a').value.replace(/\D/g,'')),d=$('d').value,r={k:+$('k').value,w:$('who').value.trim(),d,s:$('sh').value.trim(),a,o:$('ok').checked};if(!a){say('금액을 적어 주세요.');$('a').focus();return}if(d&&d.slice(0,4)!=='2026'){say('이번 연말정산은 2026년에 낸 돈만 모읍니다. 날짜를 확인해 주세요.');$('d').focus();return}
+ const s=JSON.stringify([r.k,r.d,r.a,r.w,r.s]);if(ed<0&&dup!==s&&L.some(q=>q.k===r.k&&q.d===r.d&&q.a===r.a&&q.w===r.w)){dup=s;say('같은 금액이 이미 있어요. 다른 영수증이면 한 번 더 누르세요.');return}dup='';if(ed<0&&L.length>=300){say('300건까지 적을 수 있어요.');return}const was=ed>=0;if(was)L[ed]=r;else L.push(r);ed=-1;const ok=sv();form();say(ok?`${K[r.k][0]} ${won(r.a)}을 ${was?'고쳤어요':'더했어요'}.`:'더했어요. 이 브라우저는 저장이 막혀 있으니 창을 닫기 전에 파일로 저장하세요.',!ok)};
+const q=v=>{v=String(v);if(/^[=+\-@\t]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function csv(){const O=[['항목','누구 것','낸 날','어디에','금액','영수증']];K.forEach((x,k)=>L.filter(r=>r.k===k).forEach(r=>O.push([x[0],r.w,r.d,r.s,r.a,r.o?'받음':'아직'])));O.push([],['항목','','','건수','합계']);K.forEach((x,k)=>{const R=L.filter(r=>r.k===k);if(R.length)O.push([x[0],'','',R.length,R.reduce((s,r)=>s+r.a,0)])});O.push(['모두','','',L.length,L.reduce((s,r)=>s+r.a,0)]);return '\ufeff'+O.map(r=>r.map(q).join(',')).join('\r\n')}
+$('cs').onclick=()=>{const u=URL.createObjectURL(new Blob([csv()],{type:'text/csv'})),a=el('a');a.href=u;a.download='연말정산_영수증_모음표.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};$('pr').onclick=()=>print();
+$('cl').onclick=()=>{if(!ar){ar=true;$('cl').textContent='정말 지우려면 한 번 더 누르세요';setTimeout(()=>{ar=false;$('cl').textContent='모두 지우기'},4000);return}ar=false;$('cl').textContent='모두 지우기';L=[];ed=-1;try{localStorage.removeItem(KEY)}catch(e){}form();$('who').value='';draw();say('모두 지웠어요.')};
+draw();
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
