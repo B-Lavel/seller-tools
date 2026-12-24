@@ -1,39 +1,23 @@
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>반응속도 테스트</title>
-<style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-body{margin:0;font-family:system-ui,'Malgun Gothic',sans-serif;color:#fff;background:#111}
-#pad{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;transition:background .08s;background:#c0392b}
-#pad.wait{background:#c0392b}
-#pad.go{background:#27ae60}
-#pad.idle{background:#2c3e50}
-#pad.early{background:#8e44ad}
-#big{font-size:44px;font-weight:900;line-height:1.3}
-#sub{font-size:22px;margin-top:14px;opacity:.9;min-height:60px}
-#stat{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:space-around;font-size:18px;font-weight:700}
-#stat b{color:#ffe066}
-#hist{position:fixed;bottom:20px;left:0;right:0;text-align:center;font-size:18px;opacity:.9}
-</style></head><body>
-<div id="stat"><span>시도 <b id="n">0</b></span><span>이번 <b id="cur">-</b></span><span>최고 <b id="best">-</b></span><span>평균 <b id="avg">-</b></span></div>
-<div id="pad" class="idle"><div id="big">반응속도 테스트</div><div id="sub">화면이 초록색으로 바뀌면 바로 누르세요.<br>지금 눌러서 시작</div></div>
-<div id="hist"></div>
-<script>
-const pad=document.getElementById('pad'),big=document.getElementById('big'),sub=document.getElementById('sub'),nEl=document.getElementById('n'),cur=document.getElementById('cur'),bestEl=document.getElementById('best'),avgEl=document.getElementById('avg'),hist=document.getElementById('hist');
-let state='idle',tmr=null,t0=0,res=[],best=+(localStorage.getItem('rtBest')||0)||null;
-if(best)bestEl.textContent=best+'ms';
-function rating(ms){return ms<200?'번개처럼 빠름!':ms<250?'아주 빠름':ms<300?'빠른 편':ms<400?'보통':'조금 느림'}
-function arm(){state='wait';pad.className='wait';big.textContent='기다리세요...';sub.textContent='초록색이 되면 누르기';clearTimeout(tmr);tmr=setTimeout(go,1200+Math.random()*2600)}
-function go(){state='go';pad.className='go';big.textContent='지금!';sub.textContent='';t0=performance.now()}
-function press(){
- if(state==='idle'||state==='done'||state==='early'){arm();return}
- if(state==='wait'){clearTimeout(tmr);state='early';pad.className='early';big.textContent='너무 빨라요!';sub.textContent='눌러서 다시 시작';return}
- if(state==='go'){const ms=Math.round(performance.now()-t0);fin(ms)}
-}
-function fin(ms){state='done';res.push(ms);pad.className='idle';big.textContent=ms+'ms';sub.innerHTML=rating(ms)+'<br>눌러서 다시';cur.textContent=ms+'ms';nEl.textContent=res.length;
- if(!best||ms<best){best=ms;localStorage.setItem('rtBest',best);bestEl.textContent=best+'ms'}
- avgEl.textContent=Math.round(res.reduce((a,b)=>a+b,0)/res.length)+'ms';hist.textContent=res.slice(-5).join('  ·  ')+' ms'}
-pad.addEventListener('pointerdown',press);
-window.__press=press;window.__state=()=>state;window.__fin=fin;
-</script></body></html>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>반응속도 테스트</title><meta name="description" content="초록색이 되면 바로 누르세요. 다섯 번 재서 평균 반응속도를 알려 드립니다. 무료이고 설치하지 않습니다."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/games/reaction.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/games/reaction.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/games/reaction-en.html"><meta property="og:type" content="website"><meta property="og:title" content="반응속도 테스트"><meta property="og:description" content="초록색이 되면 바로 누르세요. 다섯 번 재서 평균 반응속도를 알려 드립니다. 무료이고 설치하지 않습니다."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-reaction.jpg"><meta name="theme-color" content="#14284b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%23f2604c'/><circle cx='11' cy='15' r='3' fill='white'/><circle cx='21' cy='15' r='3' fill='white'/><path d='M12 22q4 4 8 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/></svg>">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:18px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+#p{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 22px 84px;background:#14284b;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;overflow:auto}
+#p.wait{background:#6d1526}#p.go{background:#3be08a;color:#06281a}#p.early{background:#5a3aa8}#p.end{cursor:default;justify-content:safe center}
+h1{font-size:clamp(44px,13vw,104px);line-height:1.08;letter-spacing:-.04em;font-weight:900;margin:0}#p.idle h1{font-size:clamp(38px,9.5vw,76px)}#s{font-size:20px;margin:14px 0 0;max-width:24em}#a{margin:26px 0 0;font-weight:700;color:#ffe27a;font-size:21px}#a:empty,#s:empty{display:none}
+#d{position:fixed;top:20px;left:0;right:0;display:flex;gap:10px;justify-content:center;pointer-events:none;color:#fff}#p.go~#d{color:#06281a}#d i{width:16px;height:16px;border-radius:50%;border:3px solid currentColor;opacity:.55}#d i.on{background:currentColor;opacity:1}
+#r{width:min(100%,460px)}#r[hidden]{display:none}#r ol{list-style:none;margin:22px 0;padding:0;display:grid;gap:7px;text-align:left}#r li{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:center;font-weight:700}#r li b{display:block;height:20px;border-radius:6px;background:#6f8dc4}#r li.m b{background:#3be08a}#r li span{text-align:right;font-variant-numeric:tabular-nums}
+#r p{margin:4px 0}#r small{display:block;font-size:15px;color:#b9cbed;margin-top:16px}.b{display:flex;gap:10px;margin-top:20px}.b button{flex:1;min-height:56px;border:0;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;background:#ffe27a;color:#14284b}.b #sh{background:#fff}button:focus-visible,a:focus-visible{outline:4px solid #f2604c;outline-offset:3px}#p:focus{outline:0}
+#h{position:fixed;left:0;bottom:0;padding:16px 20px;color:#fff;font-size:16px}#p.wait~#h,#p.go~#h{visibility:hidden}</style></head><body>
+<main id="p" class="idle" tabindex="0"><h1 id="t" aria-live="assertive"></h1><p id="s"></p><p id="a"></p><section id="r" hidden></section></main><div id="d" aria-hidden="true"></div><a id="h" href="/">다른 게임</a>
+<script>(function(){var T={"title": "반응속도 테스트", "intro": "화면이 밝은 초록이 되면 바로 누르세요. 다섯 번 재고 평균을 냅니다.", "start": "눌러서 시작", "wait": "기다리세요", "waitsub": "아직 누르지 마세요", "go": "지금!", "early": "너무 빨라요", "earlysub": "이번 것은 세지 않아요. 눌러서 다시", "next": "눌러서 다음", "last": "눌러서 결과 보기", "avg": "평균", "best": "이번 최고", "rec": "내 최고 평균", "new": "새 기록!", "again": "다시 하기", "share": "친구에게 보내기", "copied": "복사했어요", "fail": "복사하지 못했어요", "note": "화면과 기기에 따라 결과가 조금씩 달라요. 같은 기기에서 비교해 보세요.", "msg": "반응속도 평균 {a}ms, 가장 빠른 건 {b}ms! 이길 수 있어요?", "r": ["번개 같아요", "아주 빨라요", "빨라요", "좋아요", "천천히 한 번 더"]},N=5,$=function(i){return document.getElementById(i)},p=$('p'),st='',tm=0,t0=0,x=[];
+function g(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}function w(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function sc(c,t,s,a){st=c;p.className=c;$('t').textContent=t;$('s').textContent=s||'';$('a').textContent=a||'';$('r').hidden=true;$('d').innerHTML=Array.from({length:N},function(_,i){return '<i'+(i<x.length?' class="on"':'')+'></i>'}).join('')}
+function idle(){x=[];sc('idle',T.title,T.intro,T.start)}
+function arm(){sc('wait',T.wait,T.waitsub);t0=0;clearTimeout(tm);tm=setTimeout(function(){requestAnimationFrame(function(){sc('go',T.go);requestAnimationFrame(function(){t0=performance.now()})})},1200+Math.random()*2600)}
+function early(){clearTimeout(tm);sc('early',T.early,T.earlysub)}
+function hit(at){if(st==='idle'||st==='early'||st==='shown')return x.length<N?arm():end();if(st==='wait')return early();if(st!=='go')return;var ms=Math.round(at-t0);if(!t0||ms<100)return early();x.push(ms);var b=g('rtBest');if(!b||ms<b)w('rtBest',ms);sc('idle',ms+'ms','',x.length<N?T.next:T.last);st='shown'}
+function end(){var a=Math.round(x.reduce(function(m,v){return m+v},0)/N),b=Math.min.apply(0,x),M=Math.max.apply(0,x),o=g('rtAvg'),n=!o||a<o;if(n)w('rtAvg',a);sc('end',a+'ms',T.avg+'. '+T.r[a<200?0:a<250?1:a<300?2:a<400?3:4]);
+$('r').innerHTML='<ol>'+x.map(function(v){return '<li'+(v===b?' class="m"':'')+'><b style="width:'+Math.max(6,v/M*100)+'%"></b><span>'+v+'ms</span></li>'}).join('')+'</ol><p>'+T.best+' '+b+'ms</p><p>'+(n?T.new:T.rec+' '+o+'ms')+'</p><div class="b"><button id="ag">'+T.again+'</button><button id="sh">'+T.share+'</button></div><small>'+T.note+'</small>';$('r').hidden=false;
+$('ag').onclick=function(e){e.stopPropagation();x=[];arm();p.focus()};$('sh').onclick=function(){var u=location.origin+location.pathname,m=T.msg.replace('{a}',a).replace('{b}',b),k=this;function s(t){k.textContent=t;setTimeout(function(){k.textContent=T.share},1600)}if(navigator.share)navigator.share({text:m,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(m+'\n'+u).then(function(){s(T.copied)},function(){s(T.fail)});else s(T.fail)}}
+p.addEventListener('pointerdown',function(e){if(e.button||st==='end')return;hit(e.timeStamp)});document.addEventListener('keydown',function(e){if(e.repeat||st==='end'||(e.key!==' '&&e.key!=='Enter')||e.target.tagName==='A')return;e.preventDefault();hit(e.timeStamp)});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&(st==='wait'||st==='go'))early()});idle()})()</script></body></html>
