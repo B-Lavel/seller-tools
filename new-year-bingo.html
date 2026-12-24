@@ -11,7 +11,8 @@ header{display:flex;align-items:flex-end;gap:12px}h1{flex:1;margin:0 0 14px;font
 #grid{display:grid;gap:7px;grid-template-columns:repeat(var(--n),1fr)}
 .cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;background:#fff0ee;overflow:hidden;display:grid;place-items:center;min-width:0}
 .cell textarea,.cell span{width:100%;text-align:center;font-weight:700;line-height:1.28;font-size:var(--f);padding:3px 4px;word-break:keep-all;overflow-wrap:anywhere}
-.cell textarea{height:100%;border:0;background:none;resize:none;overflow:hidden;align-content:center;border-radius:12px}.cell textarea::placeholder{color:#9b7074;font-weight:600}
+.cell textarea{height:100%;border:0;background:none;resize:none;overflow:hidden;align-content:center;border-radius:12px}@media(pointer:coarse){.cell textarea:focus{font-size:max(16px,var(--f))}}
+.cell textarea::placeholder{color:#9b7074;font-weight:600}
 button.cell:not(.done):active{background:var(--pink)}.cell.line{background:#ffe7a6}.cell svg{position:absolute;right:2%;bottom:2%;width:56%;height:56%;transform:rotate(var(--r));pointer-events:none}.cell.new svg{animation:st .28s cubic-bezier(.2,1.5,.4,1)}@keyframes st{from{transform:rotate(var(--r)) scale(2.1);opacity:0}}
 .cell span{text-wrap:balance}.cell.done{align-items:start}.done span{padding-top:7%;font-size:calc(var(--f)*.88);line-height:1.18}
 .mode{display:grid;grid-template-columns:1fr 1fr;background:var(--deep);border-radius:14px;padding:5px;margin:0 0 12px}.mode button{border:0;background:none;border-radius:10px;padding:10px 4px;font-weight:800;color:#ffd9d6}.mode button[aria-pressed=true]{background:#fff;color:var(--red)}
