@@ -160,4 +160,5 @@ const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.o
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 $('save').onclick=()=>{if(result.rows.length>1048575){$('msg').textContent='엑셀 한 시트에 들어가는 줄 수(1,048,575줄)를 넘어 저장할 수 없습니다.';return}const a=document.createElement('a');a.href=URL.createObjectURL(toXLSX(result));a.download='합친파일.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('try').onclick=()=>load([["1호점_11월.csv", "날짜,품목,수량,금액,상품코드\n2026-11-01,아메리카노,3,12000,00123\n2026-11-02,라떼,2,9000,00124\n2026-11-02,라떼,2,9000,00124"],["2호점_11월.csv", "품목,날짜,금액,수량,비고\n치즈케이크,2026-11-03,6000,1,포장\n샌드위치,2026-11-30,5500,1,"]].map(([n,t])=>new File([t],n)));
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

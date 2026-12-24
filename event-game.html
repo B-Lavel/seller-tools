@@ -108,4 +108,5 @@ const mv=e=>{if(phase==='play')tx=e.clientX-$('stage').getBoundingClientRect().l
 addEventListener('keydown',e=>{if(phase==='play'&&e.key.startsWith('Arrow')){keys[e.key]=1;e.preventDefault()}});addEventListener('keyup',e=>{keys[e.key]=0});addEventListener('blur',()=>{keys={}});addEventListener('resize',()=>{fit();if(phase==='menu')menu()});addEventListener('hashchange',()=>location.reload());
 fit();fill();paint();const v=play&&cfg.o?saved():null;if(v)result(v);else menu();
 requestAnimationFrame(function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!document.hidden)step(dt);draw(t);requestAnimationFrame(loop)});
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

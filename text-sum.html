@@ -82,4 +82,5 @@ $('t').addEventListener('input',()=>{picked=-1;go()});$('ref').addEventListener(
 $('cf').onclick=()=>copy($('fx').textContent,'수식을 복사했습니다. 빈 칸에 붙여 넣으세요.');
 $('cn').onclick=()=>copy(D.map(d=>d.k==='x'?d.t:d.k==='b'?'':d.v).join('\n'),'복사했습니다. 빈 열에 붙여 넣으면 SUM으로 더할 수 있습니다.'+(D.some(d=>d.k==='x')?' 못 읽은 칸은 그대로 뒀습니다.':''));
 $('try').onclick=()=>{$('t').value='12,000원\n8,500원\n\n4,900원\n-3,000원\n₩15,600';$('ref').value='B2';picked=-1;go()};go();
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

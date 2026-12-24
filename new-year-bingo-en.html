@@ -66,4 +66,5 @@ async function picture(){const W=1080,H=1350,c=document.createElement('canvas');
 let file,url;$('save').onclick=async()=>{if(!D.t.slice(0,N()).some(v=>v&&v.trim())){say('Write at least one goal first.');return}const b=await picture();file=new File([b],'2027-new-year-bingo.png',{type:'image/png'});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pic').src=url;$('sh').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));$('dlg').showModal()};
 $('dl').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='2027-new-year-bingo.png';a.click()};$('sh').onclick=()=>navigator.share({files:[file]}).catch(()=>{});$('x').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 setMode(mode);
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

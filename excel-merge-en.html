@@ -160,4 +160,5 @@ const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.o
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 $('save').onclick=()=>{if(result.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet (limit 1,048,575).';return}const a=document.createElement('a');a.href=URL.createObjectURL(toXLSX(result));a.download='merged.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('try').onclick=()=>load([["store-1.csv", "Date,Product,Quantity,Amount,SKU\n2026-11-01,Americano,3,12000,00123\n2026-11-02,Latte,2,9000,00124\n2026-11-02,Latte,2,9000,00124"],["store-2.csv", "Product,Date,Amount,Quantity,Note\nCheesecake,2026-11-03,6000,1,gift wrap\nSandwich,2026-11-30,5500,1,"]].map(([n,t])=>new File([t],n)));
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

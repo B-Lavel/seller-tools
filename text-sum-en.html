@@ -78,4 +78,5 @@ $('t').addEventListener('input',()=>{picked=-1;go()});$('ref').addEventListener(
 $('cf').onclick=()=>copy($('fx').textContent,'Formula copied. Paste it into an empty cell.');
 $('cn').onclick=()=>copy(D.map(d=>d.k==='x'?d.t:d.k==='b'?'':d.v).join('\n'),'Copied. Paste into an empty column and SUM will work.'+(D.some(d=>d.k==='x')?' Unreadable cells were left as they are.':''));
 $('try').onclick=()=>{$('t').value='$1,200.00\n850.50 USD\n\n$49.90\n-$300.00\n(75.25)';$('ref').value='B2';picked=-1;go()};go();
-</script></body></html>
+</script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
