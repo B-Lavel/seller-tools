@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel SUM returns 0? Fix numbers stored as text (free)</title>
+<meta name="description" content="SUM shows 0 when amounts like $1,200.00 are stored as text. Paste your cells to get the total, see which cells are the problem, and copy a formula that fits your sheet. Free, no sign-up."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/text-sum-en.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/text-sum.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/text-sum-en.html">
+<meta property="og:type" content="website"><meta property="og:title" content="Excel SUM returns 0? Fix it here"><meta property="og:description" content="Paste your cells and get the total plus a formula that fits your sheet."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/text-sum-en.html">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 system-ui,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 0 4px;line-height:1.3}h2{font-size:20px;margin:30px 0 8px}
+.sub{margin:0 0 20px;color:#53605a}.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+label{display:block;font-weight:700;margin:0 0 6px}textarea,input,select{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%}textarea{height:300px;resize:vertical;font-variant-numeric:tabular-nums}
+#ref{width:110px;text-transform:uppercase}.in{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-top:14px}.in p{margin:0;font-size:14px;color:#53605a;flex:1 1 180px}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 20px;background:#1f7a4d;color:#fff;cursor:pointer}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin-top:12px}
+:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
+#sum{font-size:40px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}#cnt{margin:2px 0 14px}.warn{color:#9a2a1c;font-weight:700}
+#fx{display:block;background:#1d2521;color:#eaf6ef;border-radius:8px;padding:14px;font:15px/1.5 Consolas,"D2Coding","Malgun Gothic",monospace;word-break:break-all;margin:0 0 10px;user-select:all}
+.wrap{overflow:auto;max-height:300px;background:#fff;border:1px solid #dfe5e2;border-radius:8px;margin-top:10px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 12px;border-bottom:1px solid #e8edea;text-align:left}th{position:sticky;top:0;background:#e9f4ee}.n{text-align:right;font-variant-numeric:tabular-nums}tr.x td{background:#fdeceA}tr.c td{background:#fff7d9}
+.bt{display:flex;gap:10px;flex-wrap:wrap}#ok{min-height:26px;margin:8px 0 0;font-weight:700;color:#1f7a4d}.more p,.more li{max-width:62ch;color:#35413b}
+@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr)}textarea{height:180px}}
+</style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="text-sum.html" lang="ko">한국어</a></p>
+<h1>Excel SUM returns 0?</h1>
+<p class="sub">Your amounts are probably stored as text. Paste them here to get the total and a formula for your sheet. Nothing you paste leaves your browser.</p>
+<div class="two"><div><label for="t">Copy the cells in Excel and paste them here</label><textarea id="t" spellcheck="false" autocomplete="off"></textarea>
+<div class="in" id="cw" hidden><div><label for="col">Column with the amounts</label><select id="col"></select></div></div>
+<div class="in"><div><label for="ref">First cell</label><input id="ref" value="B2" maxlength="10" spellcheck="false" autocomplete="off"></div><p>Address of the top cell you pasted. It goes into the formula.</p></div>
+<button id="try" type="button">Try an example</button></div>
+<div aria-live="polite"><div id="em"><b>Your total and formula will appear here.</b></div>
+<div id="out" hidden><div id="sum"></div><p id="cnt"></p>
+<div id="fw"><label>Formula for your sheet</label><code id="fx"></code></div><p id="fn" class="warn" hidden></p>
+<div class="bt"><button id="cf" type="button">Copy formula</button><button id="cn" type="button">Copy as real numbers</button></div><p id="ok" role="status"></p>
+<div class="wrap" tabindex="0"><table><thead><tr><th>Cell</th><th>Text</th><th class="n">Number</th></tr></thead><tbody id="tb"></tbody></table></div></div></div></div>
+<section class="more"><h2>Fix it without a formula</h2><ol><li>Select the amount cells.</li><li>Press Ctrl+H. Put the text to remove, such as USD, in "Find what" and leave "Replace with" empty.</li><li>Choose Replace All. Excel usually turns what is left into real numbers.</li></ol><p>If plain numbers are still stored as text, use "Copy as real numbers" above and paste them into an empty column. Keep a copy of your original data.</p>
+<h2>Why does SUM show 0?</h2><p>SUM skips cells that contain text. Click a cell and look at the formula bar. If it shows "1,200.00 USD" exactly as in the cell, it is text. If it shows 1200, it is already a number and only the display format adds the rest.</p>
+<h2>Good to know</h2><ul><li>Currency signs, commas and spaces are removed before adding. (300) counts as minus 300.</li><li>Amounts are read the US and UK way: 1,234.56. European style such as 1.234,56 is marked as unreadable.</li><li>"3k" or "300-" is added but marked yellow for you to check. The formula cannot handle those cells.</li><li>Cells we cannot read are marked red and left out of the total.</li><li>The formula uses standard Excel functions and was tested in Excel for Windows. Check important totals once more. This tool was made with AI (Claude).</li></ul>
+<p>More free tools: <a href="excel-report-en.html">Excel sales report maker</a> · <a href="excel-merge-en.html">Merge Excel and CSV files</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i);
+function read(raw){
+  let s=raw.normalize('NFKC').replace(/[\u200b\ufeff]/g,'').replace(/[\s\u00a0]/g,'');
+  if(!s)return{k:'b',v:0};
+  if(/^[-–—]$/.test(s))return{k:'x'};
+  s=s.replace(/^(USD|EUR|GBP|US(?=\$))/i,'').replace(/(USD|EUR|GBP|dollars?)(?=\)?$)/i,'').replace(/[$€£]/g,'').replace(/[−–]/g,'-');
+  let neg=false,m,ck=false;
+  if(m=s.match(/^\((.+)\)$/)){neg=true;s=m[1]}
+  if(/^[-+]/.test(s)){if(neg)return{k:'x'};neg=s[0]==='-';s=s.slice(1)}
+  if(/\d-$/.test(s)){if(neg)return{k:'x'};neg=ck=true;s=s.slice(0,-1)}
+  const num=t=>/^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(t)?+t.replace(/,/g,''):NaN;
+  let v=num(s),k=ck?'c':'n';
+  if(isNaN(v)&&(m=s.match(/^([\d,.]+)([km])$/i))){v=num(m[1])*(m[2].toLowerCase()==='k'?1e3:1e6);k='c'}
+  if(isNaN(v))return{k:'x'};return{k,v:neg?-v:v}}
+const add=a=>{let n=0;for(const v of a)n+=Math.round(v*1e4);return n/1e4},show=v=>v.toLocaleString('en-US',{maximumFractionDigits:4});
+function rows(t){const R=[];let r=[],v='',q=false;t=t.replace(/\r\n?/g,'\n');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}else if(c==='"'&&v==='')q=true;else if(c==='\t'){r.push(v);v=''}else if(c==='\n'){r.push(v);R.push(r);r=[];v=''}else v+=c}if(v!==''||r.length){r.push(v);R.push(r)}return R}
+function formula(list,a){
+  const has=re=>list.some(x=>re.test(x));let f=a;const sub=(o,n='')=>{f=`SUBSTITUTE(${f},${o},"${n}")`};
+  for(const w of new Set(list.join('\n').match(/USD|EUR|GBP|dollars?/gi)||[]))sub('"'+w+'"');if(has(/US\$/))sub('"US$"');if(has(/\$/))sub('"$"');if(has(/€/))sub('UNICHAR(8364)');if(has(/£/))sub('UNICHAR(163)');if(has(/ /))sub('" "');if(has(/\u00a0/))sub('UNICHAR(160)');
+  if(has(/,/))sub('","');if(has(/[(]/)){sub('"("','-');sub('")"')}if(has(/−/))sub('UNICHAR(8722)','-');if(has(/–/))sub('UNICHAR(8211)','-');
+  const sp=list.some(x=>x!==''&&!x.trim());return `=SUMPRODUCT(--(${f}&REPT("0",${sp?`LEN(${f})=0`:`${a}=""`})))`}
+let D=[],picked=-1;
+function go(){
+  const R=rows($('t').value),W=Math.max(0,...R.map(r=>r.length));$('out').hidden=!R.length;$('em').hidden=!!R.length;if(!R.length)return;
+  $('cw').hidden=W<2;
+  if(W>1){const sc=[...Array(W).keys()].map(c=>R.filter(r=>/\d/.test(r[c]||'')&&/[nc]/.test(read(r[c]).k)).length+R.filter(r=>/[$€£]|,\d{3}|\.\d\d\b/.test(r[c]||'')).length*2);if(picked<0||picked>=W)picked=sc.indexOf(Math.max(...sc));$('col').innerHTML='';sc.forEach((_,c)=>{const o=new Option(`Column ${c+1} (${(R.find(r=>r[c]&&r[c].trim())||[])[c]||'empty'})`.slice(0,28),c);$('col').add(o)});$('col').value=picked}else picked=-1;
+  const c=W>1?picked:0,m=$('ref').value.trim().toUpperCase().match(/^\$?([A-Z]{1,3})\$?([1-9]\d{0,6})$/);
+  D=R.map(r=>({t:r[c]||'',...read(r[c]||'')}));
+  let head=D.length>1&&D[0].k==='x'&&!/\d/.test(D[0].t);const L=head?D.slice(1):D,col=m?m[1]:'B',r0=m?+m[2]:2;
+  const cnt=k=>L.filter(d=>d.k===k).length,bad=L.map((d,i)=>[d,i]).filter(([d])=>d.k==='x'||d.k==='c'),tot=add(L.filter(d=>d.k==='n'||d.k==='c').map(d=>d.v));
+  $('sum').textContent=show(tot);$('cnt').textContent=`Added ${cnt('n')+cnt('c')} cell${cnt('n')+cnt('c')===1?'':'s'}.`+(cnt('b')?` ${cnt('b')} empty counted as 0.`:'')+(cnt('x')?` Left out ${cnt('x')} we could not read.`:'')+(head?` Skipped the heading "${D[0].t.trim().slice(0,14)}".`:'');
+  const cur=[/\$|USD|dollar/i,/€|EUR/i,/£|GBP/i].filter(q=>L.some(d=>q.test(d.t))).length;if(cur>1)$('cnt').textContent+=' Different currencies are mixed, so this total may not mean much.';$('cnt').className=cnt('x')||cur>1?'warn':'';
+  const full=/[０-９，．（）]/.test(L.map(d=>d.t).join('')),okf=!bad.length&&m&&!full&&(cnt('n')>0);
+  $('fw').hidden=!okf;$('cf').hidden=!okf;$('fn').hidden=okf;
+  if(okf)$('fx').textContent=formula(L.map(d=>d.t),`${col}${r0}:${col}${r0+L.length-1}`);
+  else $('fn').textContent=!m?'Enter the first cell like B2.':!cnt('n')&&!bad.length?'There are no numbers to add.':full?'Some cells use full-width characters. Copy the numbers below instead.':`${bad.slice(0,5).map(([,i])=>col+(r0+i)).join(', ')}${bad.length>5?' and more':''}: a formula cannot read these. Fix them, or copy the numbers below.`;
+  $('tb').textContent='';L.slice(0,2000).forEach((d,i)=>{const tr=$('tb').insertRow();tr.className=d.k==='x'?'x':d.k==='c'?'c':'';tr.insertCell().textContent=m?col+(r0+i):i+1;tr.insertCell().textContent=d.t;const e=tr.insertCell();e.className='n';e.textContent=d.k==='x'?'unreadable':d.k==='b'?'empty':show(d.v)+(d.k==='c'?' (check)':'')});
+  $('ok').textContent='';D=L}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);$('ok').textContent=msg}catch(e){$('ok').textContent='Copying is blocked. Please select and copy it yourself.'}}
+$('t').addEventListener('input',()=>{picked=-1;go()});$('ref').addEventListener('input',go);$('col').onchange=()=>{picked=+$('col').value;go()};
+$('cf').onclick=()=>copy($('fx').textContent,'Formula copied. Paste it into an empty cell.');
+$('cn').onclick=()=>copy(D.map(d=>d.k==='x'?d.t:d.k==='b'?'':d.v).join('\n'),'Copied. Paste into an empty column and SUM will work.'+(D.some(d=>d.k==='x')?' Unreadable cells were left as they are.':''));
+$('try').onclick=()=>{$('t').value='$1,200.00\n850.50 USD\n\n$49.90\n-$300.00\n(75.25)';$('ref').value='B2';picked=-1;go()};go();
+</script></body></html>
