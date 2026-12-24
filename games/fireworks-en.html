@@ -67,7 +67,7 @@ function points(s,max){const c=document.createElement('canvas'),q=c.getContext('
  if(q.measureText(s).width>620||W<500&&q.measureText(s).width>430){const m=s.length/2;let k=-1;for(let i=1;i<s.length;i++)if(s[i]===' '&&(k<0||Math.abs(i-m)<Math.abs(k-m)))k=i;const ch=[...s];L=k>0?[s.slice(0,k),s.slice(k+1)]:[ch.slice(0,Math.ceil(ch.length/2)).join(''),ch.slice(Math.ceil(ch.length/2)).join('')]}
  const w=Math.max(...L.map(l=>q.measureText(l).width)),z=Math.min(W*.86/w*100,G*.36/L.length,170);c.width=Math.ceil(w*z/100)+8;c.height=Math.ceil(z*1.22*L.length);q.font=F(z);q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';L.forEach((l,i)=>q.fillText(l,c.width/2,z*1.22*(i+.5)));
  const d=q.getImageData(0,0,c.width,c.height).data,A=[];let st=3;for(;st<16;st++){A.length=0;for(let y=0;y<c.height;y+=st)for(let x=(y/st%2)*st/2|0;x<c.width;x+=st)if(d[(y*c.width+x)*4+3]>130)A.push([x-c.width/2,y-c.height/2]);if(A.length<=max)break}return{A,st}}
-function word(s,x,y,c,hold=2.4){const{A,st}=points(s,W<500?750:1050),c2=pick();const v0=Math.max(0,sp.length+A.length-MAX);if(v0)sp.splice(0,v0);for(const[px,py]of A){const a=R()*TAU;add(x,y,Math.cos(a)*30,Math.sin(a)*30,hold+R()*.7,R()<.12?c2:c,Math.min(2.6,st*.36+.7),{tx:x+px,ty:y+py,h:hold-.5+R()*.4,a:0,g:45})}boomS(1);shots++}
+function word(s,x,y,c,hold=2.4){const{A,st}=points(s,W<500?750:1050),c2=pick();const v0=Math.max(0,sp.length+A.length-MAX);if(v0)sp.splice(0,v0);for(const[px,py]of A){const a=R()*TAU;add(x,y,Math.cos(a)*30,Math.sin(a)*30,hold+R()*.7,R()<.12?c2:c,Math.min(5,st*.56+.8),{tx:x+px,ty:y+py,h:hold-.5+R()*.4,a:0,g:45})}boomS(1);shots++}
 const say=s=>word(s,W/2,G*.4,P[1+Math.floor(R()*5)]);
 /* 새해 쇼: rem초 뒤가 0시 */
 let show=null;const year=()=>new Date(now()).getFullYear()+1,left=()=>(new Date(year(),0,1)-now())/1000;
@@ -88,7 +88,7 @@ let idle=0;
 function draw(d){g.globalCompositeOperation='destination-out';if(!sp.length&&!rk.length)idle+=d;else idle=0;if(idle>.6)g.clearRect(0,0,W,H);else{g.fillStyle=`rgba(0,0,0,${1-Math.exp(-d*9)})`;g.fillRect(0,0,W,H)}
  g.clearRect(0,G,W,H-G);g.globalCompositeOperation='lighter';
  for(const r of rk){const u=r.t/r.T,e=1-(1-u)*(1-u),x=r.x0+(r.x-r.x0)*e,y=G+(r.y-G)*e;g.fillStyle='rgb(255,226,170)';g.fillRect(x-1.5,y,3,9)}
- let last='';for(const p of sp){if(p.y>G)continue;const a=Math.min(1,p.l/p.m*1.6)*(p.tw?.55+R()*.45:p.tx!==undefined&&p.a>.6?.72+R()*.28:1);g.globalAlpha=a;const c='rgb('+p.c+')';if(c!==last)g.fillStyle=last=c;const z=p.z*(.6+.4*a);g.fillRect(p.x-z/2,p.y-z/2,z,z)}g.globalAlpha=1;
+ let last='',so=false;for(const p of sp){if(p.y>G)continue;const w=p.tx!==undefined&&p.a>.35;if(w!==so){so=w;g.globalCompositeOperation=w?'source-over':'lighter'}const a=(w&&p.a<p.h?1:Math.min(1,p.l/p.m*(p.tx!==undefined?3:1.6)))*(p.tw?.55+R()*.45:p.tx!==undefined&&p.a>.6?.72+R()*.28:1);g.globalAlpha=a;const c='rgb('+p.c+')';if(c!==last)g.fillStyle=last=c;const z=p.z*(.6+.4*a);g.fillRect(p.x-z/2,p.y-z/2,z,z)}g.globalAlpha=1;g.globalCompositeOperation='lighter';
  /* 물에 비친 불꽃 */
  if(idle<=.6){const h=H-G;g.save();g.globalCompositeOperation='source-over';g.globalAlpha=.3;g.translate(0,G);g.scale(1,-h/G);g.drawImage(fx,0,0,W*D,G*D,0,-G,W,G);g.restore()}}
 let lt=0;function loop(t){const d=Math.min(.05,(t-lt)/1000||0);lt=t;if(!window.__man){step(d);draw(d)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
