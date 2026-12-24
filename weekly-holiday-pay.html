@@ -35,11 +35,12 @@ table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5
 <h2>이 계산기에 들어 있지 않은 것</h2><ul><li>하루 8시간이나 한 주 40시간을 넘긴 시간의 가산 수당, 야간 수당, 휴일 수당</li><li>갑자기 대신 나간 날처럼 계약에 없던 시간. 주휴수당은 원래 정한 시간으로 따집니다.</li><li>일을 시작하거나 그만둔 주의 처리</li></ul>
 <p>내 경우가 헷갈리면 고용노동부 상담 전화 1350에 물어보세요. 이 도구는 참고용이고 법률 상담이 아닙니다.</p>
 <h2>확인한 자료</h2><ul><li><a href="https://www.law.go.kr/법령/근로기준법">근로기준법</a> 제18조 제3항, 제55조 제1항</li><li><a href="https://www.law.go.kr/법령/근로기준법시행령">근로기준법 시행령</a> 제30조 제1항, 별표 1, 별표 2</li><li><a href="https://www.minimumwage.go.kr/minWage/policy/decisionMain.do">최저임금위원회 연도별 최저임금</a></li></ul><p>2026년 12월 24일에 확인했습니다. 이 도구는 AI(Claude)로 만들었습니다.</p>
+<p>월급으로 받는다면: <a href="min-wage-2027.html">내 월급, 2027년 최저임금 넘을까?</a></p>
 <p>가게를 하신다면: <a href="sales-ledger.html">무료 매출관리 엑셀</a> · <a href="text-sum.html">엑셀 합계가 0으로 나올 때</a></p></section></main>
 <script>
 const $=i=>document.getElementById(i),MIN={2026:10320,2027:10700},D='월화수목금토일'.split(''),won=n=>Math.round(n).toLocaleString('ko-KR')+'원',hr=n=>(Math.round(n*100)/100).toLocaleString('ko-KR')+'시간';
 /* 주휴 시간: 하루 8시간, 한 주 40시간까지만 세어 5로 나눈다. 15시간 미만이면 0 */
-function calc(pay,d){const all=d.reduce((a,b)=>a+b,0),fix=Math.min(40,d.reduce((a,b)=>a+Math.min(8,b),0)),hh=fix>=15?fix/5:0,w=pay*all,j=pay*hh;return{all,fix,hh,w,j,t:w+j,m:(w+j)*365/7/12,r:all?(w+j)/all:0}}
+function calc(pay,d){const all=d.reduce((a,b)=>a+b,0),fix=Math.min(40,d.reduce((a,b)=>a+Math.min(8,b),0)),hh=fix>=15?fix/5:0,w=pay*all,j=fix>=15?pay*fix/5:0;return{all,fix,hh,w,j,t:w+j,m:(w+j)*365/7/12,r:all?(w+j)/all:0}}
 $('days').innerHTML=D.map((n,i)=>`<label for="d${i}">${n}<input id="d${i}" inputmode="decimal" maxlength="5" aria-label="${n}요일 근무 시간"></label>`).join('');
 const read=s=>{s=s.replace(/[,\s원]/g,'').replace(/시간$/,'');return s===''?0:/^\d+(\.\d+)?$/.test(s)?+s:NaN};
 function show(){const pay=read($('pay').value),d=D.map((_,i)=>read($('d'+i).value)),bad=d.findIndex(x=>!(x<=24)),W=[],y=new Date().getFullYear();
