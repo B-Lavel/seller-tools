@@ -12,5 +12,5 @@ var T = {
     go:'計算する', rprice:'目安の販売価格', rfees:'手数料・広告費', rprofit:'利益', rmargin:'利益率', err:'手数料・広告・利益率の合計は100%未満にしてください。',
     note:'手数料率は販売先ごとに異なります。ご自身で確認して入力してください。税金や返品費用は含みません。結果は目安であり、利益を保証するものではありません。', back:'← ツール一覧', ai:'このツールはAI(Claude)が作成しました。' }
 };
-function lang() { var q = new URLSearchParams(location.search).get('lang'); if (T[q]) return q; var n = (navigator.language || 'en').slice(0, 2); return T[n] ? n : 'en'; }
+function lang() { var q = new URLSearchParams(location.search).get('lang'); return T[q] ? q : 'ko'; }
 function langLinks() { return ['ko','en','ja'].map(function (l) { return '<a href="?lang=' + l + '">' + l.toUpperCase() + '</a>'; }).join(' · '); }

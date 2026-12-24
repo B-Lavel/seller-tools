@@ -1,7 +1,7 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Free browser-only seller tools: price and margin, VAT, quote maker, marketplace fee comparison. KO EN JA.">
-<title>Price &amp; Margin Calculator</title>
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="원가, 배송비, 판매 수수료, 광고비를 넣으면 권장 판매가와 남는 이익을 계산합니다. 무료, 가입 없이 브라우저에서 바로 씁니다."><meta property="og:type" content="website"><meta property="og:title" content="판매가·마진 계산기 (수수료, 광고비 포함)"><meta property="og:description" content="원가, 배송비, 판매 수수료, 광고비를 넣으면 권장 판매가와 남는 이익을 계산합니다. 무료, 가입 없이 브라우저에서 바로 씁니다."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/price.html">
+<title>판매가·마진 계산기 (수수료, 광고비 포함)</title>
 <style>body{font-family:system-ui,'Malgun Gothic',sans-serif;max-width:560px;margin:40px auto;padding:0 16px;color:#222}label{display:block;margin:12px 0 4px;font-weight:600}input,select{width:100%;padding:8px;font-size:16px;box-sizing:border-box}button{margin-top:16px;padding:10px 20px;font-size:16px;background:#1f3a5f;color:#fff;border:0;border-radius:6px;cursor:pointer}#out{margin-top:20px;background:#f4f7fb;border-radius:8px;padding:12px 16px}#out div{display:flex;justify-content:space-between;padding:4px 0}.err{color:#b00020}.l{float:right;font-size:14px}small{color:#777;display:block;margin-top:16px}</style></head>
-<body><div class="l" id="l"></div><p><a id="back" href="index.html"></a></p><h1 id="h"></h1>
+<body><div class="l" id="l"></div><p><a id="back" href="index.html"></a></p><h1 id="h">판매가·마진 계산기</h1>
 <label for="mode" id="lm"></label><select id="mode"><option value="1"></option><option value="2"></option></select>
 <label for="cost" id="lc"></label><input id="cost" type="number" min="0" step="any" value="10000">
 <label for="ship" id="ls"></label><input id="ship" type="number" min="0" step="any" value="3000">
@@ -12,7 +12,7 @@
 <button id="go"></button><div id="out" aria-live="polite"></div><small id="note"></small><small id="ai"></small>
 <script src="calc.js"></script><script src="i18n.js"></script><script>
 var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};
-document.documentElement.lang=L;document.title=s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
+document.documentElement.lang=L;if(L!=='ko')document.title=s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
 $('back').textContent=s.back;$('back').href='index.html?lang='+L;
 [['lm','mode1'],['lc','cost'],['ls','ship'],['lf','fee'],['la','ad'],['lg','margin'],['lp','price'],['go','go'],['note','note'],['ai','ai']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 $('mode').options[0].text=s.mode1;$('mode').options[1].text=s.mode2;
