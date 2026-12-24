@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>New Year Countdown Fireworks: write in the sky</title>
+<meta name="description" content="Count down to the New Year and launch fireworks. Type a message, watch it burst into the sky, and send it to a friend. Free, nothing to install.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b1030;overflow:hidden;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#fff;word-break:keep-all}
+canvas{position:fixed;inset:0;width:100%;height:100%}#fx{touch-action:none;cursor:crosshair}
+#top{position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;pointer-events:none;text-shadow:0 1px 8px #0b1030}#lab{font-size:17px;font-weight:700}#clk{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#cd{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:min(46vw,34vh);line-height:1;font-weight:900;pointer-events:none;font-variant-numeric:tabular-nums;color:#ffe9a8;text-shadow:0 4px 30px #0b1030}
+#bar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(600px,calc(100% - 24px))}
+#bar form,#bar .r{display:flex;gap:8px}#bar .r{margin-top:8px}
+input{flex:1;min-width:0;font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;color:#fff;background:#0b1030;border:2px solid #8d9bd8;border-radius:12px;padding:12px 14px}input::placeholder{color:#b9c3ec}
+button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:#fff;background:#0b1030;border:2px solid #8d9bd8;border-radius:12px;padding:12px 14px;cursor:pointer;white-space:nowrap;touch-action:manipulation}.go{background:#ffd35c;border-color:#ffd35c;color:#1b1430}.r button{flex:1}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#say{min-height:24px;margin:0 0 6px;text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 6px #0b1030}
+#gift{position:fixed;inset:0;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:rgba(8,11,34,.86);text-align:center;padding:24px}#gift p{margin:0;font-size:26px;font-weight:800}#gift button{font-size:20px;padding:15px 28px}
+@media(max-width:420px){.r button{font-size:14px;padding:12px 6px}}
+@media(max-width:350px){#bar .r{flex-wrap:wrap}.r #send{flex:1 0 100%}}
+@media(max-height:460px){#lab{display:inline;margin-right:8px;font-size:15px}#clk{display:inline;font-size:20px}#bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bar form{flex:1}#bar .r{margin:0}#say{flex:1 0 100%;min-height:0;margin:0}.r button{flex:none}}
+</style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="New Year Countdown Fireworks"><meta property="og:description" content="Write in the sky with fireworks and send it to a friend."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-fireworks.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/fireworks-en.html"><!--/og--></head><body>
+<canvas id="bg"></canvas><canvas id="fx" aria-label="Fireworks sky"></canvas>
+<div id="top"><div id="lab"></div><div id="clk"></div></div><div id="cd" aria-hidden="true"></div>
+<div id="bar"><p id="say" role="status"></p><form id="f"><input id="t" maxlength="14" autocomplete="off" aria-label="Message to write in the sky" placeholder="Your message (up to 14)"><button class="go">Launch</button></form>
+<div class="r"><button type="button" id="send" hidden>Send to a friend</button><button type="button" id="pre">Preview midnight</button><button type="button" id="snd" aria-pressed="true">Sound on</button></div></div>
+<div id="gift" hidden><p>A friend sent you a firework</p><button class="go" id="open">Watch it</button></div>
+<script>
+// 이 프로그램은 AI(Claude)가 만들었습니다. 새해까지 남은 시간은 보는 사람의 기기 시계를 따릅니다.
+const EN=document.documentElement.lang==='en',S=EN?{
+ left:y=>'Until '+y,d:'d',tap:'Tap the sky to launch fireworks',on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
+ left:y=>y+'년까지',d:'일',tap:'하늘을 누르면 불꽃이 터져요',on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
+const $=i=>document.getElementById(i),fx=$('fx'),bg=$('bg'),g=fx.getContext('2d'),b=bg.getContext('2d'),R=Math.random,TAU=Math.PI*2;
+let W,H,D,G,off=0;const now=()=>Date.now()+off;
+/* 도시: 늘 같은 모양이 나오게 정해진 난수를 쓴다 */
+function city(){let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;const sky=b.createLinearGradient(0,0,0,G);sky.addColorStop(0,'#0a0f2e');sky.addColorStop(.7,'#1c2458');sky.addColorStop(1,'#3a3470');b.fillStyle=sky;b.fillRect(0,0,W,G);
+ b.fillStyle='#fff';for(let i=0;i<W*G/6500;i++){b.globalAlpha=.25+r()*.6;const z=r()<.12?2:1.2;b.fillRect(r()*W,r()*G*.75,z,z)}b.globalAlpha=1;
+ const layer=(c,lo,hi,win)=>{let x=-10;while(x<W+10){const w=26+r()*44,h=(lo+r()*(hi-lo))*Math.min(G,700);b.fillStyle=c;b.fillRect(x,G-h,w+1,h);if(r()<.25)b.fillRect(x+w*.45,G-h-16,3,16);if(win)for(let yy=G-h+9;yy<G-8;yy+=12)for(let xx=x+7;xx<x+w-7;xx+=10)if(r()<.36){b.fillStyle=r()<.8?'#ffd98a':'#9fd0ff';b.globalAlpha=.45+r()*.5;b.fillRect(xx,yy,4,6)}b.globalAlpha=1;x+=w}};
+ layer('#232a60',.12,.26,false);layer('#10153c',.05,.19,true);
+ b.save();b.translate(0,2*G);b.scale(1,-1);b.globalAlpha=.5;b.drawImage(bg,0,(2*G-H)*D,W*D,(H-G)*D,0,2*G-H,W,H-G);b.restore();b.globalAlpha=1;
+ const wt=b.createLinearGradient(0,G,0,H);wt.addColorStop(0,'rgba(14,19,54,.5)');wt.addColorStop(1,'rgba(8,11,34,.92)');b.fillStyle=wt;b.fillRect(0,G,W,H-G);b.fillStyle='#0a0e2a';b.fillRect(0,G-2,W,4)}
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.5);G=Math.round(H*(H<460?.7:.76));for(const c of[fx,bg]){c.width=W*D;c.height=H*D}b.setTransform(D,0,0,D,0,0);g.setTransform(D,0,0,D,0,0);city()}size();addEventListener('resize',size);
+/* 소리: 파일 없이 만든다 */
+let ac=null,on=true,out,live=0,noise;
+function audio(){if(ac||!on)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=170;out=ac.createGain();out.gain.value=.7;out.connect(hp);hp.connect(ac.destination);const n=ac.sampleRate;noise=ac.createBuffer(1,n,n);const q=noise.getChannelData(0);for(let i=0;i<n;i++)q[i]=R()*2-1}
+const ok=()=>ac&&on&&ac.state==='running';
+function boomS(v){if(!ok()||live>7)return;live++;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;s.playbackRate.value=.7+R()*.5;f.type='lowpass';f.frequency.setValueAtTime(1900,t);f.frequency.exponentialRampToValueAtTime(320,t+.5);a.gain.setValueAtTime(.34*v,t);a.gain.exponentialRampToValueAtTime(.001,t+.75);s.connect(f);f.connect(a);a.connect(out);s.start(t,R()*.2);s.stop(t+.8);s.onended=()=>live--}
+function upS(){if(!ok()||live>5)return;const t=ac.currentTime,o=ac.createOscillator(),a=ac.createGain();o.frequency.setValueAtTime(700+R()*200,t);o.frequency.exponentialRampToValueAtTime(1700,t+.6);a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(.02,t+.15);a.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(a);a.connect(out);o.start(t);o.stop(t+.72)}
+function bell(m,at,len,v){if(!ac||!on)return;const t=ac.currentTime+at,f=440*2**((m-69)/12);[[1,1],[2,.35],[3,.12]].forEach(([k,w])=>{const o=ac.createOscillator(),a=ac.createGain();o.frequency.value=f*k;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(v*w,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(a);a.connect(out);o.start(t);o.stop(t+len+.02)})}
+/* 올드 랭 사인(옛 노래). [음, 박] */
+const SONG=[[60,1],[65,1.5],[65,.5],[65,1],[69,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[65,.5],[69,1],[72,1],[74,3],[74,1],[72,1.5],[69,.5],[69,1],[65,1],[67,1.5],[65,.5],[67,1],[69,1],[65,1.5],[62,.5],[62,1],[60,1],[65,3]],HARM=[[65,69,72],[64,67,72],[65,69,72],[65,70,74],[65,69,72],[64,67,72],[65,70,74],[65,69,72]];
+function song(){const q=60/112;let t=.1;for(const[m,d]of SONG){bell(m+12,t,Math.min(1.8,.6+d*.5),.13);t+=d*q}HARM.forEach((c,i)=>{for(let k=0;k<4;k++)bell(c[k%3],.1+q+(i*4+k)*q,.7,.045)})}
+/* 불꽃 */
+const rk=[],sp=[],P=[[255,96,96],[255,200,70],[95,215,255],[180,135,255],[125,255,165],[255,140,215],[255,244,214]],pick=()=>P[Math.floor(R()*P.length)],MAX=2600;let shots=0;
+function launch(x,y,o={}){if(rk.length>26)return;y=Math.max(40,Math.min(G*.8,y));const T=o.T||.75+R()*.2;rk.push({x0:x+(R()-.5)*40,x,y,T,t:0,o,c:o.c||pick()});upS()}
+function add(x,y,vx,vy,l,c,z,o){if(sp.length<MAX)sp.push(Object.assign({x,y,vx,vy,l,m:l,c,z,g:70,k:1.5},o))}
+function burst(x,y,c,kind,s=1){const c2=pick(),n=Math.round((W<500?80:110)*s),v=Math.min(W,H)*.42*s;kind=kind||['ball','ball','ring','willow','heart','two','palm'][Math.floor(R()*7)];
+ for(let i=0;i<n;i++){const a=TAU*i/n+R()*.05,q=Math.sqrt(R());let vx=Math.cos(a)*v,vy=Math.sin(a)*v;
+  if(kind==='ring')add(x,y,vx*.85,vy*.85*(.55),1.5,i%2?c:c2,2.2);
+  else if(kind==='heart'){const h=TAU*i/n,hx=16*Math.sin(h)**3,hy=-(13*Math.cos(h)-5*Math.cos(2*h)-2*Math.cos(3*h)-Math.cos(4*h));add(x,y,hx*v/17,hy*v/17,1.6,P[i%5?0:5],2.4,{g:40})}
+  else if(kind==='willow')add(x,y,vx*q*.8,vy*q*.8-20,2.6,[255,205,110],1.7,{g:62,k:1.3,tw:1});
+  else if(kind==='palm'){const j=TAU*(i%9)/9+R()*.09;add(x,y,Math.cos(j)*v*(.3+R()*.75),Math.sin(j)*v*(.3+R()*.75),1.7,c,2.2)}
+  else if(kind==='two')add(x,y,vx*(i%2?.95:.45),vy*(i%2?.95:.45),1.5,i%2?c:c2,2.2);
+  else add(x,y,vx*q,vy*q,1.3+R()*.5,i%4?c:c2,2.1)}
+ shots++;boomS(Math.min(1,.55+s*.4))}
+/* 글자를 점으로 바꿔 그 자리로 날려 보낸다 */
+function points(s,max){const c=document.createElement('canvas'),q=c.getContext('2d',{willReadFrequently:true});let L=[s];const F=z=>`900 ${z}px "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif`;q.font=F(100);
+ if(q.measureText(s).width>620||W<500&&q.measureText(s).width>430){const m=s.length/2;let k=-1;for(let i=1;i<s.length;i++)if(s[i]===' '&&(k<0||Math.abs(i-m)<Math.abs(k-m)))k=i;const ch=[...s];L=k>0?[s.slice(0,k),s.slice(k+1)]:[ch.slice(0,Math.ceil(ch.length/2)).join(''),ch.slice(Math.ceil(ch.length/2)).join('')]}
+ const w=Math.max(...L.map(l=>q.measureText(l).width)),z=Math.min(W*.86/w*100,G*.36/L.length,170);c.width=Math.ceil(w*z/100)+8;c.height=Math.ceil(z*1.22*L.length);q.font=F(z);q.textAlign='center';q.textBaseline='middle';q.fillStyle='#fff';L.forEach((l,i)=>q.fillText(l,c.width/2,z*1.22*(i+.5)));
+ const d=q.getImageData(0,0,c.width,c.height).data,A=[];let st=3;for(;st<16;st++){A.length=0;for(let y=0;y<c.height;y+=st)for(let x=(y/st%2)*st/2|0;x<c.width;x+=st)if(d[(y*c.width+x)*4+3]>130)A.push([x-c.width/2,y-c.height/2]);if(A.length<=max)break}return{A,st}}
+function word(s,x,y,c,hold=2.4){const{A,st}=points(s,W<500?750:1050),c2=pick();const v0=Math.max(0,sp.length+A.length-MAX);if(v0)sp.splice(0,v0);for(const[px,py]of A){const a=R()*TAU;add(x,y,Math.cos(a)*30,Math.sin(a)*30,hold+R()*.7,R()<.12?c2:c,Math.min(2.6,st*.36+.7),{tx:x+px,ty:y+py,h:hold-.5+R()*.4,a:0,g:45})}boomS(1);shots++}
+const say=s=>word(s,W/2,G*.4,P[1+Math.floor(R()*5)]);
+/* 새해 쇼: rem초 뒤가 0시 */
+let show=null;const year=()=>new Date(now()).getFullYear()+1,left=()=>(new Date(year(),0,1)-now())/1000;
+function start(rem,y,real){if(show)return;show={t:-rem,y,real,last:99,k:0,next:0,sung:0};$('say').textContent=''}
+function tickShow(d){const s=show;s.t+=d;const t=s.t;if(t<0){const n=Math.ceil(-t);if(n<=10&&n!==s.last){s.last=n;$('cd').textContent=n;bell(n<4?84:79,0,.5,.12)}const f=1-((-t)%1);$('cd').style.transform=`scale(${1.15-.15*Math.min(1,f*5)})`;return}
+ $('cd').textContent='';if(!s.sung){s.sung=1;song();word(String(s.y),W/2,G*.4,P[1],3.2);$('say').textContent=S.new(s.y)}
+ if(t>s.next&&t<18.5){s.next=t+(t>14?.16:.36)+R()*.2;const e=s.k++%2?1:-1,m=t<3.8||t>7.8&&t<11.6;launch(W*(m?.5+e*(.34+R()*.12):.12+R()*.76),G*(m?.14+R()*.6:.12+R()*.42),{T:.7})}
+ if(t>7.8&&!s.w){s.w=1;word(S.end,W/2,G*.4,P[6],3)}if(t>21){show=null;$('say').textContent=''}}
+/* 한 장면 */
+let hudT='';
+function hud(){const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
+function step(d){hud();if(show)tickShow(d);else{const l=left();if(l<=10.05&&l>.2)start(l,year(),true)}
+ for(let i=rk.length-1;i>=0;i--){const r=rk[i];r.t+=d;if(r.t>=r.T){rk.splice(i,1);r.o.word?word(r.o.word,r.x,r.y,r.c):burst(r.x,r.y,r.c,r.o.kind,r.o.s)}}
+ for(let i=sp.length-1;i>=0;i--){const p=sp[i];p.l-=d;if(p.l<=0){sp[i]=sp[sp.length-1];sp.pop();continue}
+  if(p.tx!==undefined){p.a+=d;if(p.a<p.h){const e=1-Math.exp(-d*7);p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.vx=(R()-.5)*50;p.vy=-10+R()*20;continue}}
+  const k=Math.exp(-p.k*d);p.vx*=k;p.vy=p.vy*k+p.g*d;p.x+=p.vx*d;p.y+=p.vy*d}}
+let idle=0;
+function draw(d){g.globalCompositeOperation='destination-out';if(!sp.length&&!rk.length)idle+=d;else idle=0;if(idle>.6)g.clearRect(0,0,W,H);else{g.fillStyle=`rgba(0,0,0,${1-Math.exp(-d*9)})`;g.fillRect(0,0,W,H)}
+ g.clearRect(0,G,W,H-G);g.globalCompositeOperation='lighter';
+ for(const r of rk){const u=r.t/r.T,e=1-(1-u)*(1-u),x=r.x0+(r.x-r.x0)*e,y=G+(r.y-G)*e;g.fillStyle='rgb(255,226,170)';g.fillRect(x-1.5,y,3,9)}
+ let last='';for(const p of sp){if(p.y>G)continue;const a=Math.min(1,p.l/p.m*1.6)*(p.tw?.55+R()*.45:p.tx!==undefined&&p.a>.6?.72+R()*.28:1);g.globalAlpha=a;const c='rgb('+p.c+')';if(c!==last)g.fillStyle=last=c;const z=p.z*(.6+.4*a);g.fillRect(p.x-z/2,p.y-z/2,z,z)}g.globalAlpha=1;
+ /* 물에 비친 불꽃 */
+ if(idle<=.6){const h=H-G;g.save();g.globalCompositeOperation='source-over';g.globalAlpha=.3;g.translate(0,G);g.scale(1,-h/G);g.drawImage(fx,0,0,W*D,G*D,0,-G,W,G);g.restore()}}
+let lt=0;function loop(t){const d=Math.min(.05,(t-lt)/1000||0);lt=t;if(!window.__man){step(d);draw(d)}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+/* 조작 */
+let lastL=0;const hit=e=>{if(e.clientY>G)return;const t=performance.now();if(e.type==='pointermove'&&(t-lastL<130||!e.buttons))return;lastL=t;launch(e.clientX,e.clientY);if($('say').textContent===S.tap)$('say').textContent=''};
+fx.addEventListener('pointerdown',e=>{$('t').blur();hit(e)});fx.addEventListener('pointermove',hit);
+addEventListener('pointerdown',()=>{audio();if(ac&&ac.state==='suspended'&&on)ac.resume()},true);addEventListener('keydown',()=>{audio();if(ac&&ac.state==='suspended'&&on)ac.resume()},true);
+const clean=s=>[...String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()].slice(0,14).join('');let msg='';
+function fire(s){msg=s;launch(W/2,G*.4,{word:s,T:.9,c:P[1+Math.floor(R()*5)]});setTimeout(()=>{launch(W*.16,G*.55);launch(W*.84,G*.55)},700);$('send').hidden=false}
+$('f').onsubmit=e=>{e.preventDefault();const s=clean($('t').value);if(!s){$('say').textContent=S.empty;return}$('say').textContent='';$('t').blur();fire(s)};
+$('pre').onclick=()=>{const l=left();if(!show&&l>40)start(5,year(),false)};
+$('snd').onclick=()=>{on=!on;$('snd').textContent=on?S.on:S.off;$('snd').setAttribute('aria-pressed',on);if(on){audio();if(ac)ac.resume()}else if(ac)ac.suspend()};
+const link=()=>(location.protocol==='file:'?'https://b-lavel.github.io/seller-tools/games/fireworks'+(EN?'-en':'')+'.html':location.origin+location.pathname)+'#m='+encodeURIComponent(msg);
+$('send').onclick=async()=>{const u=link();if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:S.share,url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(S.share+'\n'+u);$('say').textContent=S.copied}catch(e){$('say').textContent=S.fail+u}};
+addEventListener('visibilitychange',()=>{if(ac&&on)document.hidden?ac.suspend():ac.resume()});
+/* 친구가 보낸 불꽃 */
+function gift(){const m=location.hash.match(/^#m=(.+)$/);if(!m)return;let s='';try{s=clean(decodeURIComponent(m[1]))}catch(e){}if(!s)return;$('gift').hidden=false;$('open').focus();$('open').onclick=()=>{$('gift').hidden=true;[.3,.7].forEach((x,i)=>setTimeout(()=>launch(W*x,G*.4),i*350));setTimeout(()=>fire(s),1500)}}
+addEventListener('hashchange',gift);$('say').textContent=S.tap;gift();
+window.__game={state:()=>({sp:sp.length,rk:rk.length,shots,show:show&&show.t,left:left(),year:year()}),launch,word,start,fire,step,draw,points,setOff:v=>{off=v}};
+</script><!--share--><script>window.gameResult=function(){return '';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/fireworks-en.html" data-title="New Year Countdown Fireworks" data-more="rhythm-en.html"></script><!--/share--></body></html>
