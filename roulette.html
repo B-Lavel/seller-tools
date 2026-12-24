@@ -24,6 +24,7 @@ dialog{border:0;border-radius:22px;padding:38px 34px;text-align:center;max-width
 dialog strong{overflow-wrap:anywhere;display:block;font-size:clamp(34px,8vw,56px);line-height:1.2;letter-spacing:-.04em;margin:10px 0 24px;color:#c8371d}
 .show .set,.show .back,.show .more{display:none}.show .two{display:block}.show #wheel{max-width:min(82vw,66vh)}#exit{display:none}.show #exit{display:inline-block;margin-top:22px;font-size:15px;padding:8px 14px}
 .more{margin-top:46px;max-width:64ch}@media(max-width:860px){.two{grid-template-columns:1fr;gap:34px}main{padding:20px 16px 50px}}
+@media(max-width:520px){.set thead{display:none}.set tbody tr{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;border:1px solid #e3cfae;border-radius:12px;background:#fffaf0;padding:12px;margin-bottom:10px}.set td,.set td:nth-child(n){width:auto;padding:0}.set td:first-child{grid-column:1/-1}.set td[data-l]::before{content:attr(data-l);display:block;font-size:14px;color:#6a5240}}
 </style></head><body><main>
 <p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
 <div class="two"><section id="play"><p id="shop"></p><h1 id="name"></h1><canvas id="wheel" width="1040" height="1080" role="img" aria-label="경품 룰렛"></canvas><button id="spin">돌리기</button><p id="say" role="status"></p><button id="exit">설정으로 돌아가기</button></section>
@@ -73,9 +74,9 @@ function side(){
   $('csv').disabled=$('undo').disabled=$('reset').disabled=spinning||!log.length;draw();save()}
 function rows(){
   $('store').value=S.n;$('title').value=S.t;$('color').value=S.c;$('rows').replaceChildren(...S.p.map((p,i)=>{const tr=document.createElement('tr');
-    [['text','경품 이름'],['number','비율'],['number','수량']].forEach(([t,l],j)=>{const td=document.createElement('td'),n=document.createElement('input');n.type=t;n.value=p[j];n.setAttribute('aria-label',`${i+1}번 ${l}`);if(t==='number'){n.min=0;n.inputMode='numeric';if(j===2)n.placeholder='무제한'}else n.maxLength=20;
+    [['text','경품 이름'],['number','비율'],['number','수량']].forEach(([t,l],j)=>{const td=document.createElement('td'),n=document.createElement('input');td.dataset.l=l;n.type=t;n.value=p[j];n.setAttribute('aria-label',`${i+1}번 ${l}`);if(t==='number'){n.min=0;n.inputMode='numeric';if(j===2)n.placeholder='무제한'}else n.maxLength=20;
       n.oninput=()=>{S.p[i][j]=n.value;S=clean(S);side()};td.append(n);tr.append(td)});
-    const c=document.createElement('td'),x=document.createElement('td'),b=document.createElement('button');b.textContent='빼기';b.style.padding='8px 9px';b.setAttribute('aria-label',`${p[0]} 빼기`);b.disabled=S.p.length<2;b.onclick=()=>{S.p.splice(i,1);rows()};x.append(b);tr.append(c,x);return tr}));side()}
+    const c=document.createElement('td'),x=document.createElement('td'),b=document.createElement('button');b.textContent='빼기';b.style.padding='8px 9px';b.setAttribute('aria-label',`${p[0]} 빼기`);b.disabled=S.p.length<2;b.onclick=()=>{S.p.splice(i,1);rows()};x.append(b);c.dataset.l='확률';tr.append(c,x);return tr}));side()}
 let ac;function tick(f=1500,v=.05){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}catch(e){}}
 function target(L,i,r=rand()){const T=sum(L);let a=0;for(let k=0;k<i;k++)a+=L[k][1]/T;const w=L[i][1]/T;return-(a+w*(.12+.76*r))*Math.PI*2}
 function at(L,A){const T=sum(L);let x=((-A/(Math.PI*2))%1+1)%1;for(let k=0;k<L.length;k++){x-=L[k][1]/T;if(x<0)return k}return L.length-1}
