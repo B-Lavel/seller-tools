@@ -50,7 +50,7 @@ function item(l,x,y,r,a){var q=SP[l],d=r*2.08*(q.width/(q.width-4));g.save();g.t
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;SC=Math.min(W/VW,H/VH);OX=(W-VW*SC)/2;OY=(H-VH*SC)/2;sprites();}
 function pick(){var t=0,n=drops<3?2:5;for(var i=0;i<n;i++)t+=WT[i];t*=rnd();for(i=0;i<n;i++)if((t-=WT[i])<0)return i;return 0;}
 function begin(){phase='play';B=[];FX=[];TXT=[];score=0;stage=0;shakes=1;big=0;drops=0;combo=0;comboT=0;quake=0;overT=0;danger=0;isNew=false;cool=0;aim=200;cur=pick();nxt=pick();say(T.how,200,330,2.6,17);}
-function say(t,x,y,life,s,c){TXT.push({t:t,x:x,y:y,l:life,m:life,s:s,c:c||'#fff'});}
+function say(t,x,y,life,s,c){var k=c==='#ffe9a8'?'chain':'msg';TXT=TXT.filter(function(o){return o.k!==k;});TXT.push({k:k,t:t,x:x,y:y,l:life,m:life,s:s,c:c||'#fff'});}
 function clampAim(){aim=Math.max(BL+R[cur]+1,Math.min(BR-R[cur]-1,aim));}
 function drop(x){if(phase!=='play'||cool>0)return false;if(x!==undefined)aim=x;clampAim();B.push(ball(cur,aim+(rnd()-.5)*.4,DROP));drops++;cur=nxt;nxt=pick();cool=.42;clampAim();sDrop();return true;}
 function ball(l,x,y){return {l:l,x:x,y:y,px:x,py:y,vx:0,vy:0,r:R[l],gr:1,a:0,age:0,hot:0,dead:false,hit:false};}
