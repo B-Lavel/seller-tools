@@ -33,10 +33,13 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 .more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
 @media(max-width:820px){select,input[type=text],input[type=number],input[type=date],input:not([type]),.grid select,.grid input{font-size:16px}}
 @media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+#prompt{box-sizing:border-box;width:100%;max-width:760px;font:inherit;font-size:16px;line-height:1.6;padding:12px 14px;border:1px solid #aebbb4;border-radius:8px;background:#fff;color:#1c2622;resize:vertical}.askrow{display:flex;align-items:center;gap:14px;margin:10px 0}#copied{font-weight:700;color:#1f7a4d}.small{font-size:15px}
+@media(max-width:560px){th,td{padding:7px 8px;font-size:13px}#prompt{height:330px}}
+@media(hover:none) and (pointer:coarse){#drop .pc{display:none}}@media not all and (hover:none) and (pointer:coarse){#drop .ph{display:none}}
 </style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="excel-report.html" lang="ko">한국어</a></p>
 <h1>Excel sales report maker</h1>
 <p class="sub">Add one file per store or month and get a table of totals. Your files are not uploaded. Everything happens in this browser.</p>
-<label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b>Drop your sales files here</b>or click to choose them (.xlsx, .csv)</label>
+<label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b class="pc">Drop your sales files here</b><span class="pc">or click to choose them (.xlsx, .csv)</span><b class="ph">Tap to choose your sales files</b><span class="ph">Excel (.xlsx) or CSV, one or more</span></label>
 <button id="try" type="button">Try it with sample data</button>
 <ul id="files"></ul>
 <div class="row pick" id="pick" hidden>
@@ -47,10 +50,14 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 </div>
 <div id="msg" role="status"></div>
 <div class="wrap" id="view" hidden></div>
+<section class="more" id="ask"><h2>Build a tool like this with AI</h2><p id="askp">Copy this prompt into an AI such as Claude, ChatGPT or Gemini. Add your files first and it will use your own column names.</p>
+<textarea id="prompt" rows="9" spellcheck="false" aria-label="Prompt for the AI"></textarea>
+<div class="askrow"><button id="copy" type="button">Copy prompt</button><span id="copied" role="status"></span></div>
+<p class="small">The prompt includes your column names, never the contents of your files. Results differ between AIs, so check the totals with made-up data first.</p></section>
 <section class="more"><h2>How it works</h2><ul><li>Add one or more .xlsx or .csv files. The first row must hold the column names.</li><li>Choose the rows, the columns and the value to add up. Excel dates, and CSV dates written like 2026-10-03, can also be grouped by month.</li><li>Save report downloads an Excel file with the totals and the original data.</li><li>Numbers must look like 1,234.56. Anything else, such as 1.234,56, is left out and counted for you.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
 <p>Check the result before you rely on it for anything important. This tool was made by AI (Claude).</p>
 <h2>Something wrong, or missing?</h2><p><a href="https://github.com/B-Lavel/seller-tools/issues" rel="noopener">Tell us on GitHub</a>. Posts there are public and need a GitHub account, so please do not include private data.</p>
-<p>Only need to combine files? <a href="excel-merge-en.html">Merge Excel files</a></p></section></main>
+<p>Only need to combine files? <a href="excel-merge-en.html">Merge Excel files</a> · <a href="bulk-invoice-en.html">Make invoices in bulk</a></p></section></main>
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
@@ -171,8 +178,19 @@ function draw(){
   $('save').disabled=!ok||!rep.rows.length;
   const t=document.createElement('table'),line=(p,r,tag,last)=>{const tr=p.insertRow();r.forEach((x,i)=>{const e=document.createElement(tag);e.textContent=typeof x==='number'?f(x):x;if(i)e.className='n';if(last&&i===r.length-1)e.className+=' sum';tr.append(e)})};
   line(t.createTHead(),rep.head,'th');const body=t.createTBody(),multi=$('col').value!==NONE;rep.rows.slice(0,300).forEach(r=>line(body,r,'td',multi));line(t.createTFoot(),rep.foot,'td');
-  $('view').replaceChildren(t);$('view').hidden=false;
+  $('view').replaceChildren(t);$('view').hidden=false;ask();
   if(rep.rows.length>300)$('msg').textContent+=' Showing the first 300 rows.'}
+const ASK=(heads,by,col,val)=>`Build a totals tool that runs as a single HTML file.
+- When I drop several Excel (.xlsx) or CSV files, read the column names in the first row and line up the matching columns.${heads?`\n- My column names are: ${heads}.`:''}
+- Make one row per ${by}${col?` and one column per ${col}`:''}, and show a table of the total ${val}. Let me change the rows, the columns and the value to add up.
+- Leave out values that cannot be read as numbers and tell me how many rows were left out. Check that the table total matches the total of the original data.
+- Let me save the result as an Excel file. Never send my files over the internet.`;
+let edited=false;
+function ask(){if(edited)return;if(!data||$('pick').hidden){$('prompt').value=ASK('','Product','file','Amount');return}
+  const c=$('col').value;$('prompt').value=ASK(origin.head.slice(1).join(', '),$('by').value,c===NONE?'':c,$('val').value)}
+$('prompt').oninput=()=>{edited=$('prompt').value.trim()!==''};
+$('copy').onclick=async()=>{const t=$('prompt');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();try{ok=document.execCommand('copy')}catch(e){}}
+  $('copied').textContent=ok?'Copied':'Press and hold the text to copy it';if(ok)setTimeout(()=>$('copied').textContent='',2500)};
 function guess(names,want){return want.map(w=>names.find(n=>n.includes(w))).find(Boolean)}
 async function load(files){
   list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=true;
@@ -196,6 +214,7 @@ async function load(files){
   fill('val',numeric,guess(numeric,['Amount','amount','Sales','sales','Revenue','revenue','Total','total','Quantity','quantity']));
   $('pick').hidden=false;draw()}
 $('file').onchange=e=>load(e.target.files);['by','col','val'].forEach(i=>$(i).onchange=draw);
+ask();
 const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 const book=()=>toXLSX([{name:'Report',...rep},{name:'Data',...origin}]);
