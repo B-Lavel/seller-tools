@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Name Song Card: turn two names into a tiny song (free)</title><meta name="description" content="Type two names and two little birds sing a short tune made from their letters. Send it as a link for Valentine’s Day, a birthday or a thank-you. Free, no sign-up."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/name-song-en.html">
+<link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/name-song.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/name-song-en.html"><meta property="og:type" content="website"><meta property="og:title" content="Name Song Card"><meta property="og:description" content="Two birds sing a tune made from two names."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/name-song-en.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-name-song-en.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#fdf1e3;color:#3b2a45;font:17px/1.6 'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:normal}
+main{max-width:960px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:8px 36px;align-items:start}
+header,.more{grid-column:1/-1}a{color:#a63a5b}h1{font-size:34px;line-height:1.25;margin:6px 0 2px;letter-spacing:-.03em}h2{font-size:21px;margin:30px 0 6px}p{margin:6px 0}.sub{color:#6d5a72}
+#stage{position:relative;grid-column:2;grid-row:2;width:100%}canvas{display:block;width:100%;aspect-ratio:4/5;border-radius:26px;box-shadow:0 10px 0 #e9cfb8}
+#open{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);white-space:nowrap}
+form{grid-column:1;grid-row:2}label{display:block;font-weight:800;margin:14px 0 5px}input{width:100%;font:inherit;padding:12px 14px;border:2px solid #d9b9a2;border-radius:14px;background:#fff;color:inherit;min-height:50px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:800;padding:0;margin-bottom:6px}.th{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.th label{margin:0;font-weight:700;position:relative}.th input{position:absolute;opacity:0;inset:0;min-height:0}.th span{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#fff;border:2px solid #d9b9a2;font-size:16px}.th input:checked+span{background:#d6486f;border-color:#d6486f;color:#fff}
+button{font:inherit;font-weight:800;border:0;border-radius:16px;min-height:54px;padding:10px 22px;cursor:pointer;background:#d6486f;color:#fff}button.s{background:#fff;color:#3b2a45;box-shadow:inset 0 0 0 2px #d9b9a2}button:focus-visible,input:focus-visible,.th input:focus-visible+span{outline:3px solid #2c6fb0;outline-offset:2px}
+.b{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}#msg{min-height:28px;font-weight:700;color:#a63a5b;margin-top:8px}.small{font-size:15px;color:#6d5a72}
+body.got form{display:none}body.got main{grid-template-columns:minmax(0,440px);justify-content:center}body.got #stage{grid-column:1}body.got header .sub{display:none}body.got .more{display:none}#again{grid-column:1/-1;text-align:center;margin-top:18px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage,form{grid-column:1;grid-row:auto}h1{font-size:28px}}
+@media(max-width:360px){.th{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<header><p><a href="index.html?lang=en">Free tools</a> · <a href="name-song.html" hreflang="ko" lang="ko">한국어</a></p><h1 id="h">Name Song Card</h1><p class="sub">Two names become one short tune. Change a name and the melody changes too.</p></header>
+<div id="stage"><canvas id="c" width="880" height="1100" role="img" aria-label="Card with two singing birds"></canvas><button id="open" hidden>Play your song</button></div>
+<form id="f" autocomplete="off"><div class="two"><div><label for="a">First name</label><input id="a" maxlength="14" value="Olivia"></div><div><label for="b">Second name</label><input id="b" maxlength="14" value="Noah"></div></div>
+<fieldset><legend>How should it end?</legend><div class="th"><label><input type="radio" name="t" value="0" checked><span>I love you</span></label><label><input type="radio" name="t" value="1"><span>Happy day</span></label><label><input type="radio" name="t" value="2"><span>Thank you</span></label><label><input type="radio" name="t" value="3"><span>Best friend</span></label></div></fieldset>
+<label for="m">Short message (optional)</label><input id="m" maxlength="30" placeholder="e.g. Happy 5th anniversary!">
+<div class="b"><button id="play">Play</button><button id="send" type="button" class="s">Share link</button><button id="wav" type="button" class="s">Save audio</button></div><p id="msg" role="status"></p>
+<p class="small">Names and messages live only inside the link and are never sent to us. Anyone with the link can read them, so keep secrets out.</p></form>
+<div id="again" hidden><button id="mine" class="s">Make your own</button></div>
+<div class="more"><h2>How the song is made</h2><p>Each name is split into sung parts, and the letters in each part choose its note. The two names together set the speed and the chords. The same names always give the same song. It is not a love test.</p><p class="small">Music, art and page made with AI (Claude).</p></div>
+</main><script>
+(function(){'use strict';
+var $=function(i){return document.getElementById(i)},M=Math,PI=M.PI,TAU=PI*2,cv=$('c'),c=cv.getContext('2d'),F="'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif";
+var END=[['I','love','you'],['Hap','py','day'],['Thank','you'],['Best','friend']],TH=[['#ffd9d6','#ff9fae','#d6486f'],['#fff0b8','#ffc061','#c4591a'],['#dff3d2','#94d0a0','#2f7d58'],['#d5ecff','#8fbdf0','#2f62a8']];
+/* ── 작곡 ── */
+var SC=[0,2,4,5,7,9,11],PR=[[0,4,5,3,0,3,4,0],[0,5,3,4,0,5,4,0],[0,3,0,4,5,3,4,0],[0,2,3,4,0,1,4,0]];
+function chars(s){var o=[];(s.match(/[A-Za-z\u00C0-\u024F'’]+|[^\s]/gu)||[]).forEach(function(w){if(!/^[A-Za-z\u00C0-\u024F'’]+$/.test(w)){if(!/^[-_.,&]+$/.test(w))o.push(w);return}
+ w.replace(/i(?=[ao])/gi,'$&|').replace(/o(?=ah$)/i,'$&|').replace(/e(?=o$)/i,'$&|').replace(/^(?!jo|mo|po)(.+o)(?=e$)/i,'$1|').split('|').forEach(function(w){
+ /* 음절: 자음+모음 묶음. 끝의 소리 없는 e와 남는 자음은 앞에 붙인다 */
+ var V='aeiouy\u00E0-\u00E6\u00E8-\u00EF\u00F2-\u00F6\u00F8-\u00FC',p=w.match(new RegExp('[^'+V+']*['+V+']+(?:[^'+V+'](?=[^'+V+'])(?!h))?','gi'))||[w],t=w.slice(p.join('').length);if(t)p[p.length-1]+=t;if(p.length>1&&/^[^aeiouy]es?$/i.test(p[p.length-1])&&!/[aeiou]{2}$/i.test(p[p.length-2])){t=p.pop();p[p.length-1]+=t}p.forEach(function(x){o.push(x)})})});return o.slice(0,8)}
+function seed(s){var h=2166136261;Array.from(s).forEach(function(x){h=M.imul(h^x.codePointAt(0),16777619)>>>0});return h}
+function parts(x){var k=seed(x.toLowerCase());return[k%19,(k>>>6)%21,0]}
+function midi(d,key){return key+SC[(d%7+7)%7]+12*M.floor(d/7)}
+function compose(o){var A=chars(o.a),B=chars(o.b),h=seed(A.join('')+'|'+B.join('')),key=[55,57,58,60,62][h%5],bt=60/[104,110,116,122,128][(h>>>4)%5],pr=PR[(h>>>8)%4],N=[],last=4;
+ function near(want,ch,strong){var best=want,bd=99,i;for(i=0;i<=12;i++){if(strong&&[0,2,4].indexOf(((i-ch)%7+7)%7)<0)continue;var d=M.abs(i-want)+M.max(0,M.abs(i-last)-4)*1.5+(i===last?.35:0);if(d<bd){bd=d;best=i}}last=best;return best}
+ function line(S,bar,who,up,end){var n=S.length,at=0;S.forEach(function(x,i){var len=n<=4?1:i<2*(n-4)?.5:1;if(i===n-1)len=4-at;var p=parts(x),dir=[1,0,-1][p[1]%3],w=2+p[0]%7+dir*(i%2?2:1)+up;var d=end&&i===n-1?7:near(M.max(0,M.min(12,w)),pr[bar],at%1===0);if(end&&i===n-1)last=7;N.push({t:bar*4+at,l:len,d:d,m:midi(d,key),s:x,w:who});at+=len})}
+ line(A,0,0,0);line(A,1,0,2);line(B,2,1,0);line(B,3,1,2);line(A,4,0,1);line(B,5,1,1);
+ var E=END[o.t],e2=E.length;line(E,6,2,2);line(E,7,2,0,true);
+ return{N:N,bt:bt,key:key,pr:pr,dur:32*bt+1.6,h:h,ha:seed(A.join('')),hb:seed(B.join(''))}}
+/* ── 소리: 파일 없이 그 자리에서 만든다 ── */
+var AC=null,bus=null;
+function voice(x,to,m,t,l,g,w){var f=440*M.pow(2,(m-69)/12),a=x.createGain(),v=x.createOscillator(),vg=x.createGain(),end=t+l*.97,rel=M.min(.12,l*.35);v.frequency.value=5.2;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.005,t+M.min(.4,l*.7));v.connect(vg);v.start(t);v.stop(t+l+.02);
+ (w?[[1,1],[2,.22],[3,.08]]:[[1,1],[2,.1]]).forEach(function(k){var o=x.createOscillator(),b=x.createGain();o.type='sine';o.frequency.setValueAtTime(f*k[0],t);b.gain.value=k[1];vg.connect(o.frequency);o.connect(b);b.connect(a);o.start(t);o.stop(t+l+.02)});a.connect(to);
+ /* 크기는 끊기는 곳 없이 이어지게: 갑자기 바뀌면 '틱' 소리가 난다 */
+ a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.045);a.gain.linearRampToValueAtTime(g*.8,end-rel);a.gain.linearRampToValueAtTime(0,end)}
+function pluck(x,to,m,t,l,g){[1,2,3].forEach(function(k,i){var o=x.createOscillator(),a=x.createGain();o.frequency.value=440*M.pow(2,(m-69)/12)*k;var e=t+l/(1+i*.6);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g/[1,5,14][i],t+.012);a.gain.setTargetAtTime(0,t+.012,(e-t)/5);a.gain.linearRampToValueAtTime(0,e+.05);o.connect(a);a.connect(to);o.start(t);o.stop(e+.06)})}
+function perform(x,out,S,t0){var to=x.createBiquadFilter();to.type='lowpass';to.frequency.value=3200;to.Q.value=.5;to.connect(out);var b=S.bt;S.N.forEach(function(n){var t=t0+n.t*b,l=n.l*b;if(n.w<2)voice(x,to,n.m,t,l,n.w?.2:.24,n.w);else{voice(x,to,n.m,t,l,.18,0);var lo=n.d-2;voice(x,to,n.d===7?S.key+4:midi(lo,S.key),t,l,.12,1)}});
+ for(var k=0;k<8;k++){var r=S.pr[k],ch=[r,r+2,r+4].map(function(d){return midi(d,S.key)});[0,1,2,3].forEach(function(q){var t=t0+(k*4+q)*b;if(k===7&&q>0)return;pluck(x,to,ch[q%2?2:0],t,.5,.12);pluck(x,to,ch[1]+12,t+b/2,.35,.06);pluck(x,to,ch[2]+(q%2?12:0),t+b/2,.35,.05)});}
+ [0,2,4,7].forEach(function(d,i){pluck(x,to,midi(d,S.key)+12,t0+(29+i*.25)*b,1.8,.08)})}
+/* ── 그림 ── */
+var PAL=[['#ff8f6b','#d9552f','#ffd9b8'],['#6bb7e8','#2f7fb8','#e2f4ff'],['#f7c948','#cf8f12','#fff3c9'],['#8fcf7a','#4a9340','#eaf8dd'],['#c39bea','#8156b8','#f3e6ff'],['#f28fb5','#c74b7d','#ffe4ee']];
+var st={a:'Olivia',b:'Noah',t:0,m:''},S=compose(st),t0=0,playing=false,raf=0,CALM=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+function txt(s,x,y,z,col,max,o){c.font='900 '+z+'px '+F;var w=c.measureText(s).width;if(max&&w>max){z*=max/w;c.font='900 '+z+'px '+F}c.textAlign='center';c.textBaseline='middle';if(o){c.lineJoin='round';c.strokeStyle=o;c.lineWidth=z*.26;c.strokeText(s,x,y)}c.fillStyle=col;c.fillText(s,x,y)}
+function bird(x,y,p,f,op,hop,look){c.save();c.translate(x,y-hop);c.scale(f,1);c.lineJoin='round';c.strokeStyle='#3b2a45';c.lineWidth=7;
+ c.lineCap='round';c.beginPath();c.moveTo(-14,92);c.lineTo(-14,122+hop*.3);c.moveTo(20,92);c.lineTo(20,122+hop*.3);c.stroke();
+ c.fillStyle=p[1];c.beginPath();c.moveTo(-86,20);c.lineTo(-168,-14);c.lineTo(-160,34);c.lineTo(-84,62);c.closePath();c.fill();c.stroke();
+ c.fillStyle=p[0];c.beginPath();c.ellipse(0,0,108,100,0,0,TAU);c.fill();c.stroke();c.fillStyle=p[2];c.beginPath();c.ellipse(24,38,64,54,-.2,0,TAU);c.fill();
+ c.fillStyle=p[0];c.beginPath();c.moveTo(-14,-96);c.quadraticCurveTo(-34,-146,2,-142);c.quadraticCurveTo(22,-138,16,-96);c.fill();c.stroke();
+ c.save();c.translate(-38,10);c.rotate(-op*.75);c.fillStyle=p[1];c.beginPath();c.ellipse(-18,14,52,33,.35,0,TAU);c.fill();c.stroke();c.restore();
+ c.fillStyle='#fff';c.beginPath();c.arc(44,-34,25,0,TAU);c.fill();c.lineWidth=5;c.stroke();c.fillStyle='#3b2a45';c.beginPath();if(op>.55){c.lineWidth=7;c.fillStyle=p[0];c.arc(44,-34,27,0,TAU);c.fill();c.beginPath();c.arc(44,-28,16,PI*1.1,PI*1.9);c.stroke()}else{c.arc(50+look,-32,12,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(54+look,-37,4,0,TAU);c.fill()}
+ c.fillStyle='#ff9c8a88';c.beginPath();c.arc(24,4,16,0,TAU);c.fill();c.fillStyle='#ffb02e';c.lineWidth=6;var g=op*22;c.beginPath();c.moveTo(94,-32);c.lineTo(150,-14-g);c.lineTo(98,-4);c.closePath();c.fill();c.stroke();c.beginPath();c.moveTo(98,-4);c.lineTo(138,4+g);c.lineTo(88,22);c.closePath();c.fill();c.stroke();c.restore()}
+function heart(x,y,r,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y+r*.9);c.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.8,y-r*1.2,x,y-r*.35);c.bezierCurveTo(x+r*.8,y-r*1.2,x+r*1.6,y-r*.2,x,y+r*.9);c.fill()}
+function cloud(x,y,s){c.fillStyle='#ffffffb8';c.beginPath();[[-50,8,30],[-12,-12,42],[34,0,34]].forEach(function(q){c.moveTo(x+q[0]*s+q[2]*s,y+q[1]*s);c.arc(x+q[0]*s,y+q[1]*s,q[2]*s,0,TAU)});c.fill()}
+function draw(b){ /* b: 지금 박자(-1이면 멈춤) */
+ var th=TH[st.t],W=880,H=1100,g=c.createLinearGradient(0,0,0,H),i;g.addColorStop(0,th[0]);g.addColorStop(1,th[1]);c.fillStyle=g;c.fillRect(0,0,W,H);var dr=b<0||CALM?0:b*5;cloud(130+dr%900,420,1.1);cloud((700+dr*.6)%1000,375,.8);
+ txt(st.a+(st.t%2?' ♪ ':' ♥ ')+st.b,W/2,88,66,th[2],760);
+ /* 가락 그림: 이름마다 다르다 */
+ c.fillStyle='#ffffffd0';c.beginPath();c.roundRect(50,150,780,150,24);c.fill();S.N.forEach(function(n){var x=72+n.t/32*736,w=n.l/32*736-4,y=278-n.d*9.3,on=b>=n.t&&b<n.t+n.l;c.fillStyle=n.w===0?PAL[S.ha%6][1]:n.w===1?PAL[ib()][1]:th[2];c.globalAlpha=b<0||b>=n.t?1:.38;c.beginPath();c.roundRect(x,y-(on?9:6),w,on?18:12,7);c.fill()});c.globalAlpha=1;if(b>=0&&b<32){c.fillStyle='#3b2a45';c.fillRect(70+b/32*736,158,4,134)}
+ /* 나뭇가지 */
+ c.strokeStyle='#8a5a3c';c.lineCap='round';c.lineWidth=30;c.beginPath();c.moveTo(-20,868);c.quadraticCurveTo(440,820,900,872);c.stroke();c.lineWidth=14;c.beginPath();c.moveTo(440,846);c.quadraticCurveTo(470,900,540,916);c.stroke();c.fillStyle=th[2];[[70,836,-.5],[812,840,.5],[552,922,.3],[404,870,2.6]].forEach(function(q){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);c.beginPath();c.ellipse(0,0,34,16,0,0,TAU);c.fill();c.restore()});
+ function sing(w){var r=0;S.N.forEach(function(n){if((n.w===w||n.w===2)&&b>=n.t&&b<n.t+n.l){var q=(b-n.t)/n.l;r=q<.8?1-.25*q:(1-q)*3.7}});return M.max(0,r)}
+ function hop(w){var r=0;S.N.forEach(function(n){if((n.w===w||n.w===2)&&b>=n.t&&b<n.t+.5)r=M.sin((b-n.t)*TAU)*26});return CALM?0:r}
+ bird(220,726,PAL[S.ha%6],1,sing(0),hop(0),4);bird(660,726,PAL[ib()],-1,sing(1),hop(1),4);txt(st.a,220,926,40,'#3b2a45',330,'#ffffffcc');txt(st.b,660,926,40,'#3b2a45',330,'#ffffffcc');
+ /* 부르는 글자 */
+ S.N.forEach(function(n,k){var q=(b-n.t)/2.4;if(b<0||n.w>1||q<0||q>1)return;var x=(n.w?540:340)+(n.w?-1:1)*q*70+M.sin(k*2.1)*34,y=640-q*230-n.d*4,z=(n.l>1?92:72)*M.min(1,q*9)*(n.s.length>3?.8:1);if(z<1)return;c.globalAlpha=M.min(1,(1-q)*2.6);txt(n.s,x,y,z,PAL[n.w?ib():S.ha%6][1],0,'#fff');c.globalAlpha=1});
+ if(b>=24){var E=END[st.t],k=b>=28?1:0,GAP=[[36,36],[2,36],[36],[36]][st.t],WD,tot=0;c.font='900 118px '+F;WD=E.map(function(x){return c.measureText(x).width});tot=WD.reduce(function(a,x){return a+x},0)+GAP.reduce(function(a,x){return a+x},0);var XS=[],q0=W/2-tot/2;WD.forEach(function(w,j){XS.push(q0+w/2);q0+=w+(GAP[j]||0)});S.N.filter(function(n){return n.w===2&&n.t>=24+k*4&&n.t<28+k*4}).forEach(function(n,j){if(b<n.t)return;var q=M.min(1,(b-n.t)*4),s=1+.35*(1-q);txt(n.s,XS[j],470+(CALM?0:M.sin(b*PI+j)*8),118*s,th[2],0,'#fff')});for(i=0;i<16;i++){var a=(b-24)*.16+i*.37,yy=1080-((a%1.6)/1.6)*1000;if(a>.4&&yy>340)heart(60+(i*173)%780+M.sin(b+i)*14,yy,13+i%4*5,i%2?'#ffffffcc':th[2]+'aa')}}
+ if(st.m)txt(st.m,W/2,1020,46,'#3b2a45',800,'#ffffffcc')}
+function ib(){var x=S.hb%6;return x===S.ha%6?(x+1+S.hb%5)%6:x}
+/* ── 움직임 ── */
+function say(s){$('msg').textContent=s}
+function read(){st={a:$('a').value.trim().slice(0,14),b:$('b').value.trim().slice(0,14),t:+document.querySelector('[name=t]:checked').value,m:$('m').value.trim().slice(0,30)};if(!chars(st.a).length||!chars(st.b).length){say('Please enter both names.');(chars(st.a).length?$('b'):$('a')).focus();return false}S=compose(st);say('');return true}
+function stop(){playing=false;cancelAnimationFrame(raf);if(bus){try{bus.gain.setTargetAtTime(0,AC.currentTime,.03)}catch(e){}bus=null}$('play').textContent='Play'}
+function play(){stop();var X=window.AudioContext||window.webkitAudioContext;if(!X){say('This browser can’t play sound.');return}AC=AC||new X();AC.resume();bus=AC.createGain();bus.gain.value=.8;bus.connect(AC.destination);t0=AC.currentTime+.12;perform(AC,bus,S,t0);playing=true;$('play').textContent='Stop';$('open').hidden=true;loop()}
+function loop(){if(!playing)return;var b=(AC.currentTime-t0)/S.bt;if(b*S.bt>S.dur){stop();draw(31.9);if(document.body.classList.contains('got')){$('open').textContent='Play again';$('open').hidden=false;$('open').style.top='92%'}return}draw(M.max(0,b));raf=requestAnimationFrame(loop)}
+function enc(o){var u=new TextEncoder().encode(JSON.stringify([o.a,o.b,o.t,o.m])),s='';u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(h){try{var s=atob(h.replace(/-/g,'+').replace(/_/g,'/')),o=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,function(x){return x.charCodeAt(0)})));if(typeof o[0]!=='string'||typeof o[1]!=='string')return null;var r={a:String(o[0]).trim().slice(0,14),b:String(o[1]).trim().slice(0,14),t:[0,1,2,3].indexOf(o[2])<0?0:o[2],m:String(o[3]||'').slice(0,30)};return chars(r.a).length&&chars(r.b).length?r:null}catch(e){return null}}
+function link(){return location.href.split('#')[0].split('?')[0]+'#'+enc(st)}
+$('f').onsubmit=function(e){e.preventDefault();if(playing){stop();draw(-1);return}if(read())play()};
+['a','b','m'].forEach(function(i){$(i).oninput=function(){if(playing)stop();var o={a:$('a').value.trim()||' ',b:$('b').value.trim()||' ',t:st.t,m:$('m').value.trim()};if(chars(o.a).length&&chars(o.b).length){st=o;S=compose(st);draw(-1)}}});
+[].forEach.call(document.querySelectorAll('[name=t]'),function(r){r.onchange=function(){if(playing)stop();if(read())draw(-1)}});
+$('send').onclick=function(){if(!read())return;var u=link(),d={title:'Name Song Card',text:st.a+(st.t%2?' ♪ ':' ♥ ')+st.b+': a song for you',url:u};if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share(d).catch(function(){});return}(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){say('Link copied. Paste it into a message.')},function(){window.prompt('Copy this link and send it.',u)})};
+function render(){var n=M.ceil(44100*S.dur),x=new OfflineAudioContext(1,n,44100),g=x.createGain();g.gain.value=.8;g.connect(x.destination);perform(x,g,S,.05);return x.startRendering().then(function(b){return b.getChannelData(0)})}
+function wav(d){var b=new DataView(new ArrayBuffer(44+d.length*2)),w=function(o,s){for(var i=0;i<s.length;i++)b.setUint8(o+i,s.charCodeAt(i))};w(0,'RIFF');b.setUint32(4,36+d.length*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,44100,true);b.setUint32(28,88200,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,d.length*2,true);for(var i=0;i<d.length;i++)b.setInt16(44+i*2,M.max(-1,M.min(1,d[i]))*32767,true);return new Blob([b],{type:'audio/wav'})}
+$('wav').onclick=function(){if(!read())return;say('Making your audio file…');render().then(function(d){var a=document.createElement('a'),u=URL.createObjectURL(wav(d));a.href=u;a.download='name-song_'+(st.a+'_'+st.b).replace(/[\\/:*?"<>|\s]/g,'')+'.wav';a.click();setTimeout(function(){URL.revokeObjectURL(u)},4000);say('Audio file saved.')})};
+$('open').onclick=play;$('mine').onclick=function(){stop();location.hash='';location.reload()};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&playing){stop();draw(-1);if(document.body.classList.contains('got'))$('open').hidden=false}});window.addEventListener('hashchange',function(){if(location.hash.length>1)location.reload()});
+var got=location.hash.length>1?dec(location.hash.slice(1)):null;if(got){st=got;S=compose(st);document.body.classList.add('got');$('h').textContent='A song card for you';$('open').hidden=false;$('again').hidden=false}
+draw(-1);if(document.fonts)document.fonts.ready.then(function(){if(!playing)draw(-1)});
+window.__song={compose:compose,render:render,set:function(o){st=o;S=compose(o);return S},draw:draw,enc:enc,dec:dec,state:function(){return{st:st,playing:playing}}};
+})();
+</script></body></html>
