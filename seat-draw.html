@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교실 자리 뽑기 (무료, 앞자리·떨어뜨리기·지난 짝 피하기)</title><meta name="description" content="반 이름을 붙여 넣으면 자리를 무작위로 뽑습니다. 앞자리에 앉힐 친구, 떨어뜨릴 사이, 지난번 짝 피하기를 미리 정할 수 있고 큰 화면에서 한 자리씩 열립니다. 가입과 설치가 없습니다.">
+<link rel="canonical" href="https://b-lavel.github.io/seller-tools/seat-draw.html"><meta property="og:type" content="website"><meta property="og:title" content="교실 자리 뽑기"><meta property="og:description" content="이름만 붙여 넣으면 큰 화면에서 한 자리씩 열립니다."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/seat-draw.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-seat.jpg"><meta name="theme-color" content="#ffd43b">
+<style>
+*{box-sizing:border-box}:root{--y:#ffd43b;--k:#1b2650;--b:#2f56d9}
+body{margin:0;background:var(--y);color:var(--k);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}[hidden]{display:none!important}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 40px}h1{font-size:clamp(32px,8.5vw,56px);line-height:1.1;letter-spacing:-.05em;font-weight:900;margin:0 0 8px}.in{margin:0 0 22px;font-size:18px}
+.w{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}button,textarea,select{font:inherit;color:var(--k)}button{cursor:pointer}label.t,h2{display:block;font-weight:800;font-size:18px;margin:0 0 6px;letter-spacing:-.02em}
+textarea{display:block;width:100%;border:0;border-radius:12px;padding:12px 14px;background:#fff;resize:vertical}#nm{height:210px}#pa{height:96px}.n{margin:8px 0 0;font-weight:700;min-height:26px}.f{margin-top:20px}.s{margin:6px 0 0;font-size:15px}
+.st{display:flex;align-items:center;gap:12px}.st button{width:48px;height:48px;border:0;border-radius:12px;background:#fff;font-size:24px;font-weight:900}.st b{font-size:22px;min-width:64px;text-align:center}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;accent-color:var(--b);flex:none}
+details{margin-top:20px;border-top:2px solid var(--k);border-bottom:2px solid var(--k)}summary{cursor:pointer;font-weight:800;font-size:18px;padding:12px 0;min-height:48px}details>div{padding-bottom:18px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 14px}.ch button[aria-pressed=true]{background:var(--k);color:#fff;font-weight:700}
+.ad{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.ad select{height:48px;border:0;border-radius:12px;background:#fff;padding:0 8px;min-width:0}.ad button{height:48px;border:0;border-radius:12px;background:var(--k);color:#fff;font-weight:700;padding:0 16px}#ap{margin-top:8px}
+.go{width:100%;min-height:60px;border:0;border-radius:14px;background:var(--k);color:#fff;font-weight:900;font-size:21px;margin-top:22px}.go:disabled{background:#8a7a35;color:#fff;cursor:default}
+.gr{display:grid;gap:clamp(4px,.9vw,12px)}.ds{background:var(--k);color:#fff;text-align:center;border-radius:8px;font-weight:700;width:38%;margin:0 auto 14px;padding:5px;font-size:15px}.ds.u{margin:14px auto 0}
+.se{container-type:size;border:0;border-radius:10px;background:#fff;padding:0;min-width:0;min-height:44px;display:grid;place-items:center;overflow:hidden;color:var(--k);line-height:1.1}.se span{font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-size:min(52cqh,calc(88cqw/var(--n)))}
+.se.x{background:none;border:2px dashed #9b7f12;color:#6d5806}.se.q{background:var(--b);color:#fff}.se.on{box-shadow:0 0 0 4px var(--k)}.se.op{animation:op .4s}@keyframes op{from{transform:rotateY(90deg)}}
+.pv .gr{gap:8px 6px;grid-auto-rows:46px}.pv .se span{font-size:14px;font-weight:600}
+#bd{min-height:100dvh;padding:12px clamp(8px,2vw,28px) 14px;display:flex;flex-direction:column}#bd .gr{flex:1;grid-auto-rows:minmax(46px,1fr)}.br{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.br button{min-height:48px;border:0;border-radius:12px;background:#fff;font-weight:700;padding:0 16px}.br .m{background:var(--k);color:#fff}#ms{margin:12px 0 0;font-weight:700;text-align:center;min-height:26px}
+.how{margin-top:34px;border-top:2px solid var(--k);padding-top:18px}.how h2{font-size:22px}.how ul{margin:0;padding-left:20px}.how li{margin:0 0 7px}a{color:var(--k)}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media(min-width:880px){.w{grid-template-columns:minmax(0,1fr) 440px;gap:48px}}@media(prefers-reduced-motion:reduce){.se.op{animation:none}}
+#pr{display:none}@page{size:A4 landscape;margin:0}
+@media print{html,body{background:#fff;margin:0}main,#bd{display:none!important}#pr{display:flex;flex-direction:column;width:297mm;height:209mm;padding:12mm;overflow:hidden}#pr h3{margin:0 0 5mm;font-size:7mm;text-align:center}#pr .gr{flex:1;min-height:0;gap:3mm;grid-auto-rows:minmax(0,1fr)}#pr .se{min-height:0;border:.4mm solid #1b2650;border-radius:2mm}#pr .se.x{border:0}#pr .ds{background:none;color:#1b2650;border:.4mm solid #1b2650;font-size:5mm;padding:1mm;margin:0 auto 5mm}#pr .ds.u{margin:5mm auto 0}}
+</style></head><body><main id="su">
+<h1>교실 자리 뽑기</h1><p class="in">이름만 붙여 넣으면 큰 화면에서 한 자리씩 열립니다.</p>
+<div class="w"><div>
+<label class="t" for="nm">반 친구 이름</label><textarea id="nm" spellcheck="false" autocomplete="off" placeholder="한 줄에 한 명씩 적거나&#10;엑셀 명단을 그대로 붙여 넣으세요"></textarea><p class="n" id="ct" role="status"></p>
+<details id="de"><summary>조건 정하기 (안 해도 됩니다)</summary><div>
+<p class="s" style="margin:0 0 14px">뽑는 화면에는 조건이 나오지 않습니다. 아이들에게 보이기 전에 미리 정하세요.</p>
+<h2>앞자리에 앉힐 친구</h2><div class="ch" id="fr"></div>
+<div class="f"><h2>떨어뜨릴 사이</h2><div class="ad"><select id="s1" aria-label="첫 번째 친구"></select><select id="s2" aria-label="두 번째 친구"></select><button type="button" id="ab">넣기</button></div><div class="ch" id="ap"></div><p class="s">옆, 앞뒤, 대각선에 앉지 않습니다.</p></div>
+<div class="f"><label class="t" for="pa">지난번 짝 피하기</label><textarea id="pa" spellcheck="false" autocomplete="off" placeholder="강아람-고은별&#10;김다온-나하늘"></textarea><p class="s" id="pc">자리를 뽑은 뒤 '짝 목록 복사'로 받아 두었다가 다음에 여기에 붙여 넣으세요.</p></div>
+</div></details>
+<button class="go" id="go" disabled>자리 뽑기</button><p class="s" id="gs"></p>
+</div><div class="pv"><h2>한 줄에 몇 자리인가요?</h2><div class="st"><button type="button" id="cm" aria-label="줄이기">−</button><b id="cn"></b><button type="button" id="cp" aria-label="늘리기">+</button></div>
+<label class="ck"><input type="checkbox" id="pr2" checked>둘씩 짝으로 앉기</label><div class="ds" style="margin-top:10px">칠판</div><div class="gr" id="pg"></div><p class="s">안 쓰는 자리는 눌러서 비워 두세요.</p></div></div>
+<section class="how"><h2>알아 두세요</h2><ul><li>이름과 조건은 저장하지도 보내지도 않습니다. 창을 닫으면 사라집니다.</li><li>조건을 넣으면 그 조건에 맞는 자리 안에서 무작위로 뽑습니다. 조건이 없으면 모두 똑같은 무작위입니다.</li><li>한 번에 45명까지 됩니다.</li><li>카카오톡 같은 앱 안에서 열면 인쇄가 안 될 수 있습니다. 크롬이나 사파리에서 열어 주세요.</li><li>AI(Claude)가 만든 도구입니다.</li></ul></section>
+</main>
+<div id="bd" hidden><div class="br"><button class="m" id="au">차례로 열기</button><button id="al">모두 열기</button><button id="ag">다시 뽑기</button><button id="vw">교탁에서 본 모습</button><button id="cy">짝 목록 복사</button><button id="pt">인쇄하기</button><button id="bk">명단 고치기</button></div><div class="ds" id="d1">칠판</div><div class="gr" id="bg"></div><div class="ds u" id="d2" hidden>칠판</div><p id="ms" role="status"></p></div>
+<div id="pr"></div>
+<script>
+const $=i=>document.getElementById(i),MAX=45;
+let L=[],C=6,off=new Set(),front=new Set(),apart=[],seat=[],open=new Set(),pick=-1,rev=false,tm=0,miss=[];
+function parse(s){const o=[];for(let l of s.split(/[\n,;，、]+/))for(let c of l.split('\t')){c=c.replace(/^\s*\d+\s*[.)번]?\s*/,'').replace(/\s+/g,' ').trim();if(!c||/^(이름|성명|번호|학생)$/.test(c))continue;const w=c.split(' ');if(w.length>2&&w.every(x=>/^[가-힣]{2,4}$/.test(x)))o.push(...w);else o.push([...c].slice(0,20).join(''))}return o}
+/* 같은 이름은 뒤에 2, 3을 붙여 구별 */
+function uniq(A){const u=new Set();return A.map(x=>{let y=x,k=2;while(u.has(y))y=x+k++;u.add(y);return y})}
+const wide=s=>Math.max(2.4,[...s].reduce((a,c)=>a+(/[ -~]/.test(c)?.62:1),0));
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const paired=()=>$('pr2').checked;
+/* 앞줄부터 쓰는 자리 번호. 자리 번호 = 줄*C+칸 */
+function cells(n){const o=[];for(let i=0;o.length<n&&i<900;i++)if(!off.has(i))o.push(i);return o}
+const mate=i=>{if(!paired())return -1;const c=i%C,m=c%2?i-1:i+1;return c%2===0&&c===C-1?-1:m};
+const near=(a,b)=>Math.abs((a/C|0)-(b/C|0))<=1&&Math.abs(a%C-b%C)<=1;
+const past=()=>{const s=new Set(L),o=[];for(const l of $('pa').value.split('\n')){const p=l.split(/\s*[-–,\/\t]\s*/).map(x=>x.trim()).filter(Boolean);if(p.length===2&&s.has(p[0])&&s.has(p[1])&&p[0]!==p[1])o.push(p)}return o};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* 앞자리: 앞줄부터, 앞줄이 모자라면 다음 줄까지 */
+function solve(){const S=cells(L.length),F=[...front];let lim=0,h=0;if(F.length)for(const i of S){if(++h>=F.length){lim=i/C|0;break}}
+ const P=past(),bad=A=>{const at={};S.forEach((s,k)=>at[A[k]]=s);const o=[];for(const f of F)if((at[f]/C|0)>lim)o.push(['f',f]);for(const[a,b]of apart)if(near(at[a],at[b]))o.push(['a',a,b]);for(const[a,b]of P)if(mate(at[a])===at[b])o.push(['p',a,b]);return o};
+ let best=null,bb=null;const end=Date.now()+700;for(let r=0;r<400&&Date.now()<end;r++){const A=shuffle([...L]);let b=bad(A);for(let t=0;t<300&&b.length;t++){const v=b[Math.floor(Math.random()*b.length)],i=A.indexOf(v[1+Math.floor(Math.random()*(v.length-1))]),j=Math.floor(Math.random()*A.length);[A[i],A[j]]=[A[j],A[i]];const c=bad(A);if(c.length<=b.length)b=c;else[A[i],A[j]]=[A[j],A[i]]}if(!best||b.length<bb.length){best=A;bb=b}if(!bb.length)break}
+ seat=[];S.forEach((s,k)=>seat[s]=best[k]);miss=bb}
+function track(c){return paired()?c+(c>>1)+1:c+1}
+/* 자리판 그리기. make(자리번호) → 단추 */
+function grid(g,rows,flip,make){const T=track(C-1),w=[];for(let t=1;t<=T;t++)w.push(paired()&&t%3===0?'minmax(0,.28fr)':'minmax(0,1fr)');if(flip)w.reverse();g.style.gridTemplateColumns=w.join(' ');g.replaceChildren();for(let r=0;r<rows;r++)for(let c=0;c<C;c++){const R=flip?rows-1-r:r,K=flip?C-1-c:c,e=make(R*C+K);if(!e)continue;const t=track(K);e.style.gridColumn=flip?T+1-t:t;e.style.gridRow=r+1;g.append(e)}}
+function sync(){const A=parse($('nm').value),ov=A.length-MAX;L=uniq(A).slice(0,MAX);const s=new Set(L);front=new Set([...front].filter(x=>s.has(x)));apart=apart.filter(p=>s.has(p[0])&&s.has(p[1]));
+ $('ct').textContent=L.length?L.length+'명'+(ov>0?` (한 번에 ${MAX}명까지라 ${ov}명은 빠졌습니다)`:''):'';
+ $('fr').replaceChildren(...L.map(x=>{const b=el('button','',x);b.type='button';b.setAttribute('aria-pressed',front.has(x));b.onclick=()=>{front.has(x)?front.delete(x):front.add(x);b.setAttribute('aria-pressed',front.has(x))};return b}));if(!L.length)$('fr').append(el('p','s','이름을 먼저 넣어 주세요.'));
+ for(const i of['s1','s2']){const v=$(i).value;$(i).replaceChildren(new Option('고르기',''),...L.map(x=>new Option(x,x)));if(s.has(v))$(i).value=v}
+ drawAp();const P=past().length;$('pc').textContent=$('pa').value.trim()?(P?P+'쌍을 피합니다.':'명단에 있는 짝을 찾지 못했습니다. 한 줄에 "강아람-고은별"처럼 적어 주세요.'):"자리를 뽑은 뒤 '짝 목록 복사'로 받아 두었다가 다음에 여기에 붙여 넣으세요.";
+ const ok=L.length>1;$('go').disabled=!ok;$('gs').textContent=ok?'':'이름을 두 명 이상 넣으면 뽑을 수 있습니다.';prev()}
+function drawAp(){$('ap').replaceChildren(...apart.map((p,i)=>{const b=el('button','',p[0]+' · '+p[1]+'  ✕');b.type='button';b.setAttribute('aria-label',p[0]+', '+p[1]+' 빼기');b.onclick=()=>{apart.splice(i,1);drawAp()};return b}))}
+function prev(){$('cn').textContent=C+'자리';$('cm').disabled=C<2;$('cp').disabled=C>9;const n=L.length||24,U=new Set(cells(n)),rows=Math.floor(Math.max(...U,...off)/C)+1;let k=0;grid($('pg'),rows,false,i=>{const x=off.has(i);if(!x&&!U.has(i))return null;const b=el('button','se'+(x?' x':''));b.type='button';b.append(el('span','',x?'빈자리':String(++k)));b.setAttribute('aria-label',(i/C|0)+1+'번째 줄 '+(i%C+1)+'번째 자리'+(x?', 비워 둠':''));b.onclick=()=>{x?off.delete(i):off.size<40&&off.add(i);prev();const q=[...$('pg').children].find(e=>+e.dataset.i===i);q&&q.focus()};b.dataset.i=i;return b})}
+const rowsOf=()=>Math.floor((seat.length-1)/C)+1;
+function name(i){const s=el('span','',seat[i]);s.style.setProperty('--n',wide(seat[i]));return s}
+function board(op){$('d1').hidden=rev;$('d2').hidden=!rev;$('vw').textContent=rev?'학생이 본 모습':'교탁에서 본 모습';grid($('bg'),rowsOf(),rev,i=>{if(seat[i]==null)return null;const o=open.has(i),b=el('button','se'+(o?'':' q')+(pick===i?' on':'')+(op===i?' op':''));b.type='button';b.dataset.i=i;if(o)b.append(name(i));else{const q=el('span','','?');q.style.setProperty('--n',2.4);b.append(q);b.setAttribute('aria-label',(i/C|0)+1+'번째 줄 '+(i%C+1)+'번째 자리 열기')}b.onclick=()=>tap(i);return b});
+ const all=seat.every((x,i)=>x==null||open.has(i));$('au').hidden=$('al').hidden=all;$('cy').hidden=$('pt').hidden=!all;$('cy').hidden=!all||!paired();$('au').textContent=tm?'멈추기':'차례로 열기';return all}
+const done=()=>{$('ms').textContent=pick>=0?seat[pick]+': 바꿀 자리를 누르세요.':'두 자리를 차례로 누르면 서로 바뀝니다.'};
+function tap(i){if(!open.has(i)){open.add(i);board(i)&&(stop(),board(),done());return}if(!seat.every((x,k)=>x==null||open.has(k)))return;if(pick<0)pick=i;else{if(pick!==i)[seat[pick],seat[i]]=[seat[i],seat[pick]];pick=-1}board();done();const q=[...$('bg').children].find(e=>+e.dataset.i===i);q&&q.focus()}
+function stop(){clearInterval(tm);tm=0}
+function draw(){stop();rev=false;solve();open=new Set();pick=-1;$('su').hidden=true;$('pvl')&&($('pvl').hidden=true);$('bd').hidden=false;scrollTo(0,0);board();$('ms').textContent=miss.length?'조건을 모두 지킬 수는 없었습니다. 명단 고치기에서 조건을 줄이거나 다시 뽑아 보세요.':'자리를 눌러 한 칸씩 열 수도 있습니다.'}
+$('au').onclick=()=>{if(tm){stop();board();return}const step=()=>{const o=[];seat.forEach((x,i)=>{if(x!=null&&!open.has(i))o.push(i)});if(o.length){const i=o[Math.floor(Math.random()*o.length)];open.add(i);if(!board(i))return}stop();board();done()};tm=setInterval(step,700);step()};
+$('al').onclick=()=>{stop();seat.forEach((x,i)=>x!=null&&open.add(i));board();done()};$('ag').onclick=draw;$('vw').onclick=()=>{rev=!rev;board()};$('bk').onclick=()=>{stop();$('bd').hidden=true;$('su').hidden=false;$('pvl')&&($('pvl').hidden=false);scrollTo(0,0)};
+const pairs=()=>{const o=[];seat.forEach((x,i)=>{const m=mate(i);if(x!=null&&m>i&&seat[m]!=null)o.push(x+'-'+seat[m])});return o.join('\n')};
+$('cy').onclick=async()=>{const t=pairs();try{await navigator.clipboard.writeText(t);$('ms').textContent='복사했습니다. 메모장에 붙여 두었다가 다음에 지난번 짝 칸에 넣으세요.'}catch{const a=el('textarea');a.value=t;document.body.append(a);a.select();const k=document.execCommand('copy');a.remove();$('ms').textContent=k?'복사했습니다. 메모장에 붙여 두었다가 다음에 지난번 짝 칸에 넣으세요.':'이 브라우저에서는 복사가 안 됩니다.'}};
+function build(){const p=$('pr');p.replaceChildren();if($('bd').hidden)return;const d=new Date(),g=el('div','gr'),k=el('div','ds'+(rev?' u':''),'칠판');grid(g,rowsOf(),rev,i=>{if(seat[i]==null)return null;const e=el('div','se');e.append(name(i));return e});p.append(el('h3','',`우리 반 자리 (${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일)`));rev?p.append(g,k):p.append(k,g)}
+$('pt').onclick=()=>{build();window.print&&window.print()};addEventListener('beforeprint',build);
+$('nm').oninput=$('pa').oninput=sync;$('pr2').onchange=prev;$('cm').onclick=()=>{if(C>1){C--;off.clear();prev()}};$('cp').onclick=()=>{if(C<10){C++;off.clear();prev()}};
+$('ab').onclick=()=>{const a=$('s1').value,b=$('s2').value;if(!a||!b||a===b)return;if(!apart.some(p=>p.includes(a)&&p.includes(b)))apart.push([a,b]);$('s1').value=$('s2').value='';drawAp()};$('go').onclick=draw;sync();
+</script>
+<p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
