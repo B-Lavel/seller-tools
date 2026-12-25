@@ -21,7 +21,7 @@ var LANG = document.documentElement.lang === 'en' ? 'en' : 'ko';
 var STR={
  ko:{title:'우주 고양이',name:'우주 고양이',aria:'우주 고양이 게임. 누르면 위로, 떼면 아래로. C 키는 옷장',
   sky:['밤하늘','분홍 성운','초록 오로라','황금 은하'],
-  best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],near:'아슬아슬!',
+  best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],zone:['','해파리가 둥실둥실','빛 고리를 통과해요','혜성이 날아와요!'],ring:'통과!',near:'아슬아슬!',
   newBest:'새 기록!',crash:'쾅!',score:'점수',dist:'거리',again:'다시 하기',paused:'잠깐 멈춤',resume:'누르면 계속',
   got:'모은 별',all:'전체',goals:'도전 목표',goalDone:'목표 달성!',today:'오늘: ',todayDone:'오늘의 도전 성공!',days:'{n}일째',cut:'한 판에 ',
   closet:'가게',max:'다 키웠어요',up:'키우기',lv:{mag:'별 자석',shd:'방패',pow:'무적'},lvd:{mag:'가까운 별을 끌어와요',shd:'방패 방울이 더 자주 나와요',pow:'무지개 별 무적이 길어져요'},tabs:{up:'능력',fur:'털 무늬',hat:'장식',jet:'불꽃'},buy:'사기',on:'입는 중',wear:'입기',need:'별 {n}개 더 모아요',
@@ -30,7 +30,7 @@ var STR={
    distAll:'모두 합쳐 {n}m 날기',starsAll:'모두 합쳐 별 {n}개',nearAll:'모두 합쳐 "아슬아슬!" {n}번'},goal1:{}},
  en:{title:'Space Cat: free browser game',name:'Space Cat',aria:'Space Cat game. Hold to fly up, let go to fall. Press C for the shop',
   sky:['Night Sky','Pink Nebula','Green Aurora','Golden Galaxy'],
-  best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],near:'SO CLOSE!',
+  best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],zone:['','Drifting jellyfish','Fly through the rings','Comets incoming!'],ring:'THROUGH!',near:'SO CLOSE!',
   newBest:'New best!',crash:'Crash!',score:'Score',dist:'Distance',again:'Play again',paused:'Paused',resume:'Tap to go on',
   got:'Stars',all:'Total',goals:'Goals',goalDone:'Goal done!',today:'Today: ',todayDone:'Daily challenge done!',days:'Day {n}',cut:' in a run',
   closet:'Shop',max:'All maxed out',up:'Upgrade',lv:{mag:'Magnet',shd:'Shield',pow:'Rainbow'},lvd:{mag:'Pulls in nearby stars',shd:'Shield bubbles come more often',pow:'Rainbow power lasts longer'},tabs:{up:'Power',fur:'Fur',hat:'Extras',jet:'Flame'},buy:'Buy',on:'Wearing',wear:'Wear',need:'{n} more stars to go',
@@ -189,6 +189,8 @@ var sfx={
   pop:function(){tone(2637,1100,0.16,0.2,'triangle');tone(1568,2093,0.14,0.18,'sine',0.14);},
   smash:function(){tone(1500,620,0.1,0.14,'square'); tone(2400,1100,0.08,0.08,'triangle',0.02);},
   stage:function(){[1319,1760,2093].forEach(function(f,i){tone(f,f,0.18,0.15,'sine',i*0.09);});},
+  ring:function(n){[880,1109,1319,1760].forEach(function(f,i){tone(f*(1+n*0.06),f*(1+n*0.06),0.16,0.16,'sine',i*0.05);});},
+  warn:function(){tone(880,880,0.1,0.14,'triangle');tone(880,880,0.1,0.14,'triangle',0.2);},
   hit:function(){tone(1900,560,0.16,0.18,'square'); tone(700,1050,0.13,0.26,'triangle',0.2); tone(1050,560,0.28,0.26,'triangle',0.33);},
   best:function(){[1047,1319,1568,2093].forEach(function(f,i){tone(f,f,0.2,0.18,'triangle',0.8+i*0.1);});},
   goal:function(){[1175,1568,2349].forEach(function(f,i){tone(f,f,0.13,0.18,'triangle',i*0.07);});},
@@ -303,7 +305,8 @@ var dist=0, bonus=0, mult=1, combo=0, power=0, grace=0, newBest=false;
 var cat={x:108,y:400,vy:0,r:27,rot:0,blink:2,spin:0};
 var obs=[], stars=[], parts=[], pops=[], lastC=400, lastRight=0, nextRainbow=0, groupId=0;
 var shake=0, flash=0, stageNow=0, stageOld=0, stageMix=1, banner=0, nearT=9, nearPts=0, multT=9, multBad=false, scoreT=9;
-var powMax=5, shield=0, nextShield=-1, introN=0, force='', bannerS='', INTRO=[3,130,300];
+var powMax=5, shield=0, nextShield=-1, introN=0, force='', bannerS='', INTRO=[3,130,350], bannerN='', ringN=0;
+function rightX(){return WW;}
 var pressed=false, puffAcc=0, jetAcc=0, hitStop=0;
 function score(){return Math.floor(dist+bonus);}
 function setStage(s){if(s===stageNow)return;stageOld=stageNow;stageNow=s;stageMix=0;}
@@ -311,7 +314,7 @@ function start(){
   audioOn(); closet=false; phase='play'; paused=false; playT=0; overT=0; dist=0; bonus=0; mult=1; combo=0; power=0; grace=0; boost=1; speed=180;
   newBest=false;
   cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150; shield=0; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
-  nearT=9; multT=9; banner=0; setStage(0); sfx.start();
+  nearT=9; multT=9; banner=0; bannerN=''; ringN=0; setStage(0); sfx.start();
   run={stars:0,near:0,rainbow:0,smash:0,combo:0,prize:0}; toasts=[];
   runGoals=S.slots.map(function(q){return {q:JSON.parse(JSON.stringify(q)),done:false};});runGoals.push(dailyRow());
 }
@@ -327,21 +330,28 @@ function spawn(){
   var x=lastRight+T*sp, z=Math.random(), kind;
   if(easy)kind=z<0.5?'rock1':z<0.75?'gate1':'gate';
   else kind=z<0.26?'gate':z<0.54?'rocks':z<0.68?'rock1':z<0.76?'gate1':z<0.88?(dist>INTRO[2]?'ufo':'rock1'):(dist>INTRO[1]?'move':'gate');
+  // 하늘마다 한 가지씩 새로운 것. 1000m부터는 셋이 섞인다
+  var zone=Math.floor(dist/250), sky=zone%4, extra=['','jelly','ring','comet'];
+  if(!easy&&zone>0&&!force&&Math.random()<0.34){kind=zone<4?extra[sky]||kind:extra[1+Math.floor(Math.random()*3)];}
   if(force&&!easy){kind=force;force='';}
-  var w=kind==='rocks'?100:kind==='rock1'?112:kind==='ufo'?104:26, amp=kind==='move'?26:kind==='ufo'?34:0;
+  if(kind==='ring'){T*=0.62;x=lastRight+T*sp;}else if(kind==='comet'){T*=1.12;x=lastRight+T*sp;}
+  var w=kind==='rocks'?100:kind==='rock1'?112:kind==='ufo'||kind==='jelly'?104:kind==='comet'?60:26, amp=kind==='move'?26:kind==='ufo'?34:kind==='jelly'?58:0;
   var free=T-(2*cat.r)/sp;                                     // 앞 장애물을 다 지난 뒤 남는 시간
   var reach=Math.max(30,400*(free-400/1250)*0.6-amp);          // 고양이가 넉넉히 갈 수 있는 높이 차이
   var lo=FT+gap/2+8+amp, hi=FB-gap/2-8-amp;
   var c=clamp(lastC+rnd(-1,1)*reach,lo,hi);
   if(Math.abs(c-lastC)<reach*0.35){c=lastC+(lastC>(lo+hi)/2?-1:1)*reach*rnd(0.4,0.95);c=clamp(c,lo,hi);}
   var o={x:x,w:w,kind:kind,c:c,gap:gap,top:c-gap/2,bottom:c+gap/2,rocks:[],amp:amp,ph:rnd(0,TAU),near:999,done:false,dead:false,hasTop:true,hasBot:true};
-  if(kind==='rock1'||kind==='gate1'||kind==='ufo'){
+  if(kind==='ring'||kind==='comet'){o.hasTop=o.hasBot=false;o.top=FT-cat.r;o.bottom=FB+cat.r;}
+  if(kind==='rock1'||kind==='gate1'||kind==='ufo'||kind==='jelly'){
     // 한쪽만 막는다. 고양이가 오던 쪽을 막아서 움직이게 한다
     if(c>lastC){o.hasBot=false;o.bottom=FB+cat.r;}else{o.hasTop=false;o.top=FT-cat.r;}
   }
   if(kind==='rock1'){
     var R=rnd(46,56), up=o.hasTop; o.rocks.push(rock(x+w/2,up?o.top-R:o.bottom+R,R));
-  }else if(kind==='ufo'){
+  }else if(kind==='comet'){
+    var k0=rock(x+9e3,c,27);k0.fly=0;o.rocks.push(k0);
+  }else if(kind==='ufo'||kind==='jelly'){
     var u0=rock(x+w/2,o.hasTop?o.top-40:o.bottom+40,40);u0.u=u0.y;o.rocks.push(u0);
   }else if(kind==='rocks'){
     var y=o.top, first=true;
@@ -401,13 +411,22 @@ function crash(){
   persist();
 }
 
+/* 혜성: 0.9초 동안 오른쪽 끝에 표시가 뜨고(뒤 0.4초는 멈춤), 그 높이로 빠르게 지나간다 */
+var COMET=520;
+function flyComet(o,sp,dt){
+  var q=o.rocks[0],far=rightX()+50-cat.x,tf=far/(sp+COMET),left=(o.x-cat.x)/sp-tf;
+  if(q.dead)return;
+  if(q.fly===2){q.x-=COMET*dt;return;}
+  if(left<0.9&&!q.fly){q.fly=1;q.y=cat.y;sfx.warn();}
+  if(q.fly===1){q.left=left;if(left>0.4)q.y+=(clamp(cat.y,FT+20,FB-20)-q.y)*Math.min(1,dt*9);if(left<=0){q.fly=2;q.x=rightX()+50;}else q.x=rightX()+9e3;}
+}
 /* ───────── 한 걸음 (1/240초 고정: 60Hz·120Hz 속도 같음) ───────── */
 function step(dt){
   time+=dt;
   if(stageMix<1)stageMix=Math.min(1,stageMix+dt/1.3);
   cat.blink-=dt;if(cat.blink<-0.14)cat.blink=rnd(1.4,3.6);
   shake=Math.max(0,shake-dt*(shake*5+6));flash=Math.max(0,flash-dt*3.2);
-  nearT+=dt;multT+=dt;scoreT+=dt;denyT+=dt;buyT+=dt;if(toasts.length&&(toasts[0].t+=dt)>1.9)toasts.shift();if(banner>0)banner-=dt;
+  nearT+=dt;multT+=dt;scoreT+=dt;denyT+=dt;buyT+=dt;if(toasts.length&&(toasts[0].t+=dt)>1.9)toasts.shift();if(banner>0){banner-=dt;if(banner<=0&&bannerN){banner=1.9;bannerS=bannerN;bannerN='';}}
   var i,j,k,o,q,s,sp;
   if(phase==='menu'){sp=95;cat.vy=Math.cos(time*1.9)*70;var mc=menuLay();cat.y=mc.catY+Math.sin(time*1.9)*11*mc.catS;cat.rot=cat.vy*0.0022;}
   else if(phase==='over'){
@@ -424,8 +443,8 @@ function step(dt){
     if(cat.y<FT+cat.r*0.6){cat.y=FT+cat.r*0.6;if(cat.vy<0)cat.vy=0;}
     if(cat.y>FB-cat.r*0.4){cat.y=FB-cat.r*0.4;if(cat.vy>0)cat.vy=0;}
     cat.rot+=(clamp(cat.vy/400,-1,1)*0.42-cat.rot)*Math.min(1,dt*10);
-    var st=Math.floor(dist/250)%4;if(st!==stageNow){setStage(st);banner=1.9;bannerS=L.sky[st];sfx.stage();}
-    if(introN<3&&dist>=INTRO[introN]){banner=1.9;bannerS=L.intro[introN];force=['','move','ufo'][introN];introN++;sfx.tap();}
+    var st=Math.floor(dist/250)%4;if(st!==stageNow){setStage(st);banner=1.9;bannerS=L.sky[st];sfx.stage();if(dist<1000&&st){bannerN=L.zone[st];force=['','jelly','ring','comet'][st];}}
+    if(introN<3&&dist>=INTRO[introN]){banner=1.9;bannerS=L.intro[introN];if(!force)force=['','move','ufo'][introN];introN++;sfx.tap();}
   }
   scroll+=sp*dt;
   // 불꽃
@@ -444,8 +463,9 @@ function step(dt){
   lastRight-=sp*dt;
   for(i=obs.length-1;i>=0;i--){
     o=obs[i];o.x-=sp*dt;
-    if(o.amp){var m=Math.sin(playT*1.5+o.ph)*o.amp;o.top=o.c-o.gap/2+m;o.bottom=o.c+o.gap/2+m;if(o.kind==='ufo'){if(!o.hasBot)o.bottom=FB+cat.r;if(!o.hasTop)o.top=FT-cat.r;o.rocks[0].y=o.rocks[0].u+m;}}
+    if(o.amp){var m=Math.sin(playT*(o.kind==='jelly'?1.15:1.5)+o.ph)*o.amp;o.top=o.c-o.gap/2+m;o.bottom=o.c+o.gap/2+m;if(o.kind==='ufo'||o.kind==='jelly'){if(!o.hasBot)o.bottom=FB+cat.r;if(!o.hasTop)o.top=FT-cat.r;o.rocks[0].y=o.rocks[0].u+m;}}
     for(j=0;j<o.rocks.length;j++){q=o.rocks[j];q.x-=sp*dt;q.a+=q.va*dt;}
+    if(o.kind==='comet'&&phase==='play')flyComet(o,sp,dt);
     if(o.x+o.w<-140)obs.splice(i,1);
   }
   for(i=stars.length-1;i>=0;i--){s=stars[i];s.x-=sp*dt;if(s.x<-40)stars.splice(i,1);}
@@ -474,6 +494,11 @@ function step(dt){
   for(i=0;i<obs.length;i++){
     o=obs[i];if(o.dead||o.done)continue;
     if(o.x>cat.x+90)break;
+    if(o.kind==='ring'){
+      if(o.x+o.w/2<=cat.x+6){o.done=true;
+        if(Math.abs(cat.y-o.c)<54){o.hit=0.001;ringN++;var rp=60*mult;bonus+=rp;run.stars+=3;addStars(3);scoreT=0;pop(L.ring+' +'+rp,cat.x+60,cat.y-58,32,'#9dffd0');burst(cat.x,cat.y,22,['#7dffc4','#fff','#ffe066'],380,2,0);sfx.ring(Math.min(ringN,6)-1);}else ringN=0;}
+      continue;
+    }
     if(o.rocks.length){
       for(j=0;j<o.rocks.length;j++){q=o.rocks[j];if(q.dead)continue;
         var gd=Math.hypot(q.x-cat.x,q.y-cat.y)-q.r*0.94-cat.r;
@@ -591,6 +616,9 @@ function emitter(x,y,dir,col){
 function drawObs(o){
   if(o.dead||o.x>WW+170)return;
   if(o.kind==='ufo'){drawUfo(o.rocks[0]);return;}
+  if(o.kind==='jelly'){drawJelly(o.rocks[0]);return;}
+  if(o.kind==='comet'){drawComet(o.rocks[0]);return;}
+  if(o.kind==='ring')return;
   if(o.rocks.length){o.rocks.forEach(drawRock);return;}
   var x=o.x+o.w/2,col=THEMES[stageNow].laser;
   if(o.hasTop){beam(x,-20,o.top-24,col);emitter(x,o.top,1,col);}
@@ -610,6 +638,38 @@ function drawUfo(q){
   g.beginPath();g.ellipse(0,10,54,20,0,0,TAU);g.fillStyle='#8f86c9';g.strokeStyle=INK;g.lineWidth=8;g.stroke();g.fill();
   g.save();g.clip();g.fillStyle='#c5bef2';g.beginPath();g.ellipse(0,1,54,16,0,0,TAU);g.fill();g.restore();
   for(i=0;i<5;i++){g.beginPath();g.arc(-36+i*18,15-Math.abs(i-2)*2.2+2,4.6,0,TAU);g.fillStyle=(Math.floor(time*6)+i)%3?'#fff':'rgb('+col+')';g.fill();}
+  g.restore();
+}
+function drawJelly(q){
+  if(q.dead)return;var i,k=1+0.06*Math.sin(time*3+q.a);
+  g.save();g.translate(q.x,q.y-4);g.lineJoin='round';g.lineCap='round';
+  var gl=g.createRadialGradient(0,0,8,0,0,88);gl.addColorStop(0,'rgba(255,190,240,.5)');gl.addColorStop(1,'rgba(255,190,240,0)');g.fillStyle=gl;g.fillRect(-90,-90,180,180);
+  function legs(w,col){g.strokeStyle=col;g.lineWidth=w;for(i=0;i<4;i++){var x=-24+i*16;g.beginPath();g.moveTo(x,10);for(var y=0;y<=5;y++)g.lineTo(x+Math.sin(time*4+y*0.9+i)*6*(y/5),10+y*8);g.stroke();}}
+  legs(11,INK);legs(5.5,'#ff9fdc');
+  g.scale(k,2-k);g.beginPath();g.moveTo(-41,12);g.bezierCurveTo(-46,-52,46,-52,41,12);g.quadraticCurveTo(31,22,20.5,12);g.quadraticCurveTo(10,22,0,12);g.quadraticCurveTo(-10,22,-20.5,12);g.quadraticCurveTo(-31,22,-41,12);g.closePath();
+  g.strokeStyle=INK;g.lineWidth=8;g.stroke();var f=g.createLinearGradient(0,-40,0,18);f.addColorStop(0,'#ffe3f6');f.addColorStop(1,'#ff7ccb');g.fillStyle=f;g.fill();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=5;g.beginPath();g.arc(-4,-4,27,-2.7,-2.1);g.stroke();
+  g.fillStyle=INK;g.beginPath();g.arc(-13,-5,4.6,0,TAU);g.fill();g.beginPath();g.arc(9,-5,4.6,0,TAU);g.fill();g.lineWidth=3;g.strokeStyle=INK;g.beginPath();g.arc(-2,-1,5,0.3,2.84);g.stroke();
+  g.fillStyle='rgba(255,70,140,.45)';g.beginPath();g.arc(-22,3,5,0,TAU);g.fill();g.beginPath();g.arc(18,3,5,0,TAU);g.fill();
+  g.restore();
+}
+function drawComet(q){
+  if(q.dead||!q.fly)return;
+  if(q.fly===1){ // 경고: 멈춘 뒤에는 빠르게 깜박인다
+    var X=rightX(),lock=q.left<0.4,on=lock?Math.floor(time*14)%2:1;
+    g.save();g.globalAlpha=lock?0.5:0.28;g.strokeStyle='#ff5a6e';g.lineWidth=4;g.setLineDash([14,14]);g.lineDashOffset=time*120;g.beginPath();g.moveTo(cat.x+60,q.y);g.lineTo(X-64,q.y);g.stroke();g.restore();
+    g.save();g.translate(X-36,q.y);g.lineJoin='round';tri(-24,20,24,20,0,-24);g.strokeStyle=INK;g.lineWidth=13;g.stroke();g.strokeStyle='#fff';g.lineWidth=6;g.stroke();g.fillStyle=on?'#ff3d55':'#ffb020';g.fill();txt('!',0,6,28,'#fff');g.restore();return;}
+  var r=q.r,t=g.createLinearGradient(q.x,0,q.x+230,0);t.addColorStop(0,'rgba(190,240,255,.95)');t.addColorStop(0.4,'rgba(110,190,255,.5)');t.addColorStop(1,'rgba(110,150,255,0)');
+  g.fillStyle=t;g.beginPath();g.moveTo(q.x,q.y-r);g.quadraticCurveTo(q.x+90,q.y-r*0.7,q.x+230,q.y-4);g.quadraticCurveTo(q.x+90,q.y+r*0.7,q.x,q.y+r);g.closePath();g.fill();
+  rockPath(q);g.lineJoin='round';g.lineWidth=9;g.strokeStyle='rgba(200,240,255,.8)';g.stroke();g.lineWidth=5;g.strokeStyle=INK;g.stroke();
+  var f=g.createRadialGradient(q.x-9,q.y-10,3,q.x,q.y,r*1.1);f.addColorStop(0,'#fff');f.addColorStop(0.5,'#a9e4ff');f.addColorStop(1,'#4a86d8');g.fillStyle=f;g.fill();
+}
+function drawRing(o,front){ // 뒤쪽 반은 고양이 뒤, 앞쪽 반은 고양이 앞
+  if(o.x>rightX()+120)return;
+  var x=o.x+o.w/2,h=o.hit?Math.min(1,(time-(o.t0=o.t0||time))*3):0,R=66*(1+h*0.5),a0=front?-Math.PI/2:Math.PI/2;
+  g.save();g.globalAlpha=1-h;g.translate(x,o.c);g.lineCap='butt';
+  [[17,INK],[11,'#3fe0a0'],[4,'#d8fff0']].forEach(function(k){g.strokeStyle=k[1];g.lineWidth=k[0];g.beginPath();g.ellipse(0,0,R*0.36,R,0,a0,a0+Math.PI);g.stroke();});
+  if(!front)for(var i=0;i<6;i++){var a=time*1.6+i*TAU/6;starPath(Math.cos(a)*R*0.42,Math.sin(a)*R*1.12,5,a,0.45);g.fillStyle='#fffbd0';g.fill();}
   g.restore();
 }
 function bubble(x,y,R,al){
@@ -946,10 +1006,12 @@ function render(){
     drawCat(WW/2+16,cat.y,cat.rot,menuLay().catS,{vy:cat.vy,jet:cat.vy<0?0.8:0.2,blink:cat.blink<0});
   }else{
     for(i=0;i<stars.length;i++)if(stars[i].x<WW+60)drawStar(stars[i]);
+    for(i=0;i<obs.length;i++)if(obs[i].kind==='ring')drawRing(obs[i],0);
     for(i=0;i<obs.length;i++)drawObs(obs[i]);
     drawParts(true);
     if(phase==='play'&&(power>0||grace>0))drawAura();
     drawCat(cat.x,cat.y,cat.rot,0.98,{vy:cat.vy,jet:phase==='over'?0:pressed?1:0.12,blink:cat.blink<0,ko:phase==='over',happy:phase==='play'&&(power>0||nearT<0.7)});
+    for(i=0;i<obs.length;i++)if(obs[i].kind==='ring')drawRing(obs[i],1);
     if(shield&&phase==='play')bubble(cat.x+3,cat.y-3,64+Math.sin(time*4)*2,0.9);
     drawParts(false);
   }
