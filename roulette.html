@@ -77,7 +77,7 @@ function rows(){
     [['text','경품 이름'],['number','비율'],['number','수량']].forEach(([t,l],j)=>{const td=document.createElement('td'),n=document.createElement('input');td.dataset.l=l;n.type=t;n.value=p[j];n.setAttribute('aria-label',`${i+1}번 ${l}`);if(t==='number'){n.min=0;n.inputMode='numeric';if(j===2)n.placeholder='무제한'}else n.maxLength=20;
       n.oninput=()=>{S.p[i][j]=n.value;S=clean(S);side()};td.append(n);tr.append(td)});
     const c=document.createElement('td'),x=document.createElement('td'),b=document.createElement('button');b.textContent='빼기';b.style.padding='8px 9px';b.setAttribute('aria-label',`${p[0]} 빼기`);b.disabled=S.p.length<2;b.onclick=()=>{S.p.splice(i,1);rows()};x.append(b);c.dataset.l='확률';tr.append(c,x);return tr}));side()}
-let ac;function tick(f=1500,v=.05){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}catch(e){}}
+let ac;function tick(f=1500,v=.05){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.1)}catch(e){}}
 function target(L,i,r=rand()){const T=sum(L);let a=0;for(let k=0;k<i;k++)a+=L[k][1]/T;const w=L[i][1]/T;return-(a+w*(.12+.76*r))*Math.PI*2}
 function at(L,A){const T=sum(L);let x=((-A/(Math.PI*2))%1+1)%1;for(let k=0;k<L.length;k++){x-=L[k][1]/T;if(x<0)return k}return L.length-1}
 function spin(){

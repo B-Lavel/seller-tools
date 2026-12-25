@@ -27,7 +27,7 @@ let ctx=null,cnt=0;
 const kb=document.getElementById('kb'),nt=document.getElementById('notes'),nEl=document.getElementById('n');
 function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)()}if(ctx.state==='suspended')ctx.resume();return ctx}
 function tone(f){
- const c=audio(),t=c.currentTime,g=c.createGain();g.connect(c.destination);
+ const c=audio(),t=c.currentTime,g=c.createGain();if(!c._out){/* 여러 건반을 같이 눌러도 깨지지 않게 */const k=c.createDynamicsCompressor(),v=c.createGain();k.threshold.value=-16;k.ratio.value=8;k.attack.value=.003;k.release.value=.2;v.gain.value=.55;v.connect(k);k.connect(c.destination);c._out=v}g.connect(c._out);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.3);
  [[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+1.4)});
 }
