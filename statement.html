@@ -10,7 +10,7 @@ h1{font-size:28px;margin:0 0 4px}
 .sub{margin:0 0 22px;color:#53605a}
 #drop{display:block;border:2px dashed #7da491;border-radius:12px;background:#fff;padding:32px;text-align:center;cursor:pointer}
 #drop.on,#drop:focus-within{background:#e9f4ee;border-color:#1f7a4d}
-#drop b{display:block;font-size:19px}
+#drop b{display:block;font-size:19px;word-break:keep-all}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 .row{display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:18px 0}
 button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 22px;background:#1f7a4d;color:#fff;cursor:pointer}
@@ -31,7 +31,13 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 
 .back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin:14px 0 4px}
 .more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
+@media(max-width:820px){select,input[type=text],input[type=number],input[type=date],input:not([type]),.grid select,.grid input{font-size:16px}}
 @media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+#prompt{box-sizing:border-box;width:100%;max-width:760px;font:inherit;font-size:16px;line-height:1.6;padding:12px 14px;border:1px solid #aebbb4;border-radius:8px;background:#fff;color:#1c2622;resize:vertical}.askrow{display:flex;align-items:center;gap:14px;margin:10px 0}#copied{font-weight:700;color:#1f7a4d}.small{font-size:15px}
+@media(max-width:560px){th,td{padding:7px 8px;font-size:13px}#prompt{height:330px}}
+@media(max-width:380px){th,td{padding:7px 5px}}
+@media(hover:none) and (pointer:coarse){#drop .pc{display:none}}@media not all and (hover:none) and (pointer:coarse){#drop .ph{display:none}}
+label.tot{display:block;padding:10px 0;font-weight:700}
 fieldset{border:1px solid #cfd9d4;border-radius:10px;background:#fff;margin:18px 0;padding:14px 18px 18px}legend{font-weight:700;padding:0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
 .grid select,.grid input{font:inherit;font-weight:400;padding:8px 10px;border:1px solid #aebbb4;border-radius:8px;background:#fff;min-width:0;width:100%}
@@ -57,14 +63,14 @@ fieldset{border:1px solid #cfd9d4;border-radius:10px;background:#fff;margin:18px
 </div>
 <div id="msg" role="status"></div><ul id="warn"></ul>
 <div id="out" hidden><div class="acts"><button id="save">엑셀로 저장</button><button id="print">모두 인쇄</button></div><div class="look"><div id="who"></div><div id="one"></div></div></div>
-<section class="more"><h2>쓰는 법</h2><ul><li>첫 줄이 열 제목이고, 거래처·품목·수량·단가(또는 금액)가 한 줄에 하나씩 적힌 .xlsx나 .csv 파일을 넣습니다.</li><li>열은 이름을 보고 자동으로 고릅니다. 틀렸으면 바꿔 주세요.</li><li>엑셀로 저장하면 거래처마다 시트가 하나씩 생기고, 맨 앞 요약 시트에 거래처별 합계가 나옵니다.</li><li>모두 인쇄를 누르면 거래처마다 새 종이에 인쇄됩니다. 인쇄 창에서 PDF로 저장할 수도 있습니다.</li><li>엑셀 파일은 첫 번째로 보이는 시트만 읽습니다. 옛 형식(.xls)과 암호가 걸린 파일은 읽지 못합니다.</li></ul>
+<section class="more"><h2>쓰는 법</h2><ul><li>첫 줄이 열 제목이고, 거래처·품목·수량·단가(또는 금액)가 한 줄에 하나씩 적힌 .xlsx나 .csv 파일을 넣습니다.</li><li>열은 이름을 보고 자동으로 고릅니다. 틀렸으면 바꿔 주세요.</li><li>엑셀로 저장하면 거래처마다 시트가 하나씩 생기고, 맨 앞 요약 시트에 거래처별 합계가 나옵니다.</li><li>목록 안에 합계나 소계 줄이 있으면 명세서에 넣지 않고, 몇 줄을 뺐는지 알려 줍니다.</li><li>모두 인쇄를 누르면 거래처마다 새 종이에 인쇄됩니다. 인쇄 창에서 PDF로 저장할 수도 있습니다.</li><li>엑셀 파일은 첫 번째로 보이는 시트만 읽습니다. 옛 형식(.xls)과 암호가 걸린 파일은 읽지 못합니다.</li></ul>
 <p><b>계산 방법:</b> 부가세는 줄마다 계산해 1원 단위로 반올림합니다. 전체 금액에 한 번에 계산하는 곳과는 몇 원 차이가 날 수 있습니다. 거래명세서는 세금계산서가 아닙니다. 보내기 전에 금액을 한 번 더 확인해 주세요. 이 도구는 AI(Claude)가 만들었습니다.</p>
 <h2>우리 회사 양식으로 만들고 싶다면</h2><p>쓰시던 명세서 양식, 단가표 연결, 거래처별 파일 나누기처럼 맞춤이 필요하면 만들어 드립니다(유료). <a href="https://kmong.com/gig/924383" rel="noopener">크몽에서 업무 자동화 제작 보기</a></p>
 <p>다른 무료 도구: <a href="excel-report.html">매출 합계 보고서</a> · <a href="excel-merge.html">엑셀 파일 합치기</a></p></section></main><div id="sheets"></div>
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
-  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const first=t.split(/\r?\n/,10).find(x=>/[,\t;]/.test(x))||'',n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
   const rows=[];let row=[],v='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
@@ -115,14 +121,18 @@ async function parseXLSX(buf){
       row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
+const TOTAL=/^(.*\s)?(총\s*합\s*계|합\s*계|총\s*계|소\s*계|누\s*계)\s*:?$|^(총\s*)?계$|\s요약$|^(grand\s*|sub[-\s]*)?totals?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));
 async function readFile(f){
   const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
   if(!rows.length)throw Error('내용이 없습니다');
+  // 표 위에 한 칸짜리 큰 제목이 있으면 건너뛴다. 바로 아래 줄에 숫자가 있으면 제목 줄이 아니니 그대로 둔다
+  const full=r=>r.filter(c=>c.trim()!=='').length;let skip=0;while(skip<9&&full(rows[skip])===1&&rows.slice(skip+1,10).some(r=>full(r)>1))skip++;
+  if(rows[skip].some(c=>/^[-\d.,\s]*\d[-\d.,\s]*$/.test(c)))skip=0;rows.splice(0,skip);
   const head=rows[0].map((h,i)=>h.trim()||'이름없는 열 '+(i+1));
   if(new Set(head).size<head.length)throw Error('첫 줄에 같은 제목이 두 번 있습니다');
   const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
   if(long)throw Error('제목이 없는 칸에 값이 있습니다. 첫 줄을 확인해 주세요');
-  return{name:f.name,head,rows:rows.slice(1)}}
+  return{name:f.name,head,skip,rows:rows.slice(1)}}
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0});
 function zip(files){
   const enc=new TextEncoder(),parts=[],dir=[];let off=0,dl=0;
@@ -137,21 +147,22 @@ function zip(files){
   return new Blob([...parts,...dir,z.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
 const esc=t=>t.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 // 엑셀 글자로 된 금액('12,000원', '₩5,000', '(300)')도 숫자로 읽는다. 읽지 못하면 null
-function num(t){let s=t.trim();if(s==='')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s₩원]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
+function num(t){let s=t.trim();if(s===''||s==='-')return 0;const neg=/^\(.*\)$|^△/.test(s);s=s.replace(/[()△\s₩원]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
 
 const NO='(없음)',won=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:3}),rd=n=>Math.sign(n)*Math.round(Math.abs(n)+1e-7);
 const COLS=[['cust','거래처',['거래처','고객사','업체','매장','상호','받는','고객','주문자']],['date','날짜',['날짜','일자','주문일','출고일','거래일','일시']],['item','품목',['품목','상품','제품','품명','메뉴','내용']],['spec','규격',['규격','옵션','단위','사이즈']],['qty','수량',['수량','개수']],['price','단가',['단가','가격','판매가']],['amt','금액',['공급가','금액','합계','총액']],['note','비고',['비고','메모','참고']]];
 const DAY=/^(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})/;
 let data=null,docs=[],sel=0,bad=[];
-const dayKey=t=>{const m=t.trim().match(DAY);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
+const dayKey=t=>{const m=t.trim().match(DAY)||t.trim().match(/^(20\d\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):''};
 function build(){
   const ix={};COLS.forEach(([k])=>ix[k]=data.head.indexOf($('c_'+k).value));
-  const mode=$('vat').value,mon=$('month').value,g=new Map();bad=[];let odd=0,used=0;
-  data.rows.forEach((r,n)=>{const at=k=>ix[k]<0?'':(r[ix[k]]||'').trim(),where=data.at[n],key=dayKey(at('date'));
+  const mode=$('vat').value,mon=$('month').value,g=new Map();bad=[];let odd=0,used=0,sums=0;
+  data.rows.forEach((r,n)=>{const at=k=>ix[k]<0?'':(r[ix[k]]||'').trim(),val=k=>at(k)==='-'?'':at(k),where=data.at[n],key=dayKey(at('date'));
     if(mon&&key.slice(0,7)!==mon)return;
+    if(isTotal(r)){sums++;return}
     const c=at('cust').replace(/\s+/g,' ');if(!c){bad.push(where+' 거래처가 비어 있음');return}
-    const q=at('qty')===''?null:num(at('qty')),p=at('price')===''?null:num(at('price')),a=at('amt')===''?null:num(at('amt'));
-    for(const[k,v,t]of[['qty',q,'수량이'],['price',p,'단가가'],['amt',a,'금액이']])if(at(k)!==''&&v===null){bad.push(`${where} ${t} 숫자가 아님: ${at(k)}`);return}
+    const q=val('qty')===''?null:num(val('qty')),p=val('price')===''?null:num(val('price')),a=val('amt')===''?null:num(val('amt'));
+    for(const[k,v,t]of[['qty',q,'수량이'],['price',p,'단가가'],['amt',a,'금액이']])if(val(k)!==''&&v===null){bad.push(`${where} ${t} 숫자가 아님: ${at(k)}`);return}
     if(a===null&&(q===null||p===null)){bad.push(where+' 금액을 계산할 수량이나 단가가 없음');return}
     const base=rd(a!==null?a:q*p);if(a!==null&&q!==null&&p!==null&&Math.abs(q*p-a)>=1)odd++;
     const sup=mode==='in'?rd(base/1.1):base,tax=mode==='no'?0:mode==='in'?base-sup:rd(base*.1);
@@ -161,6 +172,7 @@ function build(){
   const S=docs.reduce((s,d)=>s+d.sup,0),T=docs.reduce((s,d)=>s+d.tax,0);
   $('msg').className=docs.length?'':'bad';$('msg').textContent=docs.length?`거래처 ${docs.length}곳, ${used.toLocaleString()}줄로 명세서를 만들었습니다. 모두 더하면 ${won(S+T)}원입니다 (공급가액 ${won(S)}원, 세액 ${won(T)}원).`:'만들 수 있는 줄이 없습니다. 열을 맞게 골랐는지 확인해 주세요.';
   const W=[];if(bad.length)W.push(`${bad.length}줄은 뺐습니다. ${bad.slice(0,5).join(' / ')}${bad.length>5?' …':''}`);
+  if(sums)W.push(`합계로 보이는 줄 ${sums}개는 뺐습니다.`);
   if(odd)W.push(`수량과 단가를 곱한 값이 적힌 금액과 다른 줄이 ${odd}개 있습니다. 적힌 금액을 썼습니다.`);
   if(docs.some(d=>d.rows.some(r=>!r.key))&&ix.date>=0)W.push('날짜로 읽지 못한 칸은 적힌 그대로 넣었습니다.');
   $('warn').replaceChildren(...W.map(t=>{const e=document.createElement('li');e.className='bad';e.textContent=t;return e}));
@@ -211,7 +223,7 @@ const EX={me:'예시상사',tel:'전화번호를 적는 곳',memo:'예시로 만
 async function load(files,ex){
   for(const k in EX)if(ex)$(k).value=EX[k];else if($(k).value===EX[k])$(k).value='';
   const list=[];$('files').replaceChildren();$('warn').replaceChildren();$('msg').textContent='';$('set').hidden=$('out').hidden=true;sel=0;
-  for(const f of files){const li=el('li');try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()}줄`}catch(e){li.className='bad';li.textContent=`${f.name}: 읽지 못해서 뺐습니다. ${e.message}`}$('files').append(li)}
+  for(const f of files){const li=el('li');try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()}줄`+(x.skip?` (위쪽 큰 제목 ${x.skip}줄은 건너뜀)`:'')}catch(e){li.className='bad';li.textContent=`${f.name}: 읽지 못해서 뺐습니다. ${e.message}`}$('files').append(li)}
   if(!list.length)return;
   const head=[...new Set(list.flatMap(f=>f.head))];
   data={head,rows:list.flatMap(f=>f.rows.map(r=>head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}))),at:list.flatMap(f=>f.rows.map((_,i)=>(list.length>1?f.name+' ':'')+`자료 ${i+1}번째 줄`))};
