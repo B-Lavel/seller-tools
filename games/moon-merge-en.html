@@ -9,7 +9,7 @@ var EN=true,T=EN?{name:['Bean','Jujube','Chestnut','Dried persimmon','Tangerine'
 :{name:['콩','대추','밤','곶감','귤','약과','사과','배','떡국','달항아리','보름달'],
  title:'보름달 만들기',sub:'같은 것 두 개가 닿으면 하나로 커져요.',sub2:'콩에서 시작해 보름달까지!',go:'시작하기',again:'다시 하기',best:'최고',score:'점수',goal:'목표',next:'다음',shake:'흔들기',over:'상자가 가득 찼어요',big:'가장 큰 것: ',made:' 완성! 흔들기 +1',endless:'끝없는 밤',how:'움직여서 고르고, 놓으면 떨어져요.',combo:'번 연달아!',moon2:'보름달 두 개! +1,000',newbest:'새 기록!',font:'"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif'};
 var cv=document.getElementById('c'),g=cv.getContext('2d'),VW=400,VH=720,SC=1,OX=0,OY=0,DPR=1,W=0,H=0;
-var R=[13,18,24,31,39,48,58,69,81,94,108],BL=18,BR=382,FL=648,LINE=158,DROP=124,GOALS=[6,7,8,9,10],WT=[30,28,22,13,7];
+var R=[13,18,24,31,39,48,58,69,81,94,108],BL=18,BR=382,FL=648,LINE=158,DROP=136,GOALS=[6,7,8,9,10],WT=[30,28,22,13,7];
 var SKY=[['#33407f','#c98a8f','#f3c79a'],['#28336e','#8c6f9e','#e0a59a'],['#1f2a62','#5a5b98','#a98bb0'],['#171f50','#3a4384','#6f70a8'],['#101744','#28326f','#4b5594'],['#0c1238','#1e2760','#3b467f']];
 var S={best:0,lv:0,snd:1};try{var o=JSON.parse(localStorage.getItem('moonMergeSave1'));if(o)for(var k in S)if(typeof o[k]==='number')S[k]=o[k];}catch(e){}
 function save(){try{localStorage.setItem('moonMergeSave1',JSON.stringify(S));}catch(e){}}
@@ -96,8 +96,8 @@ function draw(){btns=[];var st=Math.min(5,phase==='menu'?3:stage),sk=SKY[st];g.s
   txt(score.toLocaleString(),18,28,30,'#fff','left',900);txt(T.best+' '+Math.max(S.best,score).toLocaleString(),18,53,13,'rgba(255,255,255,.75)','left',600);
   var gl=goalLv();txt(gl<0?T.endless:T.goal+' · '+T.name[gl],200,20,14,'rgba(255,255,255,.85)','center',700);if(gl>=0)item(gl,200,49,18,0);
   btn('snd',344,8,42,38,'',mute);icon(365,27);
-  btn('shake',14,72,104,36,T.shake+' '+shakes,shake);if(shakes<1){g.fillStyle='rgba(20,25,60,.45)';rr(14,72,104,36,14);g.fill();}
-  txt(T.next,330,90,13,'rgba(255,255,255,.75)','right',600);item(nxt,360,90,Math.min(20,R[nxt]),0);
+  btn('shake',14,65,104,29,T.shake+' '+shakes,shake);if(shakes<1){g.fillStyle='rgba(20,25,60,.45)';rr(14,65,104,29,11);g.fill();}
+  txt(T.next,334,78,13,'rgba(255,255,255,.75)','right',600);item(nxt,362,78,Math.min(16,R[nxt]),0);
   // 아래쪽: 커지는 순서
   for(var i=0;i<11;i++){var x=32+i*33.6;g.globalAlpha=i<=Math.max(big,4)?1:.4;item(i,x,686,8+i*.72,0);g.globalAlpha=1;if(i<10){g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(x+15,683);g.lineTo(x+19,686);g.lineTo(x+15,689);g.fill();}}
   TXT.forEach(function(t){g.globalAlpha=Math.min(1,t.l*2.5);g.lineJoin='round';g.strokeStyle='rgba(18,22,60,.75)';g.lineWidth=5;g.font='900 '+t.s+'px '+T.font;g.textAlign='center';g.textBaseline='middle';var w=g.measureText(t.t).width/2+8,xx=Math.max(w,Math.min(VW-w,t.x));g.strokeText(t.t,xx,t.y);txt(t.t,xx,t.y,t.s,t.c,'center',900);});g.globalAlpha=1;
