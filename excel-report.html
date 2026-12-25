@@ -37,6 +37,7 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 @media(max-width:560px){th,td{padding:7px 8px;font-size:13px}#prompt{height:330px}}
 @media(max-width:380px){th,td{padding:7px 5px}}
 @media(hover:none) and (pointer:coarse){#drop .pc{display:none}}@media not all and (hover:none) and (pointer:coarse){#drop .ph{display:none}}
+.tot{display:block;padding:10px 0;font-weight:700}
 </style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a> · <a href="excel-report-en.html" lang="en">English</a></p>
 <h1>매출 합계 보고서</h1>
 <p class="sub">지점별·월별 파일을 넣으면 합계표를 만듭니다. 넣은 파일은 인터넷으로 보내지 않고 이 브라우저 안에서만 처리합니다.</p>
@@ -49,20 +50,21 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 <label>더할 값<select id="val"></select></label>
 <button id="save">보고서 저장</button>
 </div>
+<label id="totl" class="tot" hidden><input id="tot" type="checkbox" checked> 합계로 보이는 줄 빼기</label>
 <div id="msg" role="status"></div>
 <div class="wrap" id="view" hidden></div>
 <section class="more" id="ask"><h2>이런 도구를 AI로 직접 만들어 보기</h2><p id="askp">아래 문장을 복사해서 Claude, ChatGPT, Gemini 같은 AI에 붙여 넣어 보세요. 파일을 넣으면 내 파일의 열 제목에 맞게 문장이 바뀝니다.</p>
 <textarea id="prompt" rows="9" spellcheck="false" aria-label="AI에게 부탁할 문장"></textarea>
 <div class="askrow"><button id="copy" type="button">문장 복사</button><span id="copied" role="status"></span></div>
 <p class="small">문장에는 열 제목만 들어가고 파일 내용은 들어가지 않습니다. AI마다 결과가 다르니 가짜 자료로 합계부터 확인해 보세요.</p></section>
-<section class="more"><h2>쓰는 법</h2><ul><li>첫 줄이 열 제목인 .xlsx 또는 .csv 파일을 넣습니다. 여러 개를 한꺼번에 넣어도 됩니다.</li><li>무엇으로 나누고 어떤 값을 더할지 고릅니다. 날짜 열이 있으면 월별로도 묶을 수 있습니다.</li><li>보고서 저장을 누르면 합계표와 원본 자료가 든 엑셀 파일이 내려받아집니다.</li><li>엑셀 파일은 첫 번째로 보이는 시트만 읽습니다. 옛 형식(.xls)과 암호가 걸린 파일은 읽지 못합니다.</li></ul>
+<section class="more"><h2>쓰는 법</h2><ul><li>첫 줄이 열 제목인 .xlsx 또는 .csv 파일을 넣습니다. 여러 개를 한꺼번에 넣어도 됩니다.</li><li>무엇으로 나누고 어떤 값을 더할지 고릅니다. 날짜 열이 있으면 월별로도 묶을 수 있습니다.</li><li>파일에 합계나 소계 줄이 있으면 두 번 더해지지 않게 빼고, 몇 줄을 뺐는지 알려 줍니다.</li><li>보고서 저장을 누르면 합계표와 원본 자료가 든 엑셀 파일이 내려받아집니다.</li><li>엑셀 파일은 첫 번째로 보이는 시트만 읽습니다. 옛 형식(.xls)과 암호가 걸린 파일은 읽지 못합니다.</li></ul>
 <p>중요한 자료에 쓰기 전에는 합계가 맞는지 한 번 더 확인해 주세요. 이 도구는 AI(Claude)가 만들었습니다.</p>
 <h2>내 양식에 맞춘 도구가 필요하다면</h2><p>파일 양식이나 계산 규칙이 다르면 맞춤으로 만들어 드립니다(유료). <a href="https://kmong.com/gig/924383" rel="noopener">크몽에서 업무 자동화 제작 보기</a></p>
 <p>파일을 합치기만 하면 되나요? <a href="excel-merge.html">엑셀 파일 합치기</a> · <a href="statement.html">거래명세서 한꺼번에 만들기</a></p></section></main>
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
-  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const first=t.split(/\r?\n/,10).find(x=>/[,\t;]/.test(x))||'',n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
   const rows=[];let row=[],v='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
@@ -113,17 +115,22 @@ async function parseXLSX(buf){
       row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
+const TOTAL=/^(.*\s)?(총\s*합\s*계|합\s*계|총\s*계|소\s*계|누\s*계)\s*:?$|^(총\s*)?계$|\s요약$|^(grand\s*|sub[-\s]*)?totals?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));
 async function readFile(f){
   const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
   if(!rows.length)throw Error('내용이 없습니다');
+  // 표 위에 한 칸짜리 큰 제목이 있으면 건너뛴다. 바로 아래 줄에 숫자가 있으면 제목 줄이 아니니 그대로 둔다
+  const full=r=>r.filter(c=>c.trim()!=='').length;let skip=0;while(skip<9&&full(rows[skip])===1&&rows.slice(skip+1,10).some(r=>full(r)>1))skip++;
+  if(rows[skip].some(c=>/^[-\d.,\s]*\d[-\d.,\s]*$/.test(c)))skip=0;rows.splice(0,skip);
   const head=rows[0].map((h,i)=>h.trim()||'이름없는 열 '+(i+1));
   if(new Set(head).size<head.length)throw Error('첫 줄에 같은 제목이 두 번 있습니다');
   const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
   if(long)throw Error('제목이 없는 칸에 값이 있습니다. 첫 줄을 확인해 주세요');
-  return{name:f.name,head,rows:rows.slice(1)}}
-function merge(list,src,dup){
+  return{name:f.name,head,skip,rows:rows.slice(1)}}
+function merge(list,src,dup,cut){
   const head=[...new Set(list.flatMap(f=>f.head))],seen=new Set(),rows=[];let removed=0;
   for(const f of list)for(const r of f.rows){
+    if(cut&&isTotal(r))continue;
     const o=head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}),k=JSON.stringify(o);
     if(dup&&seen.has(k)){removed++;continue}
     seen.add(k);rows.push(src?[f.name,...o]:o)}
@@ -155,9 +162,11 @@ function toXLSX(sheets){
     ['xl/styles.xml',X+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9F4EE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="3" applyNumberFormat="1"/><xf xfId="0" numFmtId="3" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/></cellXfs></styleSheet>`],
     ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${s.head.length}" width="16" customWidth="1"/></cols><sheetData>${row(s.head,1)}${s.rows.map(r=>row(r)).join('')}${s.foot?row(s.foot,1):''}</sheetData></worksheet>`])])}
 // 엑셀 글자로 된 금액('12,000원', '₩5,000', '(300)')도 숫자로 읽는다. 읽지 못하면 null
-function num(t){let s=t.trim();if(s==='')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s₩원]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
+function num(t){let s=t.trim();if(s===''||s==='-')return 0;const neg=/^\(.*\)$|^△/.test(s);s=s.replace(/[()△\s₩원]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
 const tidy=n=>Math.round(n*1e6)/1e6,FILE='파일 이름',NONE='나누지 않음';
 const YM=/^(\d{4})[-./년]\s*(\d{1,2})[-./월]/;let list=[],data=null,rep=null,origin=null;
+// 2026-10-05와 20261005에서 달을 읽는다
+function ym(t){t=t.trim();const m=t.match(YM)||t.match(/^(20\d\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$/);return m?m[1]+'-'+m[2].padStart(2,'0'):null}
 function report(m,by,col,val){
   const b=m.head.indexOf(by),c=col===NONE?-1:m.head.indexOf(col),v=m.head.indexOf(val),cells=new Map(),cols=[],bad=[];let raw=0,rowsByName=false;
   for(const r of m.rows){
@@ -173,10 +182,11 @@ function report(m,by,col,val){
   const head=[by,...cols,...(c<0?[]:['합계'])],foot=['합계',...head.slice(1).map((_,i)=>tidy(rows.reduce((p,r)=>p+r[i+1],0)))];
   return{head,rows,foot,bad,raw:tidy(raw)}}
 function draw(){
-  rep=report(data,$('by').value,$('col').value,$('val').value);
+  const sums=data.rows.filter(r=>isTotal(r.slice(1))),cut=$('tot').checked&&sums.length>0,use=cut?data.rows.filter(r=>!isTotal(r.slice(1))):data.rows;$('totl').hidden=!sums.length;
+  rep=report({head:data.head,rows:use},$('by').value,$('col').value,$('val').value);
   const ok=Math.abs(rep.raw-rep.foot[rep.foot.length-1])<1e-4,f=n=>n.toLocaleString('ko-KR',{maximumFractionDigits:6});
   $('msg').className=rep.bad.length||!ok?'bad':'';
-  $('msg').textContent=`파일 ${list.length}개, ${data.rows.length.toLocaleString()}줄의 ${$('val').value} 합계는 ${f(rep.raw)}입니다. `+(!ok?'표의 합계와 맞지 않습니다. 저장하지 마세요.':'표의 합계와 맞는지 확인했습니다.')+(rep.bad.length?` 숫자가 아니어서 뺀 줄이 ${rep.bad.length}개 있습니다(예: ${rep.bad[0]}).`:'');
+  $('msg').textContent=`파일 ${list.length}개, ${use.length.toLocaleString()}줄의 ${$('val').value} 합계는 ${f(rep.raw)}입니다. `+(!ok?'표의 합계와 맞지 않습니다. 저장하지 마세요.':'표의 합계와 맞는지 확인했습니다.')+(rep.bad.length?` 숫자가 아니어서 뺀 줄이 ${rep.bad.length}개 있습니다(예: ${rep.bad[0]}).`:'')+(cut?` 합계로 보이는 줄 ${sums.length}개는 두 번 더해지지 않게 뺐습니다.`:sums.length?` 합계로 보이는 줄 ${sums.length}개도 더했습니다. 금액이 두 번 더해졌을 수 있습니다.`:'');
   $('save').disabled=!ok||!rep.rows.length;
   const t=document.createElement('table'),line=(p,r,tag,last)=>{const tr=p.insertRow();r.forEach((x,i)=>{const e=document.createElement(tag);e.textContent=typeof x==='number'?f(x):x;if(i)e.className='n';if(last&&i===r.length-1)e.className+=' sum';tr.append(e)})};
   line(t.createTHead(),rep.head,'th');const body=t.createTBody(),multi=$('col').value!==NONE;rep.rows.slice(0,300).forEach(r=>line(body,r,'td',multi));line(t.createTFoot(),rep.foot,'td');
@@ -195,27 +205,27 @@ $('copy').onclick=async()=>{const t=$('prompt');let ok=false;try{await navigator
   $('copied').textContent=ok?'복사했어요':'글을 길게 눌러 복사해 주세요';if(ok)setTimeout(()=>$('copied').textContent='',2500)};
 function guess(names,want){return want.map(w=>names.find(n=>n.includes(w))).find(Boolean)}
 async function load(files){
-  list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=true;
+  list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=$('totl').hidden=true;$('tot').checked=true;
   for(const f of [...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))){
     const li=document.createElement('li');
-    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()}줄`}
+    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()}줄`+(x.skip?` (위쪽 큰 제목 ${x.skip}줄은 건너뜀)`:'')}
     catch(e){li.className='bad';li.textContent=`${f.name}: 읽지 못해서 뺐습니다. ${e.message}`}
     $('files').append(li)}
   if(!list.length)return;
   const head=[...new Set(list.flatMap(f=>f.head))].filter(h=>h!==FILE);
   data={head:[FILE,...head],rows:list.flatMap(f=>f.rows.map(r=>[f.name.replace(/\.[^.]+$/,''),...head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''})]))};
-  const months=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>YM.test(x.trim())).length>v.length/2});
+  const months=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>ym(x)).length>v.length/2});
   origin={head:[...data.head],rows:data.rows.map(r=>[...r])};
-  for(const h of months){const i=data.head.indexOf(h);data.head.push(h+' (월별)');data.rows.forEach(r=>{const m=r[i].trim().match(YM);r.push(m?m[1]+'-'+m[2].padStart(2,'0'):r[i])})}
+  for(const h of months){const i=data.head.indexOf(h);data.head.push(h+' (월별)');data.rows.forEach(r=>{r.push(ym(r[i])||r[i])})}
   const numeric=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>num(x)!==null).length>v.length/2});
   if(!numeric.length){$('msg').className='bad';$('msg').textContent='더할 수 있는 숫자 열을 찾지 못했습니다.';return}
   const fill=(id,items,pick)=>{$(id).replaceChildren(...items.map(x=>new Option(x,x)));$(id).value=pick||items[0]};
   const extra=months.map(h=>h+' (월별)'),text=head.filter(h=>!numeric.includes(h));
   fill('by',[...head,...extra,FILE],guess(text,['품목','상품','제품','메뉴','거래처','분류'])||text[0]);
   fill('col',[FILE,...head,...extra,NONE],list.length>1?FILE:NONE);
-  fill('val',numeric,guess(numeric,['금액','매출','합계','수량']));
+  fill('val',numeric,guess(numeric,['금액','매출','합계','수량'])||numeric.find(h=>!months.includes(h)));
   $('pick').hidden=false;draw()}
-$('file').onchange=e=>load(e.target.files);['by','col','val'].forEach(i=>$(i).onchange=draw);
+$('file').onchange=e=>load(e.target.files);['by','col','val','tot'].forEach(i=>$(i).onchange=draw);
 ask();
 const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};

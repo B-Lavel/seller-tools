@@ -27,6 +27,7 @@ th{position:sticky;top:0;background:#e9f4ee}
 .back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}#try{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d;margin:14px 0 4px}
 .more,.sub{word-break:keep-all}h2{font-size:20px;margin:34px 0 8px}.more p,.more li{color:#35413b;max-width:62ch}
 @media(max-width:560px){main{padding:22px 16px}h1{font-size:24px}#drop{padding:22px 12px}.row button{margin-left:0}}
+.tot{display:block;padding:10px 0;font-weight:700}
 </style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="excel-merge.html" lang="ko">한국어</a></p>
 <h1>Merge Excel and CSV files</h1>
 <p class="sub">No sign-up and nothing to install. Your files are not uploaded. Everything happens in this browser.</p>
@@ -38,6 +39,7 @@ th{position:sticky;top:0;background:#e9f4ee}
 <label><input id="dup" type="checkbox"> Remove duplicate rows</label>
 <button id="save" disabled>Save merged file</button>
 </div>
+<label id="totl" class="tot" hidden><input id="tot" type="checkbox"> Leave out total rows</label>
 <div id="msg" role="status"></div>
 <div class="wrap" id="view" hidden></div>
 <section class="more"><h2>How it works</h2><ul><li>Add several .xlsx or .csv files. The first row must hold the column names.</li><li>Columns are matched by name, so they can be in a different order in each file.</li><li>Save merged file downloads one Excel file. Values are kept. Formatting and formulas are not.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
@@ -47,7 +49,7 @@ th{position:sticky;top:0;background:#e9f4ee}
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
-  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const first=t.split(/\r?\n/,10).find(x=>/[,\t;]/.test(x))||'',n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
   const rows=[];let row=[],v='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
@@ -98,17 +100,21 @@ async function parseXLSX(buf){
       row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
+const TOTAL=/^(.*\s)?(grand\s*|sub[-\s]*)?totals?\s*:?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));
 async function readFile(f){
   const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
   if(!rows.length)throw Error('It is empty.');
+  const full=r=>r.filter(c=>c.trim()!=='').length;let skip=0;while(skip<9&&full(rows[skip])===1&&rows.slice(skip+1,10).some(r=>full(r)>1))skip++;
+  if(rows[skip].some(c=>/^[-\d.,\s]*\d[-\d.,\s]*$/.test(c)))skip=0;rows.splice(0,skip);
   const head=rows[0].map((h,i)=>h.trim()||'Unnamed column '+(i+1));
   if(new Set(head).size<head.length)throw Error('The first row has the same column name twice.');
   const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
   if(long)throw Error('Some values have no column name. Check the first row.');
-  return{name:f.name,head,rows:rows.slice(1)}}
-function merge(list,src,dup){
+  return{name:f.name,head,skip,rows:rows.slice(1)}}
+function merge(list,src,dup,cut){
   const head=[...new Set(list.flatMap(f=>f.head))],seen=new Set(),rows=[];let removed=0;
   for(const f of list)for(const r of f.rows){
+    if(cut&&isTotal(r))continue;
     const o=head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}),k=JSON.stringify(o);
     if(dup&&seen.has(k)){removed++;continue}
     seen.add(k);rows.push(src?[f.name,...o]:o)}
@@ -141,21 +147,21 @@ function toXLSX(m){
     ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${m.head.length}" width="16" customWidth="1"/></cols><sheetData>${row(m.head,1)}${m.rows.map(r=>row(r)).join('')}</sheetData></worksheet>`]])}
 let list=[],result=null;
 function draw(){
-  result=list.length?merge(list,$('src').checked,$('dup').checked):null;
+  result=list.length?merge(list,$('src').checked,$('dup').checked,$('tot').checked):null;const sums=list.reduce((n,f)=>n+f.rows.filter(isTotal).length,0);$('totl').hidden=!sums;
   $('save').disabled=!result;$('view').hidden=!result;if(!result)return;
-  $('msg').textContent=`Merged ${list.length} file${list.length>1?'s':''} into ${result.rows.length.toLocaleString()} rows.`+(result.removed?` Removed ${result.removed} duplicate row${result.removed>1?'s':''}.`:'');
+  $('msg').textContent=`Merged ${list.length} file${list.length>1?'s':''} into ${result.rows.length.toLocaleString()} rows.`+(result.removed?` Removed ${result.removed} duplicate row${result.removed>1?'s':''}.`:'')+(!sums?'':$('tot').checked?` Left out ${sums} total row${sums>1?'s':''}.`:` Your files contain ${sums} total row${sums>1?'s':''}. Adding up the merged file may count amounts twice.`);
   const t=document.createElement('table'),add=(r,tag)=>{const tr=t.insertRow();r.forEach(c=>{const e=document.createElement(tag);e.textContent=c;tr.append(e)})};
   add(result.head,'th');result.rows.slice(0,100).forEach(r=>add(r,'td'));$('view').replaceChildren(t);
   if(result.rows.length>100)$('msg').textContent+=' Showing the first 100 rows.'}
 async function load(files){
-  list=[];$('files').replaceChildren();$('msg').textContent='';
+  list=[];$('files').replaceChildren();$('msg').textContent='';$('tot').checked=false;
   for(const f of [...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))){
     const li=document.createElement('li');
-    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()} rows`}
+    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()} rows`+(x.skip?` (skipped ${x.skip} title row${x.skip>1?'s':''} at the top)`:'')}
     catch(e){li.className='bad';li.textContent=`${f.name}: skipped. ${e.message}`}
     $('files').append(li)}
   draw()}
-$('file').onchange=e=>load(e.target.files);$('src').onchange=$('dup').onchange=draw;
+$('file').onchange=e=>load(e.target.files);$('src').onchange=$('dup').onchange=$('tot').onchange=draw;
 const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 $('save').onclick=()=>{if(result.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet (limit 1,048,575).';return}const a=document.createElement('a');a.href=URL.createObjectURL(toXLSX(result));a.download='merged.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};

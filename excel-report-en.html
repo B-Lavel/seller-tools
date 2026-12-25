@@ -37,6 +37,7 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 @media(max-width:560px){th,td{padding:7px 8px;font-size:13px}#prompt{height:330px}}
 @media(max-width:380px){th,td{padding:7px 5px}}
 @media(hover:none) and (pointer:coarse){#drop .pc{display:none}}@media not all and (hover:none) and (pointer:coarse){#drop .ph{display:none}}
+.tot{display:block;padding:10px 0;font-weight:700}
 </style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="excel-report.html" lang="ko">한국어</a></p>
 <h1>Excel sales report maker</h1>
 <p class="sub">Add one file per store or month and get a table of totals. Your files are not uploaded. Everything happens in this browser.</p>
@@ -49,20 +50,21 @@ tfoot td,.sum{font-weight:700;background:#f1f7f4}
 <label>Add up<select id="val"></select></label>
 <button id="save">Save report</button>
 </div>
+<label id="totl" class="tot" hidden><input id="tot" type="checkbox" checked> Leave out total rows</label>
 <div id="msg" role="status"></div>
 <div class="wrap" id="view" hidden></div>
 <section class="more" id="ask"><h2>Build a tool like this with AI</h2><p id="askp">Copy this prompt into an AI such as Claude, ChatGPT or Gemini. Add your files first and it will use your own column names.</p>
 <textarea id="prompt" rows="9" spellcheck="false" aria-label="Prompt for the AI"></textarea>
 <div class="askrow"><button id="copy" type="button">Copy prompt</button><span id="copied" role="status"></span></div>
 <p class="small">The prompt includes your column names, never the contents of your files. Results differ between AIs, so check the totals with made-up data first.</p></section>
-<section class="more"><h2>How it works</h2><ul><li>Add one or more .xlsx or .csv files. The first row must hold the column names.</li><li>Choose the rows, the columns and the value to add up. Excel dates, and CSV dates written like 2026-10-03, can also be grouped by month.</li><li>Save report downloads an Excel file with the totals and the original data.</li><li>Numbers must look like 1,234.56. Anything else, such as 1.234,56, is left out and counted for you.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
+<section class="more"><h2>How it works</h2><ul><li>Add one or more .xlsx or .csv files. The first row must hold the column names.</li><li>Choose the rows, the columns and the value to add up. Excel dates, and CSV dates written like 2026-10-03, can also be grouped by month.</li><li>Total and subtotal rows in your files are left out so nothing is counted twice, and you are told how many.</li><li>Save report downloads an Excel file with the totals and the original data.</li><li>Numbers must look like 1,234.56. Anything else, such as 1.234,56, is left out and counted for you.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
 <p>Check the result before you rely on it for anything important. This tool was made by AI (Claude).</p>
 <h2>Something wrong, or missing?</h2><p><a href="https://github.com/B-Lavel/seller-tools/issues" rel="noopener">Tell us on GitHub</a>. Posts there are public and need a GitHub account, so please do not include private data.</p>
 <p>Only need to combine files? <a href="excel-merge-en.html">Merge Excel files</a> · <a href="bulk-invoice-en.html">Make invoices in bulk</a></p></section></main>
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
-  const first=t.split(/\r?\n/,1)[0],n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
+  const first=t.split(/\r?\n/,10).find(x=>/[,\t;]/.test(x))||'',n=c=>first.split(c).length,d=[',','\t',';'].sort((a,b)=>n(b)-n(a))[0];
   const rows=[];let row=[],v='',q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
@@ -113,17 +115,21 @@ async function parseXLSX(buf){
       row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
+const TOTAL=/^(.*\s)?(grand\s*|sub[-\s]*)?totals?\s*:?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));
 async function readFile(f){
   const buf=await f.arrayBuffer(),rows=(/\.xlsx$/i.test(f.name)?await parseXLSX(buf):parseCSV(decode(buf))).filter(r=>r.some(c=>c.trim()!==''));
   if(!rows.length)throw Error('It is empty.');
+  const full=r=>r.filter(c=>c.trim()!=='').length;let skip=0;while(skip<9&&full(rows[skip])===1&&rows.slice(skip+1,10).some(r=>full(r)>1))skip++;
+  if(rows[skip].some(c=>/^[-\d.,\s]*\d[-\d.,\s]*$/.test(c)))skip=0;rows.splice(0,skip);
   const head=rows[0].map((h,i)=>h.trim()||'Unnamed column '+(i+1));
   if(new Set(head).size<head.length)throw Error('The first row has the same column name twice.');
   const long=rows.find(r=>r.slice(head.length).some(c=>c.trim()!==''));
   if(long)throw Error('Some values have no column name. Check the first row.');
-  return{name:f.name,head,rows:rows.slice(1)}}
-function merge(list,src,dup){
+  return{name:f.name,head,skip,rows:rows.slice(1)}}
+function merge(list,src,dup,cut){
   const head=[...new Set(list.flatMap(f=>f.head))],seen=new Set(),rows=[];let removed=0;
   for(const f of list)for(const r of f.rows){
+    if(cut&&isTotal(r))continue;
     const o=head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''}),k=JSON.stringify(o);
     if(dup&&seen.has(k)){removed++;continue}
     seen.add(k);rows.push(src?[f.name,...o]:o)}
@@ -154,9 +160,10 @@ function toXLSX(sheets){
     ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
     ['xl/styles.xml',X+`<styleSheet xmlns="${M}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9F4EE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="3" applyNumberFormat="1"/><xf xfId="0" numFmtId="3" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" fontId="1" fillId="2" applyFont="1" applyFill="1" applyNumberFormat="1"/></cellXfs></styleSheet>`],
     ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,X+`<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${s.head.length}" width="16" customWidth="1"/></cols><sheetData>${row(s.head,1)}${s.rows.map(r=>row(r)).join('')}${s.foot?row(s.foot,1):''}</sheetData></worksheet>`])])}
-function num(t){let s=t.trim();if(s==='')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s$€£¥₩]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
+function num(t){let s=t.trim();if(s===''||s==='-')return 0;const neg=/^\(.*\)$|^△/.test(s);s=s.replace(/[()△\s$€£¥₩]/g,'');return /^[-+]?(\d+|\d{1,3}(,\d{3})+)?(\.\d+)?\.?$/.test(s)&&/\d/.test(s)?(neg?-1:1)*+s.replace(/,/g,''):null}
 const tidy=n=>Math.round(n*1e6)/1e6,FILE='File name',NONE='None';
 const YM=/^(\d{4})[-./]\s*(\d{1,2})[-./]/;let list=[],data=null,rep=null,origin=null;
+function ym(t){t=t.trim();const m=t.match(YM)||t.match(/^(20\d\d)(0[1-9]|1[0-2])([0-2]\d|3[01])$/);return m?m[1]+'-'+m[2].padStart(2,'0'):null}
 function report(m,by,col,val){
   const b=m.head.indexOf(by),c=col===NONE?-1:m.head.indexOf(col),v=m.head.indexOf(val),cells=new Map(),cols=[],bad=[];let raw=0,rowsByName=false;
   for(const r of m.rows){
@@ -172,10 +179,11 @@ function report(m,by,col,val){
   const head=[by,...cols,...(c<0?[]:['Total'])],foot=['Total',...head.slice(1).map((_,i)=>tidy(rows.reduce((p,r)=>p+r[i+1],0)))];
   return{head,rows,foot,bad,raw:tidy(raw)}}
 function draw(){
-  rep=report(data,$('by').value,$('col').value,$('val').value);
+  const sums=data.rows.filter(r=>isTotal(r.slice(1))),cut=$('tot').checked&&sums.length>0,use=cut?data.rows.filter(r=>!isTotal(r.slice(1))):data.rows;$('totl').hidden=!sums.length;
+  rep=report({head:data.head,rows:use},$('by').value,$('col').value,$('val').value);
   const ok=Math.abs(rep.raw-rep.foot[rep.foot.length-1])<1e-4,f=n=>n.toLocaleString('en-US',{maximumFractionDigits:6});
   $('msg').className=rep.bad.length||!ok?'bad':'';
-  $('msg').textContent=`${list.length} file${list.length>1?'s':''}, ${data.rows.length.toLocaleString()} rows. Total ${$('val').value}: ${f(rep.raw)}. `+(!ok?'This does not match the table, so do not use it.':'Checked: it matches the table.')+(rep.bad.length?` Left out ${rep.bad.length} row${rep.bad.length>1?'s':''} without a readable number (for example: ${rep.bad[0]}).`:'');
+  $('msg').textContent=`${list.length} file${list.length>1?'s':''}, ${use.length.toLocaleString()} rows. Total ${$('val').value}: ${f(rep.raw)}. `+(!ok?'This does not match the table, so do not use it.':'Checked: it matches the table.')+(rep.bad.length?` Left out ${rep.bad.length} row${rep.bad.length>1?'s':''} without a readable number (for example: ${rep.bad[0]}).`:'')+(cut?` Left out ${sums.length} total row${sums.length>1?'s':''} so nothing is counted twice.`:sums.length?` ${sums.length} total row${sums.length>1?'s are':' is'} included, so amounts may be counted twice.`:'');
   $('save').disabled=!ok||!rep.rows.length;
   const t=document.createElement('table'),line=(p,r,tag,last)=>{const tr=p.insertRow();r.forEach((x,i)=>{const e=document.createElement(tag);e.textContent=typeof x==='number'?f(x):x;if(i)e.className='n';if(last&&i===r.length-1)e.className+=' sum';tr.append(e)})};
   line(t.createTHead(),rep.head,'th');const body=t.createTBody(),multi=$('col').value!==NONE;rep.rows.slice(0,300).forEach(r=>line(body,r,'td',multi));line(t.createTFoot(),rep.foot,'td');
@@ -194,27 +202,27 @@ $('copy').onclick=async()=>{const t=$('prompt');let ok=false;try{await navigator
   $('copied').textContent=ok?'Copied':'Press and hold the text to copy it';if(ok)setTimeout(()=>$('copied').textContent='',2500)};
 function guess(names,want){return want.map(w=>names.find(n=>n.includes(w))).find(Boolean)}
 async function load(files){
-  list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=true;
+  list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=$('totl').hidden=true;$('tot').checked=true;
   for(const f of [...files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}))){
     const li=document.createElement('li');
-    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()} rows`}
+    try{const x=await readFile(f);list.push(x);li.textContent=`${f.name}: ${x.rows.length.toLocaleString()} rows`+(x.skip?` (skipped ${x.skip} title row${x.skip>1?'s':''} at the top)`:'')}
     catch(e){li.className='bad';li.textContent=`${f.name}: skipped. ${e.message}`}
     $('files').append(li)}
   if(!list.length)return;
   const head=[...new Set(list.flatMap(f=>f.head))].filter(h=>h!==FILE);
   data={head:[FILE,...head],rows:list.flatMap(f=>f.rows.map(r=>[f.name.replace(/\.[^.]+$/,''),...head.map(h=>{const i=f.head.indexOf(h);return i<0?'':r[i]??''})]))};
-  const months=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>YM.test(x.trim())).length>v.length/2});
+  const months=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>ym(x)).length>v.length/2});
   origin={head:[...data.head],rows:data.rows.map(r=>[...r])};
-  for(const h of months){const i=data.head.indexOf(h);data.head.push(h+' (month)');data.rows.forEach(r=>{const m=r[i].trim().match(YM);r.push(m?m[1]+'-'+m[2].padStart(2,'0'):r[i])})}
+  for(const h of months){const i=data.head.indexOf(h);data.head.push(h+' (month)');data.rows.forEach(r=>{r.push(ym(r[i])||r[i])})}
   const numeric=head.filter(h=>{const i=data.head.indexOf(h),v=data.rows.map(r=>r[i]).filter(x=>x.trim()!=='');return v.length&&v.filter(x=>num(x)!==null).length>v.length/2});
   if(!numeric.length){$('msg').className='bad';$('msg').textContent='No column with readable numbers was found. Numbers must look like 1,234.56.';return}
   const fill=(id,items,pick)=>{$(id).replaceChildren(...items.map(x=>new Option(x,x)));$(id).value=pick||items[0]};
   const extra=months.map(h=>h+' (month)'),text=head.filter(h=>!numeric.includes(h));
   fill('by',[...head,...extra,FILE],guess(text,['Product','product','Item','item','SKU','Category','category','Customer','customer'])||text[0]);
   fill('col',[FILE,...head,...extra,NONE],list.length>1?FILE:NONE);
-  fill('val',numeric,guess(numeric,['Amount','amount','Sales','sales','Revenue','revenue','Total','total','Quantity','quantity']));
+  fill('val',numeric,guess(numeric,['Amount','amount','Sales','sales','Revenue','revenue','Total','total','Quantity','quantity'])||numeric.find(h=>!months.includes(h)));
   $('pick').hidden=false;draw()}
-$('file').onchange=e=>load(e.target.files);['by','col','val'].forEach(i=>$(i).onchange=draw);
+$('file').onchange=e=>load(e.target.files);['by','col','val','tot'].forEach(i=>$(i).onchange=draw);
 ask();
 const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
 D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
