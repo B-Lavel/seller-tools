@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Random Seating Chart Generator for Teachers (free, no sign-up)</title><meta name="description" content="Paste your class list and draw random seats. Set front-row students, keep students apart, avoid last time's partners, then reveal seats one by one on the big screen. Free, no sign-up, no watermark.">
+<link rel="canonical" href="https://b-lavel.github.io/seller-tools/seating-chart-en.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/seat-draw.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/seating-chart-en.html"><meta property="og:type" content="website"><meta property="og:title" content="Random Seating Chart"><meta property="og:description" content="Paste your class list. Reveal seats one by one."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/seating-chart-en.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-seat-en.jpg"><meta name="theme-color" content="#ffd43b">
+<style>
+*{box-sizing:border-box}:root{--y:#ffd43b;--k:#1b2650;--b:#2f56d9}
+body{margin:0;background:var(--y);color:var(--k);font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-wrap:anywhere}[hidden]{display:none!important}
+main{max-width:1080px;margin:0 auto;padding:22px 16px 40px}h1{font-size:clamp(32px,8.5vw,56px);line-height:1.1;letter-spacing:-.05em;font-weight:900;margin:0 0 8px}.in{margin:0 0 22px;font-size:18px}
+.w{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}button,textarea,select{font:inherit;color:var(--k)}button{cursor:pointer}label.t,h2{display:block;font-weight:800;font-size:18px;margin:0 0 6px;letter-spacing:-.02em}
+textarea{display:block;width:100%;border:0;border-radius:12px;padding:12px 14px;background:#fff;resize:vertical}#nm{height:210px}#pa{height:96px}.n{margin:8px 0 0;font-weight:700;min-height:26px}.f{margin-top:20px}.s{margin:6px 0 0;font-size:15px}
+.st{display:flex;align-items:center;gap:12px}.st button{width:48px;height:48px;border:0;border-radius:12px;background:#fff;font-size:24px;font-weight:900}.st b{font-size:22px;min-width:64px;text-align:center}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.ck input{width:24px;height:24px;accent-color:var(--b);flex:none}
+details{margin-top:20px;border-top:2px solid var(--k);border-bottom:2px solid var(--k)}summary{cursor:pointer;font-weight:800;font-size:18px;padding:12px 0;min-height:48px}details>div{padding-bottom:18px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch button{min-height:44px;border:0;border-radius:22px;background:#fff;padding:0 14px}.ch button[aria-pressed=true]{background:var(--k);color:#fff;font-weight:700}
+.ad{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.ad select{height:48px;border:0;border-radius:12px;background:#fff;padding:0 8px;min-width:0}.ad button{height:48px;border:0;border-radius:12px;background:var(--k);color:#fff;font-weight:700;padding:0 16px}#ap{margin-top:8px}
+.go{width:100%;min-height:60px;border:0;border-radius:14px;background:var(--k);color:#fff;font-weight:900;font-size:21px;margin-top:22px}.go:disabled{background:#8a7a35;color:#fff;cursor:default}
+.gr{display:grid;gap:clamp(4px,.9vw,12px)}.ds{background:var(--k);color:#fff;text-align:center;border-radius:8px;font-weight:700;width:38%;margin:0 auto 14px;padding:5px;font-size:15px}.ds.u{margin:14px auto 0}
+.se{container-type:size;border:0;border-radius:10px;background:#fff;padding:0;min-width:0;min-height:44px;display:grid;place-items:center;overflow:hidden;color:var(--k);line-height:1.1}.se span{font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-size:min(52cqh,calc(88cqw/var(--n)))}
+.se.x{background:none;border:2px dashed #9b7f12;color:#6d5806}.se.q{background:var(--b);color:#fff}.se.on{box-shadow:0 0 0 4px var(--k)}.se.op{animation:op .4s}@keyframes op{from{transform:rotateY(90deg)}}
+@media(max-width:480px){#bd #bg{grid-auto-rows:minmax(88px,1fr)}}@container (max-aspect-ratio:3/4){#bg .se span{writing-mode:vertical-rl;font-size:min(52cqw,calc(88cqh/var(--n)))}}.pv .gr{gap:8px 6px;grid-auto-rows:46px}.pv .se span{font-size:14px;font-weight:600}
+#bd{min-height:100dvh;padding:12px clamp(8px,2vw,28px) 14px;display:flex;flex-direction:column}#bd .gr{flex:1;grid-auto-rows:minmax(46px,1fr)}.br{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.br button{min-height:48px;border:0;border-radius:12px;background:#fff;font-weight:700;padding:0 16px}.br .m{background:var(--k);color:#fff}#ms{margin:12px 0 0;font-weight:700;text-align:center;min-height:26px}
+.how{margin-top:34px;border-top:2px solid var(--k);padding-top:18px}.how h2{font-size:22px}.how ul{margin:0;padding-left:20px}.how li{margin:0 0 7px}a{color:var(--k)}:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media(min-width:880px){.w{grid-template-columns:minmax(0,1fr) 440px;gap:48px}}@media(prefers-reduced-motion:reduce){.se.op{animation:none}}
+#pr{display:none}@page{size:landscape;margin:0}
+@media print{html,body{background:#fff;margin:0}main,#bd{display:none!important}#pr{display:flex;flex-direction:column;width:100%;height:208mm;padding:12mm;overflow:hidden}#pr h3{margin:0 0 5mm;font-size:7mm;text-align:center}#pr .gr{flex:1;min-height:0;gap:3mm;grid-auto-rows:minmax(0,1fr)}#pr .se{min-height:0;border:.4mm solid #1b2650;border-radius:2mm}#pr .se.x{border:0}#pr .ds{background:none;color:#1b2650;border:.4mm solid #1b2650;font-size:5mm;padding:1mm;margin:0 auto 5mm}#pr .ds.u{margin:5mm auto 0}}
+</style></head><body><main id="su">
+<h1>Random Seating Chart</h1><p class="in">Paste your class list, then reveal seats one by one on the big screen.</p>
+<div class="w"><div>
+<label class="t" for="nm">Class list</label><textarea id="nm" spellcheck="false" autocomplete="off" placeholder="One name per line, or paste&#10;a column from your spreadsheet"></textarea><label class="ck"><input type="checkbox" id="fo" checked>Show first names only</label><p class="n" id="ct" role="status"></p>
+<details id="de"><summary>Seating rules (optional)</summary><div>
+<p class="s" style="margin:0 0 14px">Rules never appear on the seating screen. Set them before you share your screen.</p>
+<h2>Front row</h2><div class="ch" id="fr"></div>
+<div class="f"><h2>Keep apart</h2><div class="ad"><select id="s1" aria-label="First student"></select><select id="s2" aria-label="Second student"></select><button type="button" id="ab">Add</button></div><div class="ch" id="ap"></div><p class="s">They will not sit side by side, front and back, or diagonally.</p></div>
+<div class="f"><label class="t" for="pa">Avoid last time’s partners</label><textarea id="pa" spellcheck="false" autocomplete="off" placeholder="Ava &amp; Noah&#10;Mia &amp; Liam"></textarea><p class="s" id="pc">After a draw, use Copy partners and paste the list here next time.</p></div>
+</div></details>
+<button class="go" id="go" disabled>Draw seats</button><p class="s" id="gs"></p>
+</div><div class="pv"><h2>Seats per row</h2><div class="st"><button type="button" id="cm" aria-label="Fewer">−</button><b id="cn"></b><button type="button" id="cp" aria-label="More">+</button></div>
+<label class="ck"><input type="checkbox" id="pr2" checked>Desks in pairs</label><div class="ds" style="margin-top:10px">Front of room</div><div class="gr" id="pg"></div><p class="s">Tap a seat to leave it empty.</p></div></div>
+<section class="how"><h2>Good to know</h2><ul><li>Names and rules are never saved or sent anywhere. They are gone when you close the page.</li><li>Seats are random within your rules. With no rules, every seating is equally likely.</li><li>Up to 45 students at a time.</li><li>If printing does not work inside another app, open this page in Chrome or Safari.</li><li>Made with AI (Claude).</li></ul><p><a href="seat-draw.html" hreflang="ko" lang="ko">한국어</a></p></section>
+</main>
+<div id="bd" hidden><div class="br"><button class="m" id="au">Reveal one by one</button><button id="al">Reveal all</button><button id="ag">Draw again</button><button id="vw">Teacher’s view</button><button id="cy">Copy partners</button><button id="pt">Print</button><button id="bk">Edit list</button></div><div class="ds" id="d1">Front of room</div><div class="gr" id="bg"></div><div class="ds u" id="d2" hidden>Front of room</div><p id="ms" role="status"></p></div>
+<div id="pr"></div>
+<script>
+const $=i=>document.getElementById(i),MAX=45;
+let L=[],C=6,off=new Set(),front=new Set(),apart=[],seat=[],open=new Set(),pick=-1,rev=false,tm=0,miss=[];
+function parse(s){const R=s.split(/\n/).map(x=>x.trim()).filter(Boolean),one=R.length===1,o=[];for(const l of R){const T=l.split('\t').map(x=>x.trim()).filter(Boolean);let c=T.filter(x=>!/^\d+$/.test(x)).join(' ');if(T.every(x=>/^(#|no\.?|number|id|(student |full |first |last )?names?|students?)$/i.test(x))||/^(#|no\.?|names?|students?|(student |full |first |last )?names?|last name,? first name|first name,? last name)$/i.test(c))continue;if(one&&c.includes(',')){o.push(...c.split(',').map(x=>x.trim()).filter(Boolean));continue}c=c.replace(/^\d+\s*[.)]?\s+|^\d+[.)]/,'');const m=c.match(/^([^,]+),\s*([^,]+)$/);if(m)c=m[2]+' '+m[1];c=c.replace(/\s+/g,' ').replace(/\s*[&\/]\s*/g,' ').trim();if(c)o.push([...c].slice(0,30).join(''))}
+ if(!$('fo').checked)return o;const F=o.map(x=>x.split(' ')[0]),n={};F.forEach(x=>n[x.toLowerCase()]=(n[x.toLowerCase()]||0)+1);return o.map((x,i)=>{const w=x.split(' ');return n[F[i].toLowerCase()]>1&&w.length>1?F[i]+' '+[...w[w.length-1]][0].toUpperCase()+'.':F[i]})}
+
+function uniq(A){const u=new Set();return A.map(x=>{let y=x,k=2;while(u.has(y))y=x+' '+k++;u.add(y);return y})}
+const wide=s=>Math.max(2.4,[...s].reduce((a,c)=>a+(/[MWmw@]/.test(c)?.92:/[ -~]/.test(c)?.6:1),0));
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const paired=()=>$('pr2').checked;
+
+function cells(n){const o=[];for(let i=0;o.length<n&&i<900;i++)if(!off.has(i))o.push(i);return o}
+const mate=i=>{if(!paired())return -1;const c=i%C,m=c%2?i-1:i+1;return c%2===0&&c===C-1?-1:m};
+const near=(a,b)=>Math.abs((a/C|0)-(b/C|0))<=1&&Math.abs(a%C-b%C)<=1;
+const past=()=>{const s=new Set(L),o=[];for(const l of $('pa').value.split('\n')){const p=l.split(/\s*[&\t]\s*/).map(x=>x.trim()).filter(Boolean);if(p.length===2&&s.has(p[0])&&s.has(p[1])&&p[0]!==p[1])o.push(p)}return o};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function solve(){const S=cells(L.length),F=[...front];let lim=0,h=0;if(F.length)for(const i of S){if(++h>=F.length){lim=i/C|0;break}}
+ const P=past(),bad=A=>{const at={};S.forEach((s,k)=>at[A[k]]=s);const o=[];for(const f of F)if((at[f]/C|0)>lim)o.push(['f',f]);for(const[a,b]of apart)if(near(at[a],at[b]))o.push(['a',a,b]);for(const[a,b]of P)if(mate(at[a])===at[b])o.push(['p',a,b]);return o};
+ let best=null,bb=null;const end=Date.now()+700;for(let r=0;r<400&&Date.now()<end;r++){const A=shuffle([...L]);let b=bad(A);for(let t=0;t<300&&b.length;t++){const v=b[Math.floor(Math.random()*b.length)],i=A.indexOf(v[1+Math.floor(Math.random()*(v.length-1))]),j=Math.floor(Math.random()*A.length);[A[i],A[j]]=[A[j],A[i]];const c=bad(A);if(c.length<=b.length)b=c;else[A[i],A[j]]=[A[j],A[i]]}if(!best||b.length<bb.length){best=A;bb=b}if(!bb.length)break}
+ seat=[];S.forEach((s,k)=>seat[s]=best[k]);miss=bb}
+function track(c){return paired()?c+(c>>1)+1:c+1}
+
+function grid(g,rows,flip,make){const T=track(C-1),w=[];for(let t=1;t<=T;t++)w.push(paired()&&t%3===0?'minmax(0,.28fr)':'minmax(0,1fr)');if(flip)w.reverse();g.style.gridTemplateColumns=w.join(' ');g.replaceChildren();for(let r=0;r<rows;r++)for(let c=0;c<C;c++){const R=flip?rows-1-r:r,K=flip?C-1-c:c,e=make(R*C+K);if(!e)continue;const t=track(K);e.style.gridColumn=flip?T+1-t:t;e.style.gridRow=r+1;g.append(e)}}
+function sync(){const A=parse($('nm').value),ov=A.length-MAX;L=uniq(A).slice(0,MAX);const s=new Set(L);front=new Set([...front].filter(x=>s.has(x)));apart=apart.filter(p=>s.has(p[0])&&s.has(p[1]));
+ $('ct').textContent=L.length?L.length+(L.length>1?' students':' student')+(ov>0?` (limit is ${MAX}, ${ov} left out)`:''):'';
+ $('fr').replaceChildren(...L.map(x=>{const b=el('button','',x);b.type='button';b.setAttribute('aria-pressed',front.has(x));b.onclick=()=>{front.has(x)?front.delete(x):front.add(x);b.setAttribute('aria-pressed',front.has(x))};return b}));if(!L.length)$('fr').append(el('p','s','Add your class list first.'));
+ for(const i of['s1','s2']){const v=$(i).value;$(i).replaceChildren(new Option('Choose',''),...L.map(x=>new Option(x,x)));if(s.has(v))$(i).value=v}
+ drawAp();const P=past().length;$('pc').textContent=$('pa').value.trim()?(P?'Avoiding '+P+(P>1?' pairs.':' pair.'):'No pairs from your list found. Write one pair per line, like "Ava & Noah".'):"After a draw, use Copy partners and paste the list here next time.";
+ const ok=L.length>1;$('go').disabled=!ok;$('gs').textContent=ok?'':'Add at least two names to start.';prev()}
+function drawAp(){$('ap').replaceChildren(...apart.map((p,i)=>{const b=el('button','',p[0]+' · '+p[1]+'  ✕');b.type='button';b.setAttribute('aria-label','Remove '+p[0]+' and '+p[1]);b.onclick=()=>{apart.splice(i,1);drawAp()};return b}))}
+function prev(){$('cn').textContent=C;$('cm').disabled=C<2;$('cp').disabled=C>9;const n=L.length||24,U=new Set(cells(n)),rows=Math.floor(Math.max(...U,...off)/C)+1;let k=0;grid($('pg'),rows,false,i=>{const x=off.has(i);if(!x&&!U.has(i))return null;const b=el('button','se'+(x?' x':''));b.type='button';b.append(el('span','',x?'Empty':String(++k)));b.setAttribute('aria-label','Row '+((i/C|0)+1)+', seat '+(i%C+1)+(x?', empty':''));b.onclick=()=>{x?off.delete(i):off.size<40&&off.add(i);prev();const q=[...$('pg').children].find(e=>+e.dataset.i===i);q&&q.focus()};b.dataset.i=i;return b})}
+const rowsOf=()=>Math.floor((seat.length-1)/C)+1;
+function name(i){const s=el('span','',seat[i]);s.style.setProperty('--n',wide(seat[i]));return s}
+function board(op){$('d1').hidden=rev;$('d2').hidden=!rev;$('vw').textContent=rev?'Student view':'Teacher’s view';grid($('bg'),rowsOf(),rev,i=>{if(seat[i]==null)return null;const o=open.has(i),b=el('button','se'+(o?'':' q')+(pick===i?' on':'')+(op===i?' op':''));b.type='button';b.dataset.i=i;if(o)b.append(name(i));else{const q=el('span','','?');q.style.setProperty('--n',2.4);b.append(q);b.setAttribute('aria-label','Reveal row '+((i/C|0)+1)+', seat '+(i%C+1))}b.onclick=()=>tap(i);return b});
+ const all=seat.every((x,i)=>x==null||open.has(i));$('au').hidden=$('al').hidden=all;$('cy').hidden=$('pt').hidden=!all;$('cy').hidden=!all||!paired();$('au').textContent=tm?'Pause':'Reveal one by one';return all}
+const done=()=>{$('ms').textContent=pick>=0?seat[pick]+': tap the seat to swap with.':'Tap two seats to swap them.'};
+function tap(i){if(!open.has(i)){open.add(i);board(i)&&(stop(),board(),done());return}if(!seat.every((x,k)=>x==null||open.has(k)))return;if(pick<0)pick=i;else{if(pick!==i)[seat[pick],seat[i]]=[seat[i],seat[pick]];pick=-1}board();done();const q=[...$('bg').children].find(e=>+e.dataset.i===i);q&&q.focus()}
+function stop(){clearInterval(tm);tm=0}
+function draw(){stop();rev=false;solve();open=new Set();pick=-1;$('su').hidden=true;$('pvl')&&($('pvl').hidden=true);$('bd').hidden=false;scrollTo(0,0);board();$('ms').textContent=miss.length?'Not every rule could be met. Draw again, or remove a rule in Edit list.':'You can also tap a seat to reveal it.'}
+$('au').onclick=()=>{if(tm){stop();board();return}const step=()=>{const o=[];seat.forEach((x,i)=>{if(x!=null&&!open.has(i))o.push(i)});if(o.length){const i=o[Math.floor(Math.random()*o.length)];open.add(i);if(!board(i))return}stop();board();done()};tm=setInterval(step,700);step()};
+$('al').onclick=()=>{stop();seat.forEach((x,i)=>x!=null&&open.add(i));board();done()};$('ag').onclick=draw;$('vw').onclick=()=>{rev=!rev;board()};$('bk').onclick=()=>{stop();$('bd').hidden=true;$('su').hidden=false;$('pvl')&&($('pvl').hidden=false);scrollTo(0,0)};
+const pairs=()=>{const o=[];seat.forEach((x,i)=>{const m=mate(i);if(x!=null&&m>i&&seat[m]!=null)o.push(x+' & '+seat[m])});return o.join('\n')};
+$('cy').onclick=async()=>{const t=pairs();try{await navigator.clipboard.writeText(t);$('ms').textContent='Copied. Save it in a note and paste it under Avoid last time’s partners next time.'}catch{const a=el('textarea');a.value=t;document.body.append(a);a.select();const k=document.execCommand('copy');a.remove();$('ms').textContent=k?'Copied. Save it in a note and paste it under Avoid last time’s partners next time.':'Copying is blocked in this browser.'}};
+function build(){const p=$('pr');p.replaceChildren();if($('bd').hidden)return;const d=new Date(),g=el('div','gr'),k=el('div','ds'+(rev?' u':''),'Front of room');grid(g,rowsOf(),rev,i=>{if(seat[i]==null)return null;const e=el('div','se');e.append(name(i));return e});p.append(el('h3','','Seating chart, '+d.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})));rev?p.append(g,k):p.append(k,g)}
+$('pt').onclick=()=>{build();window.print&&window.print()};addEventListener('beforeprint',build);
+$('nm').oninput=$('pa').oninput=$('fo').onchange=sync;$('pr2').onchange=prev;$('cm').onclick=()=>{if(C>1){C--;off.clear();prev()}};$('cp').onclick=()=>{if(C<10){C++;off.clear();prev()}};
+$('ab').onclick=()=>{const a=$('s1').value,b=$('s2').value;if(!a||!b||a===b)return;if(!apart.some(p=>p.includes(a)&&p.includes(b)))apart.push([a,b]);$('s1').value=$('s2').value='';drawAp()};$('go').onclick=draw;sync();
+</script>
+<p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
