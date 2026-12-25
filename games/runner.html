@@ -54,7 +54,7 @@ function word(x,y,s,c,z,l){fx.push({w:s,x:x,y:y,a:0,l:l||.9,c:c,z:z||26})}
 function die(){ph='fall';dead=0;P.v=520;P.n=2;shake=calm?0:.35;SF.hurt()}
 function finish(){ph='over';var m=Math.floor(dist/40),nb=m>S.best;if(nb){S.best=m;save()}$('ot').textContent=X.end;$('nb').textContent=nb?X.nb:X.best+' '+S.best+'m';$('pt').textContent=m.toLocaleString()+'m';$('de').textContent=X.de(got,smash);SF.end();$('over').hidden=false}
 function step(d){
- fx=fx.filter(function(f){f.a+=d;if(f.w)f.y+=55*d;else{f.x+=f.vx*d;f.y+=f.vy*d;f.vy-=(f.s?620:120)*d}return f.a<f.l});shake=Math.max(0,shake-d);
+ fx=fx.filter(function(f){f.a+=d;if(f.w)f.y+=(f.l>1?0:55)*d;else{f.x+=f.vx*d;f.y+=f.vy*d;f.vy-=(f.s?620:120)*d}return f.a<f.l});shake=Math.max(0,shake-d);
  if(ph==='fall'){dead+=d;P.v-=G*d;P.y+=P.v*d;P.r+=9*d;if(dead>.95)finish();return}
  if(ph!=='play')return;t+=d;turbo=Math.max(0,turbo-d);inv=Math.max(0,inv-d);buf=Math.max(0,buf-d);chT-=d;if(chT<0)chain=0;
  var sp=speed()*(turbo>0?1.45:1);spd+=(sp-spd)*Math.min(1,d*6);var dx=spd*d;dist+=dx;gen-=dx;
@@ -62,7 +62,7 @@ function step(d){
  P.sq*=Math.max(0,1-d*9);if(turbo>0&&rnd()<d*50)fx.push({x:PX-24,y:P.y+14+rnd()*44,vx:-260,vy:0,a:0,l:.3,c:rnd()<.5?'#5eead4':'#fff3a6',r:3+rnd()*5});
  if(gen<VW+60)gen=put(gen);
  var m=Math.floor(dist/4000);if(m>mile){mile=m;word(VW*.5,(GY/U)*.62,m*100+'m','#fff',44);SF.mile()}
- var z=Math.floor(dist/10000);if(z>zn){zn=z;if(z<4){word(VW*.5,(GY/U)*.8,X.zone[z],'#ffe45c',Math.min(34,W/14),2.4);SF.mile()}}
+ var z=Math.floor(dist/10000);if(z>zn){zn=z;if(z<4){word(VW*.5,-(H-GY)*.56/U,X.zone[z],'#ffe45c',Math.min(34,W/14),2.4);SF.mile()}}
  bats=bats.filter(function(b){b.x-=dx+b.v*d;if(Math.abs(b.x-PX)<36&&b.y>P.y-14&&b.y<P.y+84){got++;chain++;chT=.9;burst(b.x,b.y,'#ffe45c',5);SF.bat();if(turbo<=0&&++bat>=FULL){bat=0;turbo=4.5;word(VW*.5,(GY/U)*.5,X.turbo,'#5eead4',46);SF.turbo()}return false}return b.x>-60});
  obs=obs.filter(function(o){o.x-=dx+o.v*d;
   if(o.k==='pit'){if(P.y<=0&&Math.abs(o.x-PX)<o.w/2-12&&turbo<=0&&inv<=0){puff(PX,0,8);if(bat>=5){bat-=5;inv=1.4;P.v=700;P.n=1;P.up=1;P.y=1;word(PX+40,P.y+110,X.lost,'#ffb4a6',28);shake=calm?0:.25;SF.hurt()}else die()}return o.x>-90}
