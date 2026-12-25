@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027년 연차 달력: 하루 쓰고 가장 길게 쉬는 날 찾기</title>
+<meta name="description" content="2027년 공휴일과 대체공휴일이 들어 있는 연차 달력입니다. 쓸 연차 수를 고르면 가장 길게 쉬는 날을 찾아 주고, 달력에 내 연차를 표시할 수 있습니다."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/leave-2027.html">
+<meta property="og:type" content="website"><meta property="og:title" content="2027년 연차, 언제 쓰면 가장 길게 쉴까?"><meta property="og:description" content="쓸 연차 수만 고르면 가장 길게 쉬는 날이 나옵니다."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/leave-2027.html">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 0 4px;line-height:1.3}h2{font-size:20px;margin:30px 0 8px}
+.sub{margin:0 0 20px;color:#53605a;max-width:62ch}.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+label,legend{font-weight:700;padding:0}fieldset{border:0;margin:0 0 22px;padding:0}legend{margin-bottom:6px}
+input{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.days label{text-align:center;font-size:15px}.days input{text-align:center;padding:10px 2px;font-size:16px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-size:15px;font-weight:700;border:2px solid #1f7a4d;border-radius:8px;padding:8px 12px;background:#fff;color:#1f7a4d;cursor:pointer}button[aria-pressed=true]{background:#1f7a4d;color:#fff}
+.hint{margin:8px 0 0;font-size:14px;color:#53605a}:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
+#big{font-size:44px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}#why{margin:4px 0 16px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5e2}td{padding:10px 14px;border-bottom:1px solid #e8edea}td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{color:#9a2a1c;font-weight:700;margin:12px 0 0}.more p,.more li{max-width:62ch;color:#35413b}
+@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+.pick button{min-width:64px;min-height:44px}#rec{list-style:none;margin:14px 0 0;padding:0}#rec li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:#fff;border:1px solid #dfe5e2;border-bottom:0;padding:12px 14px}#rec li:last-child{border-bottom:1px solid #dfe5e2}#rec b{font-size:24px;line-height:1.2}#rec p{margin:0}#rec .s{font-size:15px;color:#53605a}
+.bar{position:sticky;top:0;z-index:2;background:#f4f6f5;border-bottom:1px solid #cfd8d3;padding:10px 0;display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}.bar label{display:flex;align-items:center;gap:8px}.bar input{width:72px;text-align:center}.bar p{margin:0}
+#cal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 30px;margin-top:20px}#cal h3{margin:0 0 6px;font-size:18px}.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.g i{font-style:normal;font-size:13px;color:#53605a;text-align:center}
+.d{border:0;border-radius:6px;background:transparent;color:inherit;font-weight:400;font-size:15px;padding:0;height:40px;width:100%;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}button.d{background:#fff}button.d:hover{background:#dcefe4}.d.o{color:#b3261e}.d.h{font-weight:800;background:#fbe4e1}.d.run{background:#fbe4e1}.d.l,.d.l:hover{background:#1f7a4d;color:#fff;font-weight:800}.hn{margin:6px 0 0;font-size:14px;color:#8c2119}
+#my{margin:10px 0 0;padding-left:20px}
+@media(max-width:860px){#cal{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#cal{grid-template-columns:minmax(0,1fr)}.d{height:44px;font-size:16px}#rec li{grid-template-columns:76px minmax(0,1fr)}#rec li button{grid-column:2;justify-self:start}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}main{padding:0;max-width:none}.back,.sub,.np,.more,#rec{display:none!important}h1{font-size:20px}h2{font-size:15px;margin:6px 0 0}.bar{position:static;padding:4px 0}#my{columns:2;font-size:12px;margin:4px 0 0}#pvl{display:none!important}#cal{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;margin-top:6px}#cal h3{font-size:14px;margin:0 0 2px}#cal section{break-inside:avoid}.d{height:22px;font-size:12px}.d,.d.l{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hn{font-size:10px}}
+</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
+<h1>2027년 연차, 언제 쓰면 가장 길게 쉴까?</h1>
+<p class="sub">이어서 쓸 연차 수를 고르면 가장 길게 쉬는 날을 찾아 줍니다. 토요일과 일요일, 공휴일에 쉬는 회사를 기준으로 했습니다.</p>
+<section class="np"><h2 id="q">연차를 며칠 이어서 쓸까요?</h2><div class="bt pick" role="group" aria-labelledby="q"><button type="button" data-k="1">1일</button><button type="button" data-k="2">2일</button><button type="button" data-k="3">3일</button><button type="button" data-k="4">4일</button><button type="button" data-k="5">5일</button></div><ul id="rec" aria-live="polite"></ul></section>
+<h2>내 연차 달력</h2><p class="hint np">일하는 날을 누르면 연차로 바뀌고, 한 번 더 누르면 지워집니다. 이 브라우저에 저장되고 인터넷으로 보내지 않습니다.</p>
+<div class="bar"><label>내 연차 <input id="n" inputmode="decimal" maxlength="4" value="15">일</label><p id="left" aria-live="polite"></p></div>
+<ul id="my"></ul><div class="bt np"><button type="button" id="copy">계획 복사</button><button type="button" id="print">달력 인쇄</button><button type="button" id="clear">모두 지우기</button></div><p class="hint np" id="msg" role="status"></p>
+<div id="cal"></div>
+<section class="more"><h2>2027년에는 며칠 쉬나요?</h2><p>토요일과 일요일, 공휴일을 모두 쉬면 119일입니다. 사흘 넘게 이어지는 연휴는 10번이고, 가장 긴 것은 2월 6일부터 9일까지 나흘인 설 연휴입니다.</p>
+<h2>노동절과 제헌절도 쉬나요?</h2><p>둘 다 공휴일입니다. 2027년에는 모두 토요일이라 5월 3일과 7월 19일 월요일이 대체공휴일입니다.</p>
+<h2>우리 회사와 다를 수 있어요</h2><ul><li>직원이 5명보다 적은 곳은 공휴일에 쉬지 않을 수 있습니다.</li><li>토요일에 일하거나 교대로 일하는 곳은 결과가 다릅니다.</li><li>선거나 임시공휴일이 새로 정해지면 쉬는 날이 늘어날 수 있습니다.</li></ul>
+<h2>확인한 자료</h2><ul><li><a href="https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027">한국천문연구원 2027년 달력자료</a></li><li><a href="https://www.korea.kr/briefing/pressReleaseView.do?newsId=156768474">우주항공청 2027년 월력요항 발표</a></li></ul><p>2026년 12월 25일에 확인했습니다. 이 도구는 AI(Claude)로 만들었습니다.</p>
+<p>함께 보기: <a href="min-wage-2027.html">내 월급, 2027년 최저임금 넘을까?</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i),H={'01-01':'새해 첫날','02-06':'설 연휴','02-07':'설날','02-08':'설 연휴','02-09':'설날 대체공휴일','03-01':'3·1절','05-01':'노동절','05-03':'노동절 대체공휴일','05-05':'어린이날','05-13':'부처님오신날','06-06':'현충일','07-17':'제헌절','07-19':'제헌절 대체공휴일','08-15':'광복절','08-16':'광복절 대체공휴일','09-14':'추석 연휴','09-15':'추석','09-16':'추석 연휴','10-03':'개천절','10-04':'개천절 대체공휴일','10-09':'한글날','10-11':'한글날 대체공휴일','12-25':'성탄절','12-27':'성탄절 대체공휴일'};
+/* 날짜는 1월 1일을 0으로 센 번호. 365, 366은 2028년 1월 1일(토), 2일(일) */
+const LAST=366,W='일월화수목금토',D=[];for(let i=0;i<=LAST;i++){const t=new Date(Date.UTC(2027,0,1+i)),m=t.getUTCMonth()+1,d=t.getUTCDate(),w=t.getUTCDay(),y=t.getUTCFullYear(),n=y===2027?H[String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')]:i===365?'새해 첫날':'';D.push({m,d,w,y,n,off:!!n||w===0||w===6})}
+const nm=i=>`${D[i].y>2027?'2028년 ':''}${D[i].m}월 ${D[i].d}일(${W[D[i].w]})`,range=(a,b)=>`${nm(a)}~${D[a].m===D[b].m&&D[a].y===D[b].y?`${D[b].d}일(${W[D[b].w]})`:nm(b)}`;
+/* 연차 k일을 이어서 쓸 때 쉬는 구간. 평일 공휴일이 끼어 그냥 주말에 붙이는 것보다 긴 것만 남긴다 */
+function best(k){const all=[],work=D.map((x,i)=>i).filter(i=>!D[i].off&&i<365),plain=k<5?k+2:k+4;
+ for(let j=0;j+k<=work.length;j++){const u=work.slice(j,j+k);let a=u[0],b=u[k-1];while(a>0&&D[a-1].off)a--;while(b<LAST&&D[b+1].off)b++;if(b-a+1>plain&&D.slice(a,b+1).some(x=>x.n))all.push({a,b,u,n:b-a+1})}
+ all.sort((x,y)=>y.n-x.n||x.a-y.a);const out=[];for(const r of all){const o=out.find(q=>r.a<=q.b&&q.a<=r.b);if(!o)out.push({...r,alt:[]});else if(o.n===r.n)o.alt.push(r)}return out}
+const days=u=>u.length>1?range(u[0],u[u.length-1]):nm(u[0]),list=u=>{const g=[];for(const i of u)g.length&&g[g.length-1].at(-1)===i-1?g[g.length-1].push(i):g.push([i]);return g.map(days).join(', ')};
+let L=new Set(),K=1;try{const s=JSON.parse(localStorage.getItem('leave2027'));if(s){L=new Set(s.l.filter(i=>D[i]&&!D[i].off&&i<365));$('n').value=s.n}}catch(e){}
+const isOff=i=>D[i].off||L.has(i);
+function runs(){const r=[];for(let i=0;i<=LAST;i++)if(isOff(i)){let e=i;while(e<LAST&&isOff(e+1))e++;r.push([i,e]);i=e}return r}
+function rec(){const r=best(K).slice(0,6);document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===K));
+ $('rec').innerHTML=r.map((x,i)=>`<li><b>${x.n}일</b><div><p>${range(x.a,x.b)}</p><p class="s">연차 ${list(x.u)}${x.alt.length?`<br>대신 ${list(x.alt[0].u)}에 써도 ${x.n}일`:''}</p></div><button type="button" data-r="${i}">달력에 표시</button></li>`).join('');
+ document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const x=r[b.dataset.r];x.u.forEach(i=>L.add(i));draw();b.textContent='표시했어요'})}
+function plan(){return runs().filter(([a,b])=>b-a>1&&Array.from({length:b-a+1},(_,j)=>a+j).some(i=>L.has(i)))}
+function draw(){const R=new Set();for(const[a,b]of runs())if(b-a>1)for(let i=a;i<=b;i++)R.add(i);
+ for(const e of document.querySelectorAll('.d[data-i]')){const i=+e.dataset.i,on=L.has(i);e.classList.toggle('l',on);e.classList.toggle('run',R.has(i));if(e.tagName==='BUTTON')e.setAttribute('aria-pressed',on)}
+ const v=$('n').value.trim(),n=/^\d+(\.\d+)?$/.test(v)?+v:NaN,g=Math.round((n-L.size)*100)/100;
+ $('left').textContent=!(n>=0)?'연차 수를 숫자로 적어 주세요.':g<0?`${L.size}일 표시, ${-g}일 넘었어요`:`${L.size}일 표시, ${g}일 남음`;$('left').className=!(n>=0)||g<0?'warn':'';$('left').style.margin=0;
+ $('my').innerHTML=plan().map(([a,b])=>`<li>${range(a,b)} <b>${b-a+1}일</b></li>`).join('');
+ try{localStorage.setItem('leave2027',JSON.stringify({l:[...L],n:$('n').value}))}catch(e){}}
+$('cal').innerHTML=Array.from({length:12},(_,m)=>{const a=D.map((x,i)=>i).filter(i=>D[i].y===2027&&D[i].m===m+1);return `<section><h3>${m+1}월</h3><div class="g">${[...W].map(c=>`<i>${c}</i>`).join('')}${'<span></span>'.repeat(D[a[0]].w)}${a.map(i=>D[i].off?`<span class="d o${D[i].n?' h':''}" data-i="${i}"${D[i].n?` title="${D[i].n}"`:''}>${D[i].d}</span>`:`<button type="button" class="d" data-i="${i}" aria-label="${nm(i)} 연차">${D[i].d}</button>`).join('')}</div>${a.some(i=>D[i].n)?`<p class="hn">${a.filter(i=>D[i].n).map(i=>D[i].d+'일 '+D[i].n).join(', ')}</p>`:''}</section>`}).join('');
+$('cal').onclick=e=>{const b=e.target.closest('button.d');if(!b)return;const i=+b.dataset.i;L.has(i)?L.delete(i):L.add(i);draw();rec()};
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{K=+b.dataset.k;rec()});$('n').oninput=draw;$('print').onclick=()=>print();$('clear').onclick=()=>{const old=new Set(L);if(!old.size){$('msg').textContent='표시한 연차가 없습니다.';return}L.clear();draw();rec();$('msg').innerHTML='모두 지웠습니다. <button type="button" id="undo">되돌리기</button>';$('undo').onclick=()=>{L=old;draw();$('msg').textContent='되돌렸습니다.'}};
+const text=()=>'2027년 연차 계획 ('+L.size+'일)\n'+plan().map(([a,b])=>`- ${range(a,b)} ${b-a+1}일, 연차 ${list(Array.from({length:b-a+1},(_,j)=>a+j).filter(i=>L.has(i)))}`).concat((s=>s.length?['- 따로 쓰는 날: '+list(s)]:[])([...L].sort((x,y)=>x-y).filter(i=>!plan().some(([a,b])=>i>=a&&i<=b)))).join('\n');
+$('copy').onclick=async()=>{if(!L.size){$('msg').textContent='달력에서 연차를 먼저 표시해 주세요.';return}try{await navigator.clipboard.writeText(text());$('msg').textContent='복사했습니다. 메신저에 붙여 넣으세요.'}catch(e){$('msg').textContent='복사가 막혀 있습니다. 달력 인쇄를 써 주세요.'}};
+rec();draw();
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
