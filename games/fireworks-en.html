@@ -27,8 +27,8 @@ button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:
 <script>
 // 이 프로그램은 AI(Claude)가 만들었습니다. 새해까지 남은 시간은 보는 사람의 기기 시계를 따릅니다.
 const EN=document.documentElement.lang==='en',S=EN?{
- left:y=>'Until '+y,d:'d',tap:'Tap the sky to launch fireworks',on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',pre:'This is a preview',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
- left:y=>y+'년까지',d:'일',tap:'하늘을 누르면 불꽃이 터져요',on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',pre:'미리 보기예요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
+ left:y=>'Until '+y,d:'d',tap:'Tap the sky to launch fireworks',on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',pre:'This is a preview',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',new1:y=>'It is '+y+'!',again:'Play the show again',pre0:'Preview midnight',late:'Midnight has passed. Here are your fireworks!',awake:'Your screen will stay on until midnight',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
+ left:y=>y+'년까지',d:'일',tap:'하늘을 누르면 불꽃이 터져요',on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',pre:'미리 보기예요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',new1:y=>y+'년 새해가 밝았어요',again:'새해 불꽃 다시 보기',pre0:'새해 미리 보기',late:'자정이 지났어요. 새해 불꽃을 쏠게요!',awake:'자정까지 화면이 꺼지지 않게 해 둘게요',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
 const $=i=>document.getElementById(i),fx=$('fx'),bg=$('bg'),g=fx.getContext('2d'),b=bg.getContext('2d'),R=Math.random,TAU=Math.PI*2;
 let W,H,D,G,off=0;const now=()=>Date.now()+off;
 /* 도시: 늘 같은 모양이 나오게 정해진 난수를 쓴다 */
@@ -70,16 +70,16 @@ function points(s,max){const c=document.createElement('canvas'),q=c.getContext('
 function word(s,x,y,c,hold=2.4){const{A,st}=points(s,W<500?750:1050),c2=pick();const v0=Math.max(0,sp.length+A.length-MAX);if(v0)sp.splice(0,v0);for(const[px,py]of A){const a=R()*TAU;add(x,y,Math.cos(a)*30,Math.sin(a)*30,hold+R()*.7,R()<.12?c2:c,Math.min(5,st*.56+.8),{tx:x+px,ty:y+py,h:hold-.5+R()*.4,a:0,g:45})}boomS(1);shots++}
 const say=s=>word(s,W/2,G*.4,P[1+Math.floor(R()*5)]);
 /* 새해 쇼: rem초 뒤가 0시 */
-let show=null;const year=()=>new Date(now()).getFullYear()+1,left=()=>(new Date(year(),0,1)-now())/1000;
-function start(rem,y,real){if(show)return;show={t:-rem,y,real,last:99,k:0,next:0,sung:0};$('say').textContent=''}
-function tickShow(d){const s=show;s.t+=d;const t=s.t;if(t<0){const n=Math.ceil(-t);if(n<=10&&n!==s.last){s.last=n;$('cd').textContent=n;bell(n<4?84:79,0,.5,.12)}const f=1-((-t)%1);$('cd').style.transform=`scale(${1.15-.15*Math.min(1,f*5)})`;return}
- $('cd').textContent='';if(!s.sung){s.sung=1;song();word(String(s.y),W/2,G*.4,P[1],3.2);$('say').textContent=s.real?S.new(s.y):S.pre}
+let show=null,seen=0;const fresh=()=>{const d=new Date(now());return d.getMonth()===0&&d.getDate()<=3?d.getFullYear():0},since=y=>(now()-new Date(y,0,1))/1000;const year=()=>new Date(now()).getFullYear()+1,left=()=>(new Date(year(),0,1)-now())/1000;
+function start(rem,y,real){if(show)return;show={t:-rem,y,real,last:99,k:0,next:0,sung:0};if(real)seen=y;$('say').textContent=''}
+function tickShow(d){const s=show;s.t+=d;if(s.real&&s.t<.5)s.t=Math.max(s.t,since(s.y));const t=s.t;if(t<0){const n=Math.ceil(-t);if(n<=10&&n!==s.last){s.last=n;$('cd').textContent=n;bell(n<4?84:79,0,.5,.12)}const f=1-((-t)%1);$('cd').style.transform=`scale(${1.15-.15*Math.min(1,f*5)})`;return}
+ $('cd').textContent='';if(!s.sung){s.sung=1;song();word(String(s.y),W/2,G*.4,P[1],3.2);$('say').textContent=s.real||s.y===fresh()?S.new(s.y):S.pre}
  if(t>s.next&&t<18.5){s.next=t+(t>14?.16:.36)+R()*.2;const e=s.k++%2?1:-1,m=t<3.8||t>7.8&&t<11.6;launch(W*(m?.5+e*(.34+R()*.12):.12+R()*.76),G*(m?.14+R()*.6:.12+R()*.42),{T:.7})}
  if(t>7.8&&!s.w){s.w=1;word(S.end,W/2,G*.4,P[6],3)}if(t>21){show=null;$('say').textContent=''}}
 /* 한 장면 */
 let hudT='';
-function hud(){const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
-function step(d){hud();if(show)tickShow(d);else{const l=left();if(l<=10.05&&l>.2)start(l,year(),true)}
+function hud(){const y0=fresh();if(y0){const k='f'+y0;if(k!==hudT){hudT=k;$('clk').textContent=S.new1(y0);$('lab').textContent='';$('pre').textContent=S.again}return}if(hudT[0]==='f')$('pre').textContent=S.pre0;const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
+function step(d){hud();if(show)tickShow(d);else{const l=left();if(l<=10.05&&l>.2)start(l,year(),true);else{const y=fresh();if(y&&seen!==y&&since(y)<1800&&$('gift').hidden){seen=y;start(4,y,false);$('say').textContent=S.late}}}
  for(let i=rk.length-1;i>=0;i--){const r=rk[i];r.t+=d;if(r.t>=r.T){rk.splice(i,1);r.o.word?word(r.o.word,r.x,r.y,r.c):burst(r.x,r.y,r.c,r.o.kind,r.o.s)}}
  for(let i=sp.length-1;i>=0;i--){const p=sp[i];p.l-=d;if(p.l<=0){sp[i]=sp[sp.length-1];sp.pop();continue}
   if(p.tx!==undefined){p.a+=d;if(p.a<p.h){const e=1-Math.exp(-d*7);p.x+=(p.tx-p.x)*e;p.y+=(p.ty-p.y)*e;p.vx=(R()-.5)*50;p.vy=-10+R()*20;continue}}
@@ -99,13 +99,16 @@ addEventListener('pointerdown',()=>{audio();if(ac&&ac.state==='suspended'&&on)ac
 const clean=s=>[...String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()].slice(0,14).join('');let msg='';
 function fire(s){msg=s;launch(W/2,G*.4,{word:s,T:.9,c:P[1+Math.floor(R()*5)]});setTimeout(()=>{launch(W*.16,G*.55);launch(W*.84,G*.55)},700);$('send').hidden=false}
 $('f').onsubmit=e=>{e.preventDefault();const s=clean($('t').value);if(!s){$('say').textContent=S.empty;return}$('say').textContent='';$('t').blur();fire(s)};
-$('pre').onclick=()=>{const l=left();if(!show&&l>40)start(5,year(),false)};
+$('pre').onclick=()=>{const l=left();if(!show&&l>40)start(5,fresh()||year(),false)};
 $('snd').onclick=()=>{on=!on;$('snd').textContent=on?S.on:S.off;$('snd').setAttribute('aria-pressed',on);if(on){audio();if(ac)ac.resume()}else if(ac)ac.suspend()};
 const link=()=>(location.protocol==='file:'?'https://b-lavel.github.io/seller-tools/games/fireworks'+(EN?'-en':'')+'.html':location.origin+location.pathname)+'#m='+encodeURIComponent(msg);
 $('send').onclick=async()=>{const u=link();if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({text:S.share,url:u});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(S.share+'\n'+u);$('say').textContent=S.copied}catch(e){$('say').textContent=S.fail+u}};
 addEventListener('visibilitychange',()=>{if(ac&&on)document.hidden?ac.suspend():ac.resume()});
+/* 새해 한 시간 전부터 쇼가 끝날 때까지 화면이 꺼지지 않게 한다. 못 쓰는 기기에서는 조용히 넘어간다 */
+let lock=null,asking=false,told=false;async function awake(){const want=!document.hidden&&(left()<3600||!!show);if(!want){if(lock){const k=lock;lock=null;try{await k.release()}catch(e){}}return}if(lock||asking||!navigator.wakeLock)return;asking=true;try{const k=await navigator.wakeLock.request('screen');lock=k;k.addEventListener('release',()=>{if(lock===k)lock=null});if(!told&&left()<3600&&!show){told=true;$('say').textContent=S.awake}}catch(e){}asking=false}
+setInterval(awake,5000);addEventListener('visibilitychange',awake);awake();
 /* 친구가 보낸 불꽃 */
 function gift(){const m=location.hash.match(/^#m=(.+)$/);if(!m)return;let s='';try{s=clean(decodeURIComponent(m[1]))}catch(e){}if(!s)return;$('gift').hidden=false;$('open').focus();$('open').onclick=()=>{$('gift').hidden=true;[.3,.7].forEach((x,i)=>setTimeout(()=>launch(W*x,G*.4),i*350));setTimeout(()=>fire(s),1500)}}
 addEventListener('hashchange',gift);$('say').textContent=S.tap;gift();
-window.__game={state:()=>({sp:sp.length,rk:rk.length,shots,show:show&&show.t,left:left(),year:year()}),launch,word,start,fire,step,draw,points,setOff:v=>{off=v}};
+window.__game={state:()=>({sp:sp.length,rk:rk.length,shots,show:show&&show.t,left:left(),year:year()}),launch,word,start,fire,step,draw,points,setOff:v=>{off=v},awake,lock:()=>!!lock};
 </script><!--share--><script>window.gameResult=function(){return '';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/fireworks-en.html" data-title="New Year Countdown Fireworks" data-more="rhythm-en.html"></script><!--/share--></body></html>
