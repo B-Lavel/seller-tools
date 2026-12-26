@@ -41,6 +41,8 @@ label.tot{display:block;padding:10px 0;font-weight:700}
 </style></head><body><main><p class="back"><a href="index.html?lang=en">All free tools</a> · <a href="excel-report.html" lang="ko">한국어</a></p>
 <h1>Excel sales report maker</h1>
 <p class="sub">Add one file per store or month and get a table of totals. Your files are not uploaded. Everything happens in this browser.</p>
+<style>#pc{display:none;margin:0 0 16px;font-size:16px;word-break:keep-all}#pc button,#tcopy{background:#fff;color:#1f7a4d;border:2px solid #1f7a4d}#pc button{display:block;margin-top:8px}@media(hover:none) and (pointer:coarse){#pc{display:block}}#view[hidden]+#cpr{display:none}</style>
+<p id="pc">Are your files on a computer? Send yourself the link and open it there.<button id="send" type="button">Send this link</button><span id="sent" role="status"></span></p>
 <label id="drop"><input id="file" type="file" multiple accept=".csv,.xlsx"><b class="pc">Drop your sales files here</b><span class="pc">or click to choose them (.xlsx, .csv)</span><b class="ph">Tap to choose your sales files</b><span class="ph">Excel (.xlsx) or CSV, one or more</span></label>
 <button id="try" type="button">Try it with sample data</button>
 <ul id="files"></ul>
@@ -52,7 +54,7 @@ label.tot{display:block;padding:10px 0;font-weight:700}
 </div>
 <label id="totl" class="tot" hidden><input id="tot" type="checkbox" checked> Leave out total rows</label>
 <div id="msg" role="status"></div>
-<div class="wrap" id="view" hidden></div>
+<div class="wrap" id="view" hidden></div><div class="askrow" id="cpr"><button id="tcopy" type="button">Copy table</button><span id="tdone" role="status"></span></div>
 <section class="more" id="ask"><h2>Build a tool like this with AI</h2><p id="askp">Copy this prompt into an AI such as Claude, ChatGPT or Gemini. Add your files first and it will use your own column names.</p>
 <textarea id="prompt" rows="9" spellcheck="false" aria-label="Prompt for the AI"></textarea>
 <div class="askrow"><button id="copy" type="button">Copy prompt</button><span id="copied" role="status"></span></div>
@@ -200,6 +202,12 @@ function ask(){if(edited)return;if(!data||$('pick').hidden){$('prompt').value=AS
 $('prompt').oninput=()=>{edited=$('prompt').value.trim()!==''};
 $('copy').onclick=async()=>{const t=$('prompt');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.focus();t.select();try{ok=document.execCommand('copy')}catch(e){}}
   $('copied').textContent=ok?'Copied':'Press and hold the text to copy it';if(ok)setTimeout(()=>$('copied').textContent='',2500)};
+async function put(t,h){try{if(h&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([t],{type:'text/plain'}),'text/html':new Blob([h],{type:'text/html'})})]);else await navigator.clipboard.writeText(t);return true}catch(e){
+  const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}}
+function table(){const all=[rep.head,...rep.rows,rep.foot],safe=x=>typeof x==='number'?String(x):(/^[=+@-]/.test(x)?"'":'')+x.replace(/[\t\r\n]+/g,' '),esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return[all.map(r=>r.map(safe).join('\t')).join('\n'),'<table border="1">'+all.map(r=>'<tr>'+r.map(x=>`<td${typeof x==='number'?' align="right"':''}>${esc(typeof x==='number'?x.toLocaleString('en-US',{maximumFractionDigits:6}):safe(x))}</td>`).join('')+'</tr>').join('')+'</table>']}
+$('tcopy').onclick=async()=>{const bad=$('save').disabled,ok=!bad&&await put(...table());$('tdone').className=ok?'':'bad';$('tdone').textContent=ok?'Copied. Paste it into Excel or an email.':bad?'Not copied, because the totals do not match.':'Couldn’t copy. Use Save report instead.';setTimeout(()=>$('tdone').textContent='',4000)};
+$('send').onclick=async()=>{const url=document.querySelector('link[rel=canonical]').href;if(navigator.share){try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}}$('sent').textContent=await put(url)?'Link copied. Paste it into a message to yourself.':url};
 function guess(names,want){return want.map(w=>names.find(n=>n.includes(w))).find(Boolean)}
 async function load(files){
   list=[];$('files').replaceChildren();$('msg').textContent='';$('pick').hidden=$('view').hidden=$('totl').hidden=true;$('tot').checked=true;
