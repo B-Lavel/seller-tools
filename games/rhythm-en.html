@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Animal Choir: a rhythm game where you finish the song</title><link rel="canonical" href="https://b-lavel.github.io/seller-tools/games/rhythm-en.html"><meta name="description" content="Tap in time and a bear, a cat, a rabbit and a chick sing the tune. A free rhythm game with four songs, including Jingle Bells and Canon in D.">
+<title>Animal Choir: a rhythm game where you finish the song</title><link rel="canonical" href="https://b-lavel.github.io/seller-tools/games/rhythm-en.html"><meta name="description" content="Tap in time and a bear, a cat, a rabbit and a chick sing the tune. A free rhythm game with seven songs, including Auld Lang Syne, Arirang and Canon in D.">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#f7c9b4;color:#3a2440;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -12,9 +12,10 @@ h1{font-size:34px;line-height:1.15;letter-spacing:-.05em;font-weight:900;margin:
 #ls{display:grid;gap:9px}#ls button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 12px;background:#ffe9d2;border-radius:16px;padding:10px 16px;min-height:60px}#ls button:hover{background:#ffdcb8}#ls b{font-size:20px;letter-spacing:-.03em}#ls small{font-size:15px;color:#6b4a5c}#ls i{grid-row:1/3;grid-column:2;font-style:normal;font-size:22px;letter-spacing:1px;color:#b8410f}
 #key{font-size:15px;margin:12px 0 0;color:#6b4a5c}
 #ov{top:44%}#intro{top:43%}@media(min-width:700px){#intro{width:660px;top:38%}#ls{grid-template-columns:1fr 1fr}}#ov .st{font-size:52px;line-height:1;color:#e8842a;letter-spacing:4px;margin:4px 0 8px}#ov .sc{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1.1}.bt{display:flex;gap:10px;justify-content:center;margin-top:14px}.bt button{background:#3a2440;color:#fff;font-weight:800;font-size:18px;border-radius:16px;padding:13px 20px;min-height:50px}.bt button+button{background:#ffe0bf;color:#3a2440}
-#tb{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}#tb button{width:46px;height:46px;border-radius:14px;background:#fffaf3;font-size:20px;font-weight:900;line-height:1}
-@media(max-height:480px){.pn,#intro{padding:12px 16px;width:min(680px,94vw)}h1{font-size:25px}.pn p{margin:0 0 8px;font-size:15px}#intro{top:50%;width:min(720px,94vw)}#ls{grid-template-columns:1fr 1fr;gap:7px}#ls button{padding:6px 14px;min-height:52px}#key{margin-top:7px}#ov{top:39%}#ov .st{font-size:32px;margin:0}#ov .sc{font-size:28px}.bt{margin-top:8px}.bt button{padding:8px 18px;min-height:44px}}
-</style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="Animal Choir"><meta property="og:description" content="Tap in time and the animals sing. Four songs, including Jingle Bells."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-rhythm.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/rhythm-en.html"><!--/og--></head><body><canvas id="c" role="img"></canvas>
+#tb{position:fixed;z-index:2;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}#tb button{width:46px;height:46px;border-radius:14px;background:#fffaf3;border:2px solid #e8c9ae;font-size:20px;font-weight:900;line-height:1}
+@media(max-width:699px){#intro{top:50%;padding:16px 16px 14px}#ls{gap:7px}#ls button{min-height:54px;padding:6px 14px}#ls b{font-size:18px}h1{font-size:30px}#intro p{margin:0 0 10px;font-size:16px}#intro #key{margin:9px 0 0;font-size:15px}}
+@media(max-height:480px){.pn,#intro{padding:12px 16px;width:min(680px,94vw)}h1{font-size:25px}.pn p{margin:0 0 8px;font-size:15px}#intro{top:50%;width:min(720px,94vw)}#ls{grid-template-columns:1fr 1fr;gap:7px}#ls button{padding:3px 14px;min-height:46px}#ls b{font-size:17px}#ls small{font-size:13px}#intro #key{margin-top:5px;font-size:14px}#ov{top:39%}#ov .st{font-size:32px;margin:0}#ov .sc{font-size:28px}.bt{margin-top:8px}.bt button{padding:8px 18px;min-height:44px}}
+</style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="Animal Choir"><meta property="og:description" content="Tap in time and the animals sing. Seven songs, including Auld Lang Syne and Arirang."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-rhythm.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/rhythm-en.html"><!--/og--></head><body><canvas id="c" role="img"></canvas>
 <div id="tb"><button id="pa" type="button" hidden>II</button><button id="mu" type="button">♪</button></div>
 <div id="intro" class="pn"><h1></h1><p></p><div id="ls"></div><p id="key"></p></div>
 <div id="ps" class="pn" hidden><h1></h1><div class="bt"><button id="go" type="button"></button><button id="qt" type="button"></button></div></div>
@@ -37,7 +38,18 @@ const S=[
  c:'G C A D B Em C-D G G D A D G D C-D G G C A D B Em C-D G'},
 {id:'canon',n:EN?'Canon in D (Pachelbel)':'파헬벨 캐논',l:EN?'Hard':'어려움',bpm:70,b:4,fall:1.45,duet:2,
  m:'F#5 D5 E5 C#5 D5 B4 C#5 A4 B4 G4 A4 F#4 B4 G4 C#5 A4 D4:.5 F#4:.5 A4:.5 G4:.5 F#4:.5 D4:.5 F#4:.5 E4:.5 D4:.5 B4:.5 D5:.5 A4:.5 G4:.5 B4:.5 A4:.5 G4:.5 F#4:.5 D4:.5 E4:.5 C#5:.5 D5:.5 F#5:.5 A5:.5 A4:.5 B4:.5 G4:.5 A4:.5 F#4:.5 D4:.5 D5:.5 D5:.5 C#5:.5 A5:.5 F#5:.25 G5:.25 A5:.5 F#5:.25 G5:.25 A5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 F#5:.5 D5:.25 E5:.25 F#5:.5 F#4:.25 G4:.25 A4:.25 B4:.25 A4:.25 G4:.25 A4:.25 F#4:.25 G4:.25 A4:.25 G4:.5 B4:.25 A4:.25 G4:.5 F#4:.25 E4:.25 F#4:.25 E4:.25 D4:.25 E4:.25 F#4:.25 G4:.25 A4:.25 B4:.25 G4:.5 B4:.25 A4:.25 B4:.5 C#5:.25 D5:.25 A4:.25 B4:.25 C#5:.25 D5:.25 E5:.25 F#5:.25 G5:.25 A5:.25 F#5 D5 A5 F#5 D5:4',
- c:'D-A Bm-F#m G-D G-A D-A Bm-F#m G-D G-A D-A Bm-F#m G-D G-A D D'}];
+ c:'D-A Bm-F#m G-D G-A D-A Bm-F#m G-D G-A D-A Bm-F#m G-D G-A D D'},
+{id:'auld',n:EN?'Auld Lang Syne':'올드 랭 사인',l:EN?'Easy':'쉬움',bpm:104,b:4,pick:1,fall:1.95,duet:3,
+ m:'G4 C5:1.5 C5:.5 C5 E5 D5:1.5 C5:.5 D5 E5 C5:1.5 C5:.5 E5 G5 A5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 E5 C5:1.5 A4:.5 A4 G4 C5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 A5 G5:1.5 E5:.5 E5 G5 A5:3 A5 G5:1.5 E5:.5 E5 C5 D5:1.5 C5:.5 D5 E5 C5:1.5 A4:.5 A4 G4 C5:4',
+ c:'C G C F C G F-G C C G C F C G F-G C'},
+{id:'arirang',n:EN?'Arirang (Korean folk song)':'아리랑',l:EN?'Easy':'쉬움',bpm:100,b:3,fall:2,duet:2,
+ m:'G4:1.5 A4:.5 G4:.5 A4:.5 C5:1.5 D5:.5 C5:.5 D5:.5 E5 D5:.5 E5:.5 C5:.5 A4:.5 G4:1.5 A4:.5 G4:.5 A4:.5 C5:1.5 D5:.5 C5:.5 D5:.5 E5:.5 D5:.5 C5:.5 A4:.5 G4:.5 A4:.5 C5:1.5 D5:.5 C5 C5:3 G5:2 G5 G5 E5 D5 E5 D5:.5 E5:.5 C5:.5 A4:.5 G4:1.5 A4:.5 G4:.5 A4:.5 C5:1.5 D5:.5 C5:.5 D5:.5 E5:.5 D5:.5 C5:.5 A4:.5 G4:.5 A4:.5 C5:1.5 D5:.5 C5 C5:3',
+ c:'C F C C F C F C C C C C F C F C'},
+{id:'joy',n:EN?'Ode to Joy (Beethoven)':'환희의 송가',l:EN?'Medium':'보통',bpm:138,b:4,fall:1.75,duet:2,
+ m:'E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:1.5 D5:.5 D5:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2 D5 D5 E5 C5 D5 E5:.5 F5:.5 E5 C5 D5 E5:.5 F5:.5 E5 D5 C5 D5 G4:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:1.5 C5:.5 C5:2',
+ c:'C G C C-G C G C G-C G G-C G-C C-G C G C G-C'}];
+/* 철에 맞는 곡이 맨 위로: 12월 1~25일은 캐럴, 그 뒤 1월 말까지는 새해 노래 */
+const ORD=(()=>{const d=new Date(),k=(d.getMonth()+1)*100+d.getDate(),f=k>=1201&&k<=1225?['jingle','wish']:k>=1226||k<=131?['auld','joy']:['star','arirang'],w=['star','arirang','auld','joy','jingle','wish','canon'],o=[...f,...w.filter(i=>!f.includes(i))];return o.map(i=>S.findIndex(s=>s.id===i))})();
 const PC={C:0,'C#':1,D:2,E:4,F:5,'F#':6,G:7,A:9,B:11},mid=n=>PC[n.slice(0,-1)]+12*(+n.slice(-1)+1),hz=m=>440*2**((m-69)/12);
 const chord=c=>{const mi=c.endsWith('m'),r=PC[mi?c.slice(0,-1):c];return[r,r+(mi?3:4),r+7].map(v=>{v+=60;while(v>71)v-=12;while(v<59)v+=12;return v}).sort((a,b)=>a-b)};
 for(const s of S){const q=60/s.bpm;let b=0;s.notes=[];const L=s.m.split(' ').map(z=>{const[a,d]=z.split(':');return{m:mid(a),d:+(d||1)}}),u=[...new Set(L.map(n=>n.m))].sort((a,b)=>a-b);let pv=-1,pm=0,pd=9;
@@ -63,7 +75,7 @@ function start(i){si=i;s=S[i];audio();N=s.notes.map(n=>({...n,k:0}));E=backing(s
 function show(){$('intro').hidden=ph!=='menu';$('ps').hidden=ph!=='pause';$('ov').hidden=ph!=='over';$('pa').hidden=ph!=='play';if(ph==='menu')list()}
 function pause(){if(ph!=='play')return;tp=sT();ph='pause';show();$('go').focus({preventScroll:true})}
 function resume(){audio();/* 두 박자 앞에서 이어 간다 */t0=now()-tp+1.2;ph='play';show()}
-function list(){$('ls').innerHTML=S.map((q,i)=>{const r=R.s[q.id];return`<button type="button" data-i="${i}"><b>${q.n}</b><small>${q.l}${r?' · '+r.sc.toLocaleString()+T.pt:''}</small><i aria-hidden="true">${r?'★'.repeat(r.st)+'☆'.repeat(3-r.st):''}</i></button>`}).join('')}
+function list(){$('ls').innerHTML=ORD.map(i=>{const q=S[i],r=R.s[q.id];return`<button type="button" data-i="${i}"><b>${q.n}</b><small>${q.l}${r?' · '+r.sc.toLocaleString()+T.pt:''}</small><i aria-hidden="true">${r?'★'.repeat(r.st)+'☆'.repeat(3-r.st):''}</i></button>`}).join('')}
 const WP=.065,WG=.14;
 function judge(l){const t=sT()-lat();let b=null;for(const n of N)if(!n.k&&n.l===l&&Math.abs(n.t-t)<=WG&&(!b||Math.abs(n.t-t)<Math.abs(b.t-t)))b=n;
  if(!b){shake[l]=1;return false}
