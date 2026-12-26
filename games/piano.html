@@ -1,42 +1,94 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AI 피아노</title><link rel="canonical" href="https://b-lavel.github.io/seller-tools/games/piano.html">
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온라인 피아노: 따라 치고 친구에게 보내기</title><link rel="canonical" href="https://b-lavel.github.io/seller-tools/games/piano.html">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation}
-body{margin:0;background:linear-gradient(#1b1030,#0b0618);color:#fff;font-family:system-ui,'Malgun Gothic',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#title{font-size:30px;font-weight:900;color:#ffe066;margin-bottom:6px}
-#hint{font-size:16px;opacity:.85;margin-bottom:22px;min-height:22px}
-#notes{height:190px;width:92%;max-width:440px;position:relative;overflow:hidden;margin-bottom:10px}
-.fall{position:absolute;width:11.5%;border-radius:8px;opacity:.9;bottom:0;animation:up 2.2s linear forwards}
-@keyframes up{from{transform:translateY(0);opacity:.95}to{transform:translateY(-190px);opacity:0}}
-#kb{display:flex;gap:6px;width:92%;max-width:440px;height:260px}
-.key{flex:1;border-radius:0 0 12px 12px;background:#fff;color:#222;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-weight:800;font-size:18px;transition:transform .05s,background .1s;box-shadow:0 6px 0 #aaa}
-.key.on{transform:translateY(6px);box-shadow:0 0 0 #aaa}
-#count{margin-top:18px;font-size:18px;opacity:.9}
-#count b{color:#ffe066}
-</style><meta name="description" content="폰과 컴퓨터에서 바로 치는 무료 온라인 피아노. 설치가 필요 없습니다."></head><body>
-<div id="title">AI 피아노</div>
-<div id="hint">건반을 눌러 보세요</div>
-<div id="notes"></div>
-<div id="kb"></div>
-<div id="count">누른 음 <b id="n">0</b></div>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#241447,#0d0820);color:#fff;font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;min-height:100vh;min-height:100dvh;word-break:keep-all;user-select:none;-webkit-user-select:none}
+main{max-width:760px;margin:0 auto;padding:14px 12px 28px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px}.top a{color:#cdbcff;text-decoration:none;font-weight:700}h1{font-size:22px;margin:0;flex:1;text-align:center}
+button{font:inherit;font-weight:700;color:#fff;background:#3b2a6b;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #ffe066}button[aria-pressed=true]{background:#ffe066;color:#241447}button.m{background:#ff7aa8;color:#2a0a1a}
+#songs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}#songs button{padding:7px 14px}
+#msg{min-height:52px;margin:0;text-align:center;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center}
+#st{width:100%;height:clamp(80px,calc(100vh - 460px),300px);display:block;border-radius:14px 14px 0 0;background:#160c33}
+#kb{position:relative;height:clamp(120px,30vh,210px);touch-action:none;display:flex;gap:3px;background:#0a0618;padding:3px;border-radius:0 0 14px 14px}
+.w{flex:1;border-radius:0 0 9px 9px;background:#fdfbff;color:#3a2b66;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:8px;font-weight:800;font-size:15px;line-height:1.25;pointer-events:auto}
+.b{position:absolute;top:3px;width:6.4%;height:58%;transform:translateX(-50%);border-radius:0 0 7px 7px;background:#1d1238;border:1px solid #4a3a7d;border-top:0;z-index:2}
+.k small{font-size:11px;font-weight:600;opacity:.6}.k.next{background:#ffe066}.k.on{background:var(--c);color:#1a1033}.k.no{background:#9b93b3}
+@media(hover:none){.k small{display:none}}
+@media(max-width:700px),(max-height:700px){#songs{flex-wrap:nowrap;overflow-x:auto;margin:12px -12px 8px;padding:0 12px 4px}#songs button{flex:none}}@media(max-height:440px){#st{height:60px}#msg{min-height:30px}main{padding-top:6px}#songs{margin-top:6px;margin-bottom:0}}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.tip{color:#c9bfe6;font-size:14px;text-align:center;margin:14px 0 0}
+</style><!--og--><meta name="description" content="폰과 컴퓨터에서 바로 치는 무료 온라인 피아노. 작은 별, 생일 축하, 징글벨 등 여섯 곡을 노란 건반만 따라 눌러 연주하고, 내 연주를 링크로 보낼 수 있습니다."><meta property="og:type" content="website"><meta property="og:title" content="피아노"><meta property="og:description" content="노란 건반을 따라 치고, 내 연주를 친구에게 보내세요. 여섯 곡이 있어요."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-piano.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/piano.html"><!--/og--></head><body><main>
+<div class="top"><a href="https://b-lavel.github.io/">← 게임</a><h1>피아노</h1><button id="mute" type="button" aria-pressed="false" aria-label="소리 끄기">소리 끔</button></div>
+<div id="songs" role="group" aria-label="노래 고르기"></div>
+<p id="msg" role="status"></p><canvas id="st" aria-hidden="true"></canvas><div id="kb"></div>
+<div class="row"><button id="demo" type="button">먼저 들어 보기</button><button id="rep" type="button">연주 듣기</button><button id="send" class="m" type="button">연주 보내기</button><button id="re" type="button">처음부터</button></div>
+<p class="tip">소리를 켜고 누르세요. 컴퓨터에서는 자판 A부터 ; 까지가 흰 건반, W·E·T·Y·U·O·P가 검은 건반입니다. 노래의 박자는 들어 보기로 확인하세요. AI(Claude)가 만들었습니다.</p></main>
 <script>
-const NOTES=[['도',261.63,'#ff6b6b'],['레',293.66,'#ffa94d'],['미',329.63,'#ffe066'],['파',349.23,'#69db7c'],['솔',392.0,'#4dabf7'],['라',440.0,'#9775fa'],['시',493.88,'#f783ac'],['도',523.25,'#ff6b6b']];
-let ctx=null,cnt=0;
-const kb=document.getElementById('kb'),nt=document.getElementById('notes'),nEl=document.getElementById('n');
-function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)()}if(ctx.state==='suspended')ctx.resume();return ctx}
-function tone(f){
- const c=audio(),t=c.currentTime,g=c.createGain();if(!c._out){/* 여러 건반을 같이 눌러도 깨지지 않게 */const k=c.createDynamicsCompressor(),v=c.createGain();k.threshold.value=-16;k.ratio.value=8;k.attack.value=.003;k.release.value=.2;v.gain.value=.55;v.connect(k);k.connect(c.destination);c._out=v}g.connect(c._out);
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.3);
- [[1,1],[2,.35],[3,.12]].forEach(([m,a])=>{const o=c.createOscillator(),og=c.createGain();o.type='sine';o.frequency.value=f*m;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+1.4)});
-}
-function play(i){
- tone(NOTES[i][1]);cnt++;nEl.textContent=cnt;
- const k=kb.children[i];k.classList.add('on');setTimeout(()=>k.classList.remove('on'),140);
- const d=document.createElement('div');d.className='fall';d.style.left=(i*12.5+.5)+'%';d.style.height='34px';d.style.background=NOTES[i][2];nt.appendChild(d);setTimeout(()=>d.remove(),2300);
-}
-NOTES.forEach((n,i)=>{const k=document.createElement('div');k.className='key';k.textContent=n[0];k.addEventListener('pointerdown',e=>{e.preventDefault();play(i)});kb.appendChild(k)});
-const KEYS='asdfghjk';addEventListener('keydown',e=>{if(e.repeat)return;const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0)play(i)});
-window.__play=play;window.__count=()=>cnt;
-</script></body></html>
+var T={"free": "마음대로", "s1": "반짝반짝 작은 별", "s2": "메리의 어린 양", "s3": "생일 축하", "s4": "환희의 송가", "s5": "징글벨", "s6": "올드 랭 사인", "names": ["도", "레", "미", "파", "솔", "라", "시", "도", "레", "미"], "hello": "건반을 눌러 마음대로 쳐 보세요", "go": "노란 건반을 누르세요", "left": "좋아요! #개 남았어요", "wrong": "노란 건반을 눌러 주세요", "done": "다 쳤어요! ", "miss": "다르게 누른 건반 #번", "perfect": "한 번도 안 틀렸어요", "rec": "치는 대로 저장되고 있어요", "full": "여기까지 저장했어요. 듣거나 보내 보세요", "listen": "잘 들어 보세요", "stop": "멈추기", "demo": "먼저 들어 보기", "rep": "연주 듣기", "copied": "링크를 복사했어요. 친구에게 붙여 넣어 보내세요", "share": "내가 친 피아노예요. 들어 볼래?", "gift": "친구가 보낸 연주예요. 아래 '연주 듣기'를 누르세요"},EN=false;
+/* 음: 낮은 도(C4)=0 부터 반음씩. 노래는 [음,박자]. 모두 저작권이 끝났거나 전해 오는 가락 */
+function S(s){return s.trim().split(/\s+/).map(function(x){var p=x.split(':');return[+p[0],+(p[1]||1)]})}
+var tw='0 0 7 7 9 9 7:2 5 5 4 4 2 2 0:2 ',jb='4 4 4:2 4 4 4:2 4 7 0:1.5 2:.5 4:4 5 5 5:1.5 5:.5 5 4 4 4:.5 4:.5 ';
+var SONG=[{n:T.free,free:1},
+{n:T.s1,q:.5,a:S(tw+'7 7 5 5 4 4 2:2 7 7 5 5 4 4 2:2 '+tw)},
+{n:T.s2,q:.46,a:S('4:1.5 2:.5 0 2 4 4 4:2 2 2 2:2 4 7 7:2 4:1.5 2:.5 0 2 4 4 4 4 2 2 4 2 0:4')},
+{n:T.s3,q:.62,a:S('0:.75 0:.25 2 0 5 4:2 0:.75 0:.25 2 0 7 5:2 0:.75 0:.25 12 9 5 4 2 10:.75 10:.25 9 5 7 5:2')},
+{n:T.s4,q:.46,a:S('4 4 5 7 7 5 4 2 0 0 2 4 4:1.5 2:.5 2:2 4 4 5 7 7 5 4 2 0 0 2 4 2:1.5 0:.5 0:2')},
+{n:T.s5,q:.36,a:S(jb+'4 2 2 4 2:2 7:2 '+jb+'7 7 5 2 0:4')},
+{n:T.s6,q:.56,a:S('0 5:1.5 5:.5 5 9 7:1.5 5:.5 7 9 5:1.5 5:.5 9 12 14:3 14 12:1.5 9:.5 9 5 7:1.5 5:.5 7 9 5:1.5 2:.5 2 0 5:3')}];
+var WH=[0,2,4,5,7,9,11,12,14,16],BK=[1,3,6,8,10,13,15],COL=['#ff6b6b','#ff8d6b','#ffa94d','#ffc45c','#ffe066','#69db7c','#4fd1a5','#4dabf7','#7b93fa','#9775fa','#c77af2','#f783ac','#ff6b6b','#ff8d6b','#ffa94d','#ffc45c','#ffe066'];
+var KEY={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15,';':16},$=function(i){return document.getElementById(i)};
+var kb=$('kb'),K=[],X=[],kw=0;
+WH.concat(BK).forEach(function(n){var w=WH.indexOf(n)>=0,e=document.createElement('div');e.className='k '+(w?'w':'b');e.dataset.n=n;e.style.setProperty('--c',COL[n]);
+ if(w){var c=Object.keys(KEY).find(function(k){return KEY[k]===n});e.innerHTML='<span>'+T.names[WH.indexOf(n)]+'</span><small>'+c.toUpperCase()+'</small>'}else e.style.left=WH.filter(function(x){return x<n}).length*10+'%';kb.appendChild(e);K[n]=e});
+/* 소리 */
+var ac,out,muted=false;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createGain();var c=ac.createDynamicsCompressor(),l=ac.createBiquadFilter();c.threshold.value=-18;c.ratio.value=6;c.attack.value=.004;c.release.value=.25;l.type='lowpass';l.frequency.value=3200;out.gain.value=muted?0:.38;out.connect(l);l.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+function tone(n){var c=audio(),t=c.currentTime+.005,f=261.626*Math.pow(2,n/12),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.012);g.gain.setTargetAtTime(.16,t+.012,.16);g.gain.setTargetAtTime(0,t+.35,.33);g.connect(out);
+ [[1,1,1.9],[2,.3,.9],[3,.1,.5],[4,.04,.3]].forEach(function(h){var o=c.createOscillator(),v=c.createGain();o.frequency.value=f*h[0]*(1+.0002*h[0]*h[0]);v.gain.setValueAtTime(h[1],t);v.gain.setTargetAtTime(h[1]*.25,t,h[2]*.35);o.connect(v);v.connect(g);o.start(t);o.stop(t+2.6)})}
+/* 상태 */
+var cur=0,pos=0,miss=0,take=[],t0=0,play=null,got=null,parts=[],fin=false,MAX=400;
+function say(s){$('msg').textContent=s}
+function mark(){K.forEach(function(k){k.classList.remove('next')});var s=SONG[cur];if(!s.free&&!play&&pos<s.a.length)K[s.a[pos][0]].classList.add('next')}
+function flash(n,no){var k=K[n];k.classList.add(no?'no':'on');clearTimeout(k._t);k._t=setTimeout(function(){k.classList.remove('on','no')},no?160:220)}
+function rise(n){parts.push({n:n,t:performance.now()});if(parts.length>60)parts.shift()}
+function hit(n){if(play)stop();tone(n);var now=performance.now();if(got){got=null;take=[]}if(!take.length)t0=now;if(take.length<MAX)take.push([n,Math.round(now-t0)]);var s=SONG[cur],no=false;
+ if(!s.free&&pos<s.a.length){if(s.a[pos][0]===n){pos++;if(pos===s.a.length){fin=true;say(T.done+(miss?T.miss.replace('#',miss):T.perfect))}else say(T.left.replace('#',s.a.length-pos))}else{miss++;no=true;say(T.wrong)}}
+ else if(s.free&&take.length===1)say(T.rec);else if(take.length===MAX)say(T.full);
+ flash(n,no);rise(n);mark();btn()}
+function btn(){$('demo').hidden=!!SONG[cur].free;$('demo').textContent=play==='demo'?T.stop:T.demo;$('rep').textContent=play==='take'?T.stop:T.rep;$('rep').disabled=$('send').disabled=!take.length;$('rep').style.opacity=$('send').style.opacity=take.length?1:.45;$('send').hidden=!!got}
+var tm=[];
+function stop(){tm.forEach(clearTimeout);tm=[];play=null;mark();btn()}
+function run(kind,list,end){stop();audio();play=kind;K.forEach(function(k){k.classList.remove('next')});list.forEach(function(x){tm.push(setTimeout(function(){tone(x[0]);flash(x[0]);rise(x[0])},x[1]))});tm.push(setTimeout(function(){stop();if(end)end()},(list.length?list[list.length-1][1]:0)+900));btn()}
+function pick(i){stop();cur=i;pos=miss=0;fin=false;take=[];got=null;[].forEach.call($('songs').children,function(b,j){b.setAttribute('aria-pressed',i===j)});var sb=$('songs'),q=sb.children[i];sb.scrollLeft=q.offsetLeft-sb.offsetLeft-60;say(SONG[i].free?T.hello:T.go);mark();btn()}
+SONG.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.textContent=s.n;b.onclick=function(){pick(i)};$('songs').appendChild(b)});
+/* 누르기: 여러 손가락, 미끄러지기 */
+var down={};function at(e){var x=document.elementFromPoint(e.clientX,e.clientY);x=x&&x.closest&&x.closest('.k');return x?+x.dataset.n:-1}
+kb.addEventListener('pointerdown',function(e){e.preventDefault();if(kb.hasPointerCapture&&e.target.releasePointerCapture)try{e.target.releasePointerCapture(e.pointerId)}catch(x){}var n=at(e);down[e.pointerId]=n;if(n>=0)hit(n)});
+addEventListener('pointermove',function(e){if(!(e.pointerId in down))return;var n=at(e);if(n!==down[e.pointerId]){down[e.pointerId]=n;if(n>=0&&SONG[cur].free)hit(n)}});
+['pointerup','pointercancel'].forEach(function(k){addEventListener(k,function(e){delete down[e.pointerId]})});
+addEventListener('keydown',function(e){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;var n=KEY[e.key.toLowerCase()];if(n!=null)hit(n)});
+/* 단추 */
+$('demo').onclick=function(){if(play==='demo')return stop();var t=0,s=SONG[cur];pos=miss=0;fin=false;take=[];got=null;say(T.listen);run('demo',s.a.map(function(x){var r=[x[0],t];t+=x[1]*s.q*1000;return r}),function(){say(T.go)})};
+$('rep').onclick=function(){if(play==='take')return stop();run('take',take)};
+$('re').onclick=function(){pick(cur);if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+$('mute').onclick=function(){muted=!muted;this.setAttribute('aria-pressed',muted);if(out)out.gain.setTargetAtTime(muted?0:.38,ac.currentTime,.02)};
+/* 연주를 주소에 담기: 음 한 글자 + 앞 음과의 간격(20ms 단위) 두 글자 */
+function enc(a){var p=0;return a.map(function(x,i){var d=i?Math.min(1295,Math.round((x[1]-p)/20)):0;p=x[1];return String.fromCharCode(97+x[0])+('0'+d.toString(36)).slice(-2)}).join('')}
+function dec(s){if(!/^([a-q][0-9a-z]{2}){1,400}$/.test(s))return null;var t=0,o=[];for(var i=0;i<s.length;i+=3){t+=Math.min(200,parseInt(s.substr(i+1,2),36))*20;o.push([s.charCodeAt(i)-97,t])}return o}
+$('send').onclick=function(){if(!take.length)return;var u=location.href.split('#')[0].split('?')[0]+'#p='+enc(take);
+ function cp(){var ok=function(){say(T.copied)};function old(){var a=document.createElement('textarea');a.value=u;document.body.appendChild(a);a.select();try{document.execCommand('copy')&&ok()}catch(e){}a.remove()}navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(ok,old):old()}
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:document.title,text:T.share,url:u}).catch(function(e){if(e.name!=='AbortError')cp()});else cp()};
+function fromHash(){var m=/^#p=(.+)$/.exec(location.hash),a=m&&dec(m[1]);if(!a)return;pick(0);take=got=a;say(T.gift);btn()}
+addEventListener('hashchange',fromHash);
+/* 화면: 따라 치기에서는 다음 음들이 건반 위로 쌓여 기다리고, 친 음은 위로 떠오른다 */
+var cv=$('st'),g=cv.getContext('2d'),W,H,view=0;
+function size(){var d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);var r=cv.getBoundingClientRect();K.forEach(function(k,n){var q=k.getBoundingClientRect();X[n]=[q.left-r.left,q.width]})}
+addEventListener('resize',size);
+function box(x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()}
+var last=0;function draw(now){requestAnimationFrame(draw);var dt=Math.min(.05,(now-last)/1000);last=now;g.clearRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.035)';WH.forEach(function(n,i){if(i%2)g.fillRect(X[n][0],0,X[n][1],H)});
+ parts=parts.filter(function(p){return now-p.t<1800});parts.forEach(function(p){var k=(now-p.t)/1800,x=X[p.n];g.globalAlpha=(1-k)*(SONG[cur].free||play?.95:.3);g.fillStyle=COL[p.n];box(x[0]+2,H-24-k*(H-10),x[1]-4,22,7)});g.globalAlpha=1;
+ var s=SONG[cur];if(!s.free&&!play){view+=(pos-view)*Math.min(1,dt*14);var y=H-6;for(var i=Math.floor(view);i<s.a.length&&i<view+9;i++){if(i<0)continue;var a=s.a[i],h=20+a[1]*13,b=0;for(var j=Math.floor(view);j<i;j++)b+=26+s.a[j][1]*13;b-=(view-Math.floor(view))*(26+s.a[Math.floor(view)][1]*13);if(b>H)break;if(i<pos)continue;var x=X[a[0]];g.globalAlpha=i===pos?1:.62;g.fillStyle=COL[a[0]];box(x[0]+2,y-b-h,x[1]-4,h,7);if(i===pos){g.lineWidth=3;g.strokeStyle='#fff';g.stroke()}}g.globalAlpha=1}}
+size();pick(0);fromHash();requestAnimationFrame(draw);
+window.__piano={state:function(){return{cur:cur,pos:pos,miss:miss,take:take,play:play,got:!!got,fin:fin,msg:$('msg').textContent}},hit:hit,pick:pick,SONG:SONG,enc:enc,dec:dec};
+</script><!--share--><script>window.gameResult=function(){return '';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/piano.html" data-title="피아노" data-more="index.html"></script><!--/share--></body></html>
