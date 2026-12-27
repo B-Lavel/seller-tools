@@ -19,10 +19,10 @@ label,.lb{display:block;font-weight:700;margin:0 0 5px}input,textarea{width:100%
 <script>
 var $=function(i){return document.getElementById(i)},SA='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif',SE='Georgia,"Times New Roman",serif';
 var C=[{n:'Red sheep at sunrise',x:540,al:'center',w:900,y0:90,y1:590,c:'#fff',a:'#ffe1a0',f:SA},{n:'Sheep in a hanbok, bowing',x:540,al:'center',w:880,y0:100,y1:700,c:'#4a1f1b',a:'#a3262f',f:SA},{n:'Moon jar with plum blossom',x:90,al:'left',w:660,y0:110,y1:800,c:'#33241f',a:'#a3262f',f:SE},{n:'Three sheep on a snowy hill',x:540,al:'center',w:900,y0:100,y1:700,c:'#fff',a:'#ffd98a',f:SA}];
-var S={'Family':[['Happy New Year!','Thank you for being my favorite people. Here is to a healthy, happy 2027 together.'],['With love in 2027','Wishing you good health, long naps and plenty of laughter this year.']],
-'Friends':[['Happy New Year!','You made this year so much better. More good days together in 2027!'],['We made it!','New year, same us. Let’s go somewhere good and eat too much.']],
-'Work':[['Happy New Year','Thank you for all your help this year. I look forward to working with you in 2027.'],['Thank you for a great year','Wishing you and your team every success in the year ahead.']],
-'Customers':[['Happy New Year','Thank you for your support this year. We look forward to seeing you again in 2027.'],['Thank you for a wonderful year','Your visits kept us going. We can’t wait to welcome you back.']],
+var S={'Family':[['Happy New Year!','Thank you for being my favorite people. Here is to a healthy, happy 2027 together.'],['With love in 2027','Wishing you good health, long naps and plenty of laughter all year long.']],
+'Friends':[['Happy New Year!','You made 2026 so much better. More good days together in 2027!'],['We made it!','New year, same us. Let’s go somewhere good and eat too much.']],
+'Work':[['Happy New Year','Thank you for all your help in 2026. I look forward to working with you in 2027.'],['Thank you for a great year','Wishing you and your team every success in the year ahead.']],
+'Customers':[['Happy New Year','Thank you for your support in 2026. We look forward to seeing you again in 2027.'],['Thank you for a wonderful year','Your visits kept us going. We can’t wait to welcome you back.']],
 'Lunar New Year':[['Happy Lunar New Year','May the Year of the Sheep bring you peace, good health and good fortune.'],['Happy Seollal','May your table be full and your family close.']]};
 var cur=0,who='Family',img=[],g=$('cv').getContext('2d');
 C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.innerHTML='<img src="img/ny-card-'+(i+1)+'s.jpg" width="216" height="270" alt="'+c.n+'">';b.onclick=function(){cur=i;pics();draw()};$('pics').appendChild(b)});
