@@ -104,11 +104,11 @@ async function parseXLSX(buf){
   const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
   const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
   let isDate=[],code=[],time=[];
-  if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
-    tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
+  if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={},span={};
+    tags(st,'numFmt').forEach(f=>{const k=f.getAttribute('numFmtId'),q=f.getAttribute('formatCode');span[k]=/\[(h+|m+|s+)\]/i.test(q.replace(/"[^"]*"|\\./g,''));custom[k]=q.replace(/"[^"]*"|\[[^\]]*\]|\\./g,'')});
     const xfs=tags(st,'cellXfs')[0];
     isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[];
-    if(xfs)tags(xfs,'xf').forEach((x,j)=>{const i=+x.getAttribute('numFmtId'),c=custom[i]||'';code[j]=/^0{2,}$/.test(c)?c.length:0;time[j]=(i>=18&&i<=21)||(/h/i.test(c)&&!/[yd]/i.test(c))})}
+    if(xfs)tags(xfs,'xf').forEach((x,j)=>{const i=+x.getAttribute('numFmtId'),c=custom[i]||'';code[j]=/^0{2,}$/.test(c)?c.length:0;time[j]=i===46||span[i]?2:(i>=18&&i<=21)||i===45||i===47||(/[hs]/i.test(c)&&!/[yd]/i.test(c))?1:0})}
   const rows=[];
   for(const r of tags(xml(await z[path]()),'row')){const row=[];
     for(const c of tags(r,'c')){
@@ -116,7 +116,7 @@ async function parseXLSX(buf){
       if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
       const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'',st=+c.getAttribute('s'),plain=v!==''&&(!t||t==='n');
       if(plain&&code[st]&&/^\d+$/.test(v)){row[i]=v.padStart(code[st],'0');continue}
-      if(plain&&time[st]){const m=Math.round(+v*1440);row[i]=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');continue}
+      if(plain&&time[st]&&+v>=0){const t=Math.round((time[st]===2?+v:+v%1)*86400),z=q=>String(q).padStart(2,'0');row[i]=z(Math.floor(t/3600))+':'+z(Math.floor(t/60)%60)+(t%60?':'+z(t%60):'');continue}
       row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+(+v).toPrecision(15)):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
