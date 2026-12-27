@@ -4,12 +4,16 @@
 <table><thead><tr><th id="thi"></th><th id="thq" style="width:70px"></th><th id="thu" style="width:110px"></th><th id="thl" class="r" style="width:110px"></th><th class="noprint"></th></tr></thead><tbody id="rows"></tbody></table>
 <button class="noprint" id="add"></button>
 <label id="lr" class="noprint"></label><input id="rate" class="noprint" type="number" min="0" step="any" value="10">
-<div id="out"></div><label id="ln"></label><input id="note"><p id="qv"></p>
+<div id="out"></div><label id="ln"></label><input id="note"><label id="lv" class="noprint" for="vd"></label><input id="vd" class="noprint" type="number" min="0" step="1" value="14"><p id="qv"></p>
 <button class="noprint" id="pr"></button><small class="noprint" id="ai"></small>
+<style>#ko{margin-top:34px;border-top:1px solid #dbe2e7;padding-top:6px}#ko h2{font-size:20px;margin:26px 0 8px;line-height:1.35}#ko p,#ko ul{margin:8px 0}#ko ul{padding-left:20px}#ko li{margin:6px 0}#ko thead{display:table-header-group}#ko table{margin-top:10px;font-variant-numeric:tabular-nums}#ko td,#ko th{text-align:right;padding:8px 4px}#ko td:first-child,#ko th:first-child{text-align:left}#best{margin:16px 0 0;font-weight:700;font-size:18px}#best:empty{display:none}@media print{#ko{display:none}}</style><section id="ko"><h2>견적서 쓰는 법</h2><ul><li>받는 분과 보내는 분을 적습니다. 보내는 분에는 상호와 연락처를 함께 적으면 좋습니다.</li><li>품목마다 수량과 단가를 넣으면 금액과 합계가 저절로 나옵니다. 단가는 부가세를 뺀 금액으로 적습니다.</li><li>'인쇄 / PDF 저장'을 누르고 프린터 고르는 곳에서 'PDF로 저장'을 고르면 파일이 됩니다.</li></ul>
+<h2>보내기 전에 확인하세요</h2><ul><li>배송비와 설치비처럼 나중에 더해질 돈이 빠지지 않았는지</li><li>비고에 납품 날짜와 돈 받는 방법을 적었는지</li><li>부가세를 받지 않는 거래라면 부가세율을 0으로 바꿨는지</li></ul>
+<p>적은 내용은 저장하지도 보내지도 않습니다. 창을 닫으면 사라지니 PDF로 남겨 두세요. 견적서는 세금계산서가 아닙니다.</p>
+<p>함께 보기: <a href="statement.html">거래명세서 한꺼번에 만들기</a>, <a href="vat.html">부가세 계산기</a></p></section>
 <script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
-var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.quote;
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;$('ko').hidden=L!=='ko';if(L!=='ko')document.title=L==='ko'?document.title:s.quote;
 $('l').innerHTML=langLinks();$('h').textContent=s.qh;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;
-[['lto','qto'],['lfrom','qfrom'],['ld','qdate'],['thi','item'],['thq','qty'],['thu','unit'],['thl','line'],['add','add'],['lr','rate'],['ln','qnote'],['qv','qv'],['pr','print']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
+[['lto','qto'],['lfrom','qfrom'],['ld','qdate'],['thi','item'],['thq','qty'],['thu','unit'],['thl','line'],['add','add'],['lr','rate'],['ln','qnote'],['pr','print']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 var D=new Date();$('date').value=D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 function addRow(n,q,p){var tr=document.createElement('tr');tr.innerHTML='<td><input class="n" value="'+n+'"></td><td><input class="q" type="number" min="0" value="'+q+'"></td><td><input class="p" type="number" min="0" value="'+p+'"></td><td class="r a">0</td><td class="noprint"><button type="button" style="margin:0;padding:4px 8px">'+s.del+'</button></td>';
@@ -17,6 +21,6 @@ function addRow(n,q,p){var tr=document.createElement('tr');tr.innerHTML='<td><in
 function calc(){var items=[].map.call($('rows').children,function(tr){return{name:tr.querySelector('.n').value,qty:parseFloat(tr.querySelector('.q').value)||0,price:parseFloat(tr.querySelector('.p').value)||0}});
  var q=Calc2.quote(items,parseFloat($('rate').value)||0);[].forEach.call($('rows').children,function(tr,i){tr.querySelector('.a').textContent=f(q.rows[i].amount)});
  $('out').innerHTML='<div class="card"><div style="display:flex;justify-content:space-between"><span>'+s.supply+'</span><b>'+f(q.supply)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.vatv+'</span><b>'+f(q.vat)+'</b></div><div style="display:flex;justify-content:space-between"><span>'+s.total+'</span><b>'+f(q.total)+'</b></div></div>'}
-$('add').onclick=function(){addRow('',1,0)};$('rate').oninput=calc;$('pr').onclick=function(){window.print()};addRow('',1,0);
+$('add').onclick=function(){addRow('',1,0)};$('rate').oninput=calc;$('lv').textContent={ko:'유효기간 (일)',en:'Valid for (days)',ja:'有効期間 (日)'}[L];($('vd').oninput=function(){var d=parseInt($('vd').value,10);$('qv').textContent=d>0?s.qv.replace(L==='en'&&d===1?'14 days':'14',L==='en'&&d===1?'1 day':d):''})();$('pr').onclick=function(){window.print()};addRow('',1,0);
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 <script src="inapp.js" defer></script></body></html>

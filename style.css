@@ -14,7 +14,7 @@ button:hover{background:#095a43}button:focus-visible,a:focus-visible{outline:3px
 #add,td button{background:#e8f3ee;color:#0b5540}#add:hover,td button:hover{background:#d8eae2}
 #out{margin-top:24px;background:#eef6f2;border-radius:14px;padding:10px 20px}#out:empty{display:none}
 #out div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0}
-#out b{font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
+#out b{overflow-wrap:break-word;font-size:20px;font-variant-numeric:tabular-nums;text-align:right}
 #out .card{display:block!important;border:0;padding:0;margin:0;background:none}
 .err{color:#a8182c;font-weight:600}
 small{color:#5f6b76;display:block;margin-top:18px;font-size:14px}

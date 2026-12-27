@@ -7,19 +7,24 @@
 <label for="ship" id="ls"></label><input id="ship" type="number" min="0" step="any" value="3000">
 <label for="fee" id="lf"></label><input id="fee" type="number" min="0" step="any" value="6.63">
 <button id="go"></button><div id="out" aria-live="polite"></div><small id="note"></small><small id="ai"></small>
+<style>#ko{margin-top:34px;border-top:1px solid #dbe2e7;padding-top:6px}#ko h2{font-size:20px;margin:26px 0 8px;line-height:1.35}#ko p,#ko ul{margin:8px 0}#ko ul{padding-left:20px}#ko li{margin:6px 0}#ko thead{display:table-header-group}#ko table{margin-top:10px;font-variant-numeric:tabular-nums}#ko td,#ko th{text-align:right;padding:8px 4px}#ko td:first-child,#ko th:first-child{text-align:left}#best{margin:16px 0 0;font-weight:700;font-size:18px}#best:empty{display:none}@media print{#ko{display:none}}</style><section id="ko"><h2>ROAS 200%면 남는 걸까요?</h2><p>ROAS 200%는 광고비 10,000원을 써서 20,000원어치를 팔았다는 뜻입니다. 광고 전 마진율이 50%라면 10,000원이 남아 광고비와 똑같습니다. 그보다 마진이 적은 상품은 팔수록 손해입니다.</p>
+<h2>마진율로 보는 손익분기 ROAS</h2><table><thead><tr><th>광고 전 마진율</th><th>손익분기 ROAS</th><th>광고비 1만 원에 필요한 매출</th></tr></thead><tbody><tr><td>10%</td><td>1000%</td><td>100,000원</td></tr><tr><td>20%</td><td>500%</td><td>50,000원</td></tr><tr><td>30%</td><td>333%</td><td>33,330원</td></tr><tr><td>40%</td><td>250%</td><td>25,000원</td></tr><tr><td>50%</td><td>200%</td><td>20,000원</td></tr><tr><td>60%</td><td>167%</td><td>16,670원</td></tr></tbody></table>
+<h2>헷갈리기 쉬운 것</h2><ul><li>손익분기는 0원이 남는 지점입니다. 이익을 내려면 이보다 높아야 합니다.</li><li>광고 화면의 매출에는 나중에 반품된 주문이 들어 있을 수 있습니다.</li><li>광고비에 부가세가 따로 붙는 곳이면 부가세까지 더한 금액으로 보세요.</li></ul>
+<p>함께 보기: <a href="price.html">판매가와 마진 계산기</a>, <a href="fees.html">판매처 수수료 비교</a></p></section>
 <script src="calc4.js"></script><script src="i18n.js"></script><script>
 var R={ko:{back:'← 처음으로',h:'손익분기 ROAS 계산기',lp:'판매가',lc:'원가',ls:'배송비(판매자 부담)',lf:'판매처 수수료 합계(%)',go:'계산하기',r1:'광고 전 남는 돈(1건)',r2:'광고 전 마진율',r3:'손익분기 ROAS',r4:'주문 1건당 쓸 수 있는 최대 광고비',err:'수수료·원가·배송비만으로 이미 남는 돈이 없어 계산할 수 없습니다.',note:'ROAS = 광고로 발생한 매출 ÷ 광고비 × 100. 손익분기 ROAS = 100 ÷ 광고 전 마진율 × 100. 수수료율은 판매처·등급마다 다르니 직접 확인해서 넣으세요. 예시 입력값은 가정입니다.',ai:'이 도구는 AI(Claude)가 만들었습니다. 결과를 이익 보장으로 쓰지 마세요.'},
 en:{back:'← Home',h:'Break-even ROAS Calculator',lp:'Selling price',lc:'Cost',ls:'Shipping paid by you',lf:'Total marketplace fee (%)',go:'Calculate',r1:'Profit per order before ads',r2:'Margin before ads',r3:'Break-even ROAS',r4:'Max ad spend per order',err:'Fees, cost and shipping already leave no profit, so it cannot be calculated.',note:'ROAS = ad-attributed revenue / ad spend x 100. Break-even ROAS = 100 / margin before ads x 100. Fee rates differ by marketplace; enter your own. Default values are examples.',ai:'Made by AI (Claude). Not a profit guarantee.'},
 ja:{back:'← ホーム',h:'損益分岐ROAS計算',lp:'販売価格',lc:'原価',ls:'送料(自己負担)',lf:'手数料合計(%)',go:'計算する',r1:'広告前の1件あたり利益',r2:'広告前の利益率',r3:'損益分岐ROAS',r4:'1件あたり使える最大広告費',err:'手数料・原価・送料だけで利益が出ないため計算できません。',note:'ROAS = 広告経由売上 ÷ 広告費 × 100。損益分岐ROAS = 100 ÷ 広告前利益率 × 100。手数料率は販路ごとに異なるのでご自身で入力してください。初期値は例です。',ai:'AI(Claude)が作成しました。利益を保証するものではありません。'}};
 var L=lang(),s=R[L],$=function(i){return document.getElementById(i)};
-document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.h;$('l').innerHTML=langLinks();$('h').textContent=s.h;$('back').textContent=s.back;$('back').href='index.html?lang='+L;
+document.documentElement.lang=L;$('ko').hidden=L!=='ko';if(L!=='ko')document.title=L==='ko'?document.title:s.h;$('l').innerHTML=langLinks();$('h').textContent=s.h;$('back').textContent=s.back;$('back').href='index.html?lang='+L;
 [['lp','lp'],['lc','lc'],['ls','ls'],['lf','lf'],['go','go'],['note','note'],['ai','ai']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 function n(i){return parseFloat($(i).value)||0}
+function w(x){return f(L==='en'?x:Math.floor(x))}
 function row(k,v){return '<div><span>'+k+'</span><b>'+v+'</b></div>'}
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 $('go').onclick=function(){var o=$('out'),r=RoasCalc.breakEvenRoas(n('price'),n('cost'),n('ship'),n('fee'));
  if(r===null){o.innerHTML='<span class="err">'+s.err+'</span>';return}
- o.innerHTML=row(s.r1,f(r.profitBeforeAd))+row(s.r2,r.marginBeforeAdPct+'%')+row(s.r3,f(r.roasPct)+'%')+row(s.r4,f(r.maxAdPerOrder))};
+ o.innerHTML=row(s.r1,w(r.profitBeforeAd))+row(s.r2,r.marginBeforeAdPct+'%')+row(s.r3,f(r.roasPct)+'%')+row(s.r4,w(r.maxAdPerOrder))};
 document.body.addEventListener('input',function(){$('go').click()});$('go').click();
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 </body></html>

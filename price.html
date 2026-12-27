@@ -10,23 +10,29 @@
 <div id="g1"><label for="margin" id="lg"></label><input id="margin" type="number" min="0" step="any" value="20"></div>
 <div id="g2" style="display:none"><label for="price" id="lp"></label><input id="price" type="number" min="0" step="any" value="20000"></div>
 <button id="go"></button><div id="out" aria-live="polite"></div><small id="note"></small><small id="ai"></small>
+<style>#ko{margin-top:34px;border-top:1px solid #dbe2e7;padding-top:6px}#ko h2{font-size:20px;margin:26px 0 8px;line-height:1.35}#ko p,#ko ul{margin:8px 0}#ko ul{padding-left:20px}#ko li{margin:6px 0}#ko thead{display:table-header-group}#ko table{margin-top:10px;font-variant-numeric:tabular-nums}#ko td,#ko th{text-align:right;padding:8px 4px}#ko td:first-child,#ko th:first-child{text-align:left}#best{margin:16px 0 0;font-weight:700;font-size:18px}#best:empty{display:none}@media print{#ko{display:none}}</style><section id="ko"><h2>판매가 정하는 법</h2><p>쓰는 돈을 1에서 '수수료율 + 광고비율 + 마진율'을 뺀 수로 나눕니다.</p><p>원가 10,000원에 배송비 3,000원, 수수료 10%, 광고 5%, 마진 20%라면 13,000 ÷ (1 - 0.35) = <b>20,000원</b>입니다.</p>
+<h2>원가에 20%를 더하면 안 되는 이유</h2><p>13,000원에 20%를 더해 15,600원에 팔면 수수료와 광고비로 2,340원이 나갑니다. 남는 돈은 260원, 마진율은 2%도 안 됩니다. 수수료는 원가가 아니라 판매가에 붙기 때문입니다.</p>
+<h2>빠뜨리기 쉬운 비용</h2><ul><li>포장 상자, 테이프, 사은품</li><li>반품과 교환 배송비. 열 건에 한 건쯤 돌아온다면 그 돈을 열로 나눠 더하세요.</li><li>할인 쿠폰. 쿠폰을 늘 쓴다면 할인한 뒤의 값을 판매가로 보세요.</li><li>부가세. 이 계산에는 들어 있지 않습니다.</li></ul>
+<p>함께 보기: <a href="roas.html">손익분기 ROAS 계산기</a>, <a href="fees.html">판매처 수수료 비교</a>, <a href="vat.html">부가세 계산기</a></p></section>
 <script src="calc.js"></script><script src="i18n.js"></script><script>
 var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};
-document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
+document.documentElement.lang=L;$('ko').hidden=L!=='ko';if(L!=='ko')document.title=L==='ko'?document.title:s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
 $('back').textContent=s.back;$('back').href='index.html?lang='+L;
 [['lc','cost'],['ls','ship'],['lf','fee'],['la','ad'],['lg','margin'],['lp','price'],['go','go'],['note','note'],['ai','ai']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 $('lm').textContent={ko:'무엇을 구할까요?',en:'What do you want to find?',ja:'何を計算しますか?'}[L];$('mode').options[0].text=s.mode1;$('mode').options[1].text=s.mode2;
 $('mode').onchange=function(){var m=$('mode').value;$('g1').style.display=m==='1'?'':'none';$('g2').style.display=m==='2'?'':'none';$('go').click()};
 function n(i){return parseFloat($(i).value)||0}
+function w(x){return f(L==='en'?x:Math.round(x))}
 function row(k,v){return '<div><span>'+k+'</span><b>'+v+'</b></div>'}
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 $('go').onclick=function(){var o=$('out');
  if($('mode').value==='1'){var p=SellerCalc.priceForMargin(n('cost'),n('ship'),n('fee'),n('ad'),n('margin'));
   if(p===null){o.innerHTML='<span class="err">'+s.err+'</span>';return}
+  if(L!=='en')p=Math.ceil(p);
   var r=SellerCalc.profitAtPrice(p,n('cost'),n('ship'),n('fee'),n('ad'));
-  o.innerHTML=row(s.rprice,f(p))+row(s.rfees,f(r.fees))+row(s.rprofit,f(r.profit))+row(s.rmargin,r.marginPct+'%');
+  o.innerHTML=row(s.rprice,f(p))+row(s.rfees,w(r.fees))+row(s.rprofit,w(r.profit))+row(s.rmargin,Math.round(r.marginPct*10)/10+'%');
  }else{var q=n('price'),r2=SellerCalc.profitAtPrice(q,n('cost'),n('ship'),n('fee'),n('ad'));
-  o.innerHTML=row(s.rfees,f(r2.fees))+row(s.rprofit,f(r2.profit))+row(s.rmargin,(r2.marginPct===null?'-':r2.marginPct+'%'))}};
+  o.innerHTML=row(s.rfees,w(r2.fees))+row(s.rprofit,w(r2.profit))+row(s.rmargin,(r2.marginPct===null?'-':Math.round(r2.marginPct*10)/10+'%'))}};
 document.body.addEventListener('input',function(){$('go').click()});$('go').click();
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 </body></html>
