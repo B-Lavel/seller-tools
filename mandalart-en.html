@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandala Chart Maker: free 64-step goal planner</title>
+<meta name="description" content="Make a mandala chart (Harada method, 9x9 goal grid) for 2027. Fill it in block by block on your phone, then print it or save it as an image. Free."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/mandalart-en.html"><meta name="twitter:card" content="summary_large_image"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/mandalart.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/mandalart-en.html"><meta property="og:type" content="website"><meta property="og:title" content="Mandala Chart Maker"><meta property="og:description" content="Plan one block at a time, then draw three things to do this week."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/mandalart-en.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-mandalart-en.jpg">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 0 4px;line-height:1.3}h2{font-size:20px;margin:30px 0 8px}
+.sub{margin:0 0 20px;color:#53605a;max-width:62ch}.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+label,legend{font-weight:700;padding:0}fieldset{border:0;margin:0 0 22px;padding:0}legend{margin-bottom:6px}
+input{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.days label{text-align:center;font-size:15px}.days input{text-align:center;padding:10px 2px;font-size:16px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-size:15px;font-weight:700;border:2px solid #1f7a4d;border-radius:8px;padding:8px 12px;background:#fff;color:#1f7a4d;cursor:pointer}button[aria-pressed=true]{background:#1f7a4d;color:#fff}
+.hint{margin:8px 0 0;font-size:14px;color:#53605a}:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
+#big{font-size:44px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}#why{margin:4px 0 16px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5e2}td{padding:10px 14px;border-bottom:1px solid #e8edea}td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{color:#9a2a1c;font-weight:700;margin:12px 0 0}.more p,.more li{max-width:62ch;color:#35413b}
+@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+main{max-width:1080px}button{min-height:44px}#wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 36px;align-items:start}#wrap h2{margin-top:0}
+#ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#ed textarea{font:inherit;font-size:16px;line-height:1.35;width:100%;height:104px;resize:none;border:1px solid #87968e;border-radius:8px;padding:8px;background:#fff;color:inherit;word-break:break-word}
+#ed textarea.k{background:#1f7a4d;border-color:#1f7a4d;color:#fff;font-weight:700}#ed textarea.k::placeholder{color:#dcefe5}#ed textarea.on{background:#fff0b8;border-color:#a88414}
+#nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}#nav b{font-size:17px;text-align:center}#idb{display:flex;flex-wrap:wrap;gap:6px}#idb button{font-weight:400;border:1px solid #87968e;color:#1d2521;padding:6px 10px}
+#pv{container-type:inline-size;background:#fff}#pg{padding:1.6cqw}#pg h3{font-size:3.6cqw;line-height:1.3;margin:0 0 1.2cqw;overflow-wrap:anywhere}#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}
+#g button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));aspect-ratio:1;border:.3cqw solid #1d2521;min-height:0}#g button:focus-visible{outline:3px solid #0b57a4;outline-offset:1px}#g button.now{box-shadow:0 0 0 .7cqw #ffc94a}
+#g i{font-style:normal;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:.08cqw solid #b9c4be;padding:.3cqw;font-size:1.75cqw;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;aspect-ratio:1;min-width:0}#g i.l{font-size:1.45cqw}#g i.k{background:#1f7a4d;color:#fff;font-weight:700}#g i.a{background:#dcefe5;font-weight:700}#g i.d{background:#ffe08a}
+#wk{background:#fff;border:2px solid #1f7a4d;border-radius:8px;padding:14px 18px;margin-top:22px}#wk h2{margin:0 0 4px}#wl{list-style:none;margin:8px 0 0;padding:0}#wl label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #dfe5e2;font-weight:400}#wl input{width:24px;height:24px;flex:none;accent-color:#1f7a4d;padding:0}#wl small{color:#53605a;font-size:14px}#wl input:checked+span{text-decoration:line-through}
+.go{background:#1f7a4d;color:#fff}
+@media(max-width:760px){#wrap{grid-template-columns:minmax(0,1fr)}main{padding:18px 12px}}
+@media print{@page{size:portrait;margin:10mm}html,body{background:#fff}body>*:not(main),main>*:not(#wrap),#wrap>*:not(#pw),#pw>*:not(#pv){display:none!important}main,#wrap{display:block;padding:0;margin:0;max-width:none}#g button.now{box-shadow:none}#pv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main><p class="back"><a href="index.html?lang=en">Free tools</a></p>
+<h1>Mandala Chart Maker</h1>
+<p class="sub">Put one big goal in the middle and split it into eight areas around it. You do not have to fill every box. What you write stays on this device.</p>
+<div id="wrap"><section><h2 id="et"></h2><div id="ed"></div><div id="nav"><button type="button" id="pr">Back</button><b id="no"></b><button type="button" id="nx">Next</button></div>
+<p class="hint" id="ih"></p><div id="idb"></div></section>
+<section id="pw"><h2>My chart</h2><p class="hint" style="margin:0 0 8px" id="ct" role="status"></p><div id="pv"><div id="pg"><h3 id="ti"></h3><div id="g"></div></div></div><p class="hint">Tap a block to write in it.</p>
+<div class="bt"><button type="button" id="im" class="go">Save as image</button><button type="button" id="pt">Print</button><button type="button" id="ex">Fill with an example</button><button type="button" id="cl">Clear all</button><button type="button" id="un" hidden>Undo</button></div></section></div>
+<section id="wk"><h2>Three things for this week</h2><p class="hint" id="wh" style="margin:0"></p><ul id="wl"></ul><div class="bt"><button type="button" id="rp">Draw three</button></div></section>
+<section class="more"><h2>How does a mandala chart work?</h2><p>Write one big goal in the middle, then eight things it depends on around it. Each of the eight moves to the center of an outer block. Around it, write the actions you will actually take. The format is also known as the Harada method or a 64-step chart.</p>
+<h2>Tips for filling it in</h2><p>Write actions you can check off. "Walk 20 min a day" works better than "exercise more". You do not need all 64 boxes. Two or three solid blocks are enough to start.</p>
+<h2>Can I open it on another device?</h2><p>No. Your chart stays in this browser only, and clearing site data removes it. Save it as an image when you are done. This tool was made with AI (Claude).</p>
+<p>See also: <a href="new-year-bingo-en.html">2027 New Year Bingo</a>, <a href="calendar-2027-en.html">2027 printable calendar</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i),I=[["Health","health|fit|exercis|body|weight|sport",["Walk 20 min a day","Drink 6 glasses of water","In bed before midnight","Take the stairs","Book a check-up","Late snacks once a week","Stretch 5 min at wake-up","Mark workout days"]],["Money","money|sav|budget|financ|debt",["Write down all spending","Cancel unused plans","Takeout once a week","Save first on payday","Wait a day before buying","Start a rainy-day fund","Review monthly bills","Sell unused things"]],["Learning","learn|study|school|read|book|language|exam|skill",["Read 15 min a day","Learn 3 phrases a day","Note one thing I learned","Set an exam date","Finish one course","Visit the library monthly","Look up new words","Find a study buddy"]],["Work","work|job|career|business|shop",["List 3 tasks each morning","Do the hard task first","Tidy my desk for 5 min","Check email at set times","Keep a list of wins","Update my resume","Mute work after hours","Learn one new tool"]],["People","people|famil|friend|relation|kid|parent|love",["Call my parents weekly","Remember birthdays","Say thank you","Monthly meal with friends","Talk with phones away","Reach out first","Arrive 10 min early","Try one new group"]],["Mind","mind|mental|habit|rest|calm|happ",["One-line diary each day","No phone before sleep","Rest 10 min a day","Walk and look at the sky","Compare myself less","Ask for help when stuck","Play music I love","Say no when I need to"]],["Home","home|house|clean|tidy|apartment",["Let go of 1 item a day","Wash dishes right away","Make the bed","Eat what is in the fridge","Sort clothes each season","Keep one plant alive","Clean the bath weekly","Fix what is broken"]],["Fun","fun|hobb|travel|trip|play|art|music",["Explore a new part of town","See one movie a month","Take one trip","Learn one new dish","Print 10 photos","Try drawing or music","Set a limit on games","Buy myself a gift"]]],K='mandalen1',ord=x=>x<4?x:x-1,pos=i=>i<4?i:i+1,esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({g:'',a:Array(8).fill(''),t:Array.from({length:8},()=>Array(8).fill('')),d:{},w:[]});
+let S=blank(),B=-1,old=null;try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.a?.length===8&&v.t?.length===8)S={...blank(),...v}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const get=(b,c)=>b===4?(c===4?S.g:S.a[ord(c)]):c===4?S.a[ord(b)]:S.t[ord(b)][ord(c)];
+function put(b,c,v){v=v.replace(/\s+/g,' ').slice(0,32);if(b===4){if(c===4)S.g=v;else S.a[ord(c)]=v}else if(c===4)S.a[ord(b)]=v;else{const i=ord(b),j=ord(c);S.t[i][j]=v;if(!v.trim())delete S.d[i+'-'+j]}}
+const bb=()=>B<0?4:pos(B),done=(b,c)=>b!==4&&c!==4&&!!S.d[ord(b)+'-'+ord(c)];
+function ideas(){if(B<0)return I.map(x=>x[0]).filter(t=>!S.a.includes(t));const n=S.a[B].trim(),m=n&&I.find(x=>new RegExp(x[1],'i').test(n));return m?m[2].filter(t=>!S.t[B].includes(t)):[]}
+function add(t){const b=bb();for(let c=0;c<9;c++)if(c!==4&&!get(b,c).trim()){put(b,c,t);return true}return false}
+function edit(){const b=bb();$('et').textContent=B<0?'Your goal and eight areas':'Actions for '+(S.a[B].trim()||'block '+(B+1));$('no').textContent=B<0?'Center':(B+1)+' / 8';
+ $('ed').innerHTML=[...Array(9)].map((_,c)=>`<textarea data-c="${c}" maxlength="32" rows="3" class="${c===4?'k':done(b,c)?'on':''}" aria-label="${c===4?(B<0?'Big goal':'Name of block '+(B+1)):(B<0?'Area ':'Action ')+(ord(c)+1)}" placeholder="${c===4?(B<0?'Big goal':'Area'):''}">${esc(get(b,c))}</textarea>`).join('');tips()}
+function tips(){const L=ideas();$('idb').innerHTML=L.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');$('ih').textContent=L.length?'Stuck? Tap an idea to add it.':B<0?'':S.a[B].trim()?'Write actions you can check off, like: Walk 20 min a day':'Name this block in the green box first, like: Health'}
+function view(){const n=S.t.flat().filter(t=>t.trim()).length,k=Object.keys(S.d).length;$('ti').textContent=S.g.trim()||'My 2027 plan';$('ct').textContent=n?`${n} action${n===1?'':'s'} written, ${k} done.`:'No actions yet.';
+ $('g').innerHTML=[...Array(9)].map((_,b)=>`<button type="button" data-b="${b}" class="${b===bb()?'now':''}" aria-label="${b===4?'Edit center block':'Edit block '+(ord(b)+1)+' '+esc(S.a[ord(b)])}">${[...Array(9)].map((_,c)=>{const t=get(b,c);return`<i class="${c===4?(b===4?'k':'a'):b===4?'a':done(b,c)?'d':''}${t.length>15?' l':''}">${esc(t)}</i>`}).join('')}</button>`).join('');week()}
+const left=()=>{const o=[];S.t.forEach((r,i)=>r.forEach((t,j)=>{if(t.trim()&&!S.d[i+'-'+j])o.push([i,j])}));return o};
+function pick(R=Math.random){const L=left();for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const o=[],u=new Set;for(const p of L)if(o.length<3&&!u.has(p[0])){u.add(p[0]);o.push(p)}for(const p of L)if(o.length<3&&!o.includes(p))o.push(p);S.w=o}
+function week(){S.w=S.w.filter(([i,j])=>S.t[i][j].trim());const L=left().length;$('wh').textContent=S.w.length?'Check them off as you go. They turn yellow on your chart.':L?'Draw three from the actions you wrote.':'Write some actions first.';$('rp').textContent=S.w.length?'Draw again':'Draw three';$('rp').disabled=!L;
+ $('wl').innerHTML=S.w.map(([i,j])=>`<li><label><input type="checkbox" data-k="${i}-${j}"${S.d[i+'-'+j]?' checked':''}><span>${esc(S.t[i][j])} <small>${esc(S.a[i])}</small></span></label></li>`).join('')}
+const all=()=>{save();edit();view()};
+$('ed').oninput=e=>{const c=+e.target.dataset.c;put(bb(),c,e.target.value);save();view();if(c===4||B<0)tips();if(c===4&&B>=0)$('et').textContent='Actions for '+(S.a[B].trim()||'block '+(B+1))};
+$('idb').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(add(t))all();else $('ih').textContent='All eight boxes are full. Clear one to swap it.'};
+const go=n=>{B=n;edit();view()};$('pr').onclick=()=>go(B<0?7:B-1);$('nx').onclick=()=>go(B>6?-1:B+1);
+$('g').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(b!=null){go(+b===4?-1:ord(+b));$('et').scrollIntoView({block:'nearest'})}};
+$('rp').onclick=()=>{pick();save();week()};$('wl').onchange=e=>{const k=e.target.dataset.k;if(e.target.checked)S.d[k]=1;else delete S.d[k];save();edit();view()};
+const swap=(n,m)=>{old=S;S=n;B=-1;$('un').hidden=false;$('un').textContent=m;all()};$('cl').onclick=()=>swap(blank(),'Undo clear');$('ex').onclick=()=>swap({...blank(),g:'A healthy, happy 2027',a:I.map(x=>x[0]),t:I.map(x=>[...x[2]])},'Undo example');$('un').onclick=()=>{S=old;$('un').hidden=true;all()};
+$('pt').onclick=()=>print();
+function lines(g,t,w){const o=[];let l='';for(const p of t.trim().split(' ')){let q=p;const n=l?l+' '+q:q;if(g.measureText(n).width<=w){l=n;continue}if(l){o.push(l);l=''}while(g.measureText(q).width>w&&q.length>1){let k=q.length-1;while(k>1&&g.measureText(q.slice(0,k)).width>w)k--;o.push(q.slice(0,k));q=q.slice(k)}l=q}if(l)o.push(l);return o}
+const FT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+function fit(g,t,w,h,b,m=34){for(let f=m;;f-=2){g.font=`${b?700:400} ${f}px ${FT}`;const L=lines(g,t,w);if(L.length*f*1.25<=h||f<=16)return[L,f]}}
+function paint(){const W=1800,H=2000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';
+ const tx=(t,x,y,w,h,b,m)=>{if(!t.trim())return;const[L,f]=fit(g,t,w,h,b,m);L.forEach((l,i)=>g.fillText(l,x,y+(i-(L.length-1)/2)*f*1.25))};
+ g.fillStyle='#1d2521';tx(S.g.trim()||'My 2027 plan',W/2,90,1640,110,1,72);const u=188,gap=18,X=(W-u*9-gap*2)/2,Y=170;
+ for(let b=0;b<9;b++){const x0=X+(b%3)*(u*3+gap),y0=Y+(b/3|0)*(u*3+gap);for(let c=0;c<9;c++){const x=x0+(c%3)*u,y=y0+(c/3|0)*u,k=c===4&&b===4,a=c===4||b===4;g.fillStyle=k?'#1f7a4d':a?'#dcefe5':done(b,c)?'#ffe08a':'#fff';g.fillRect(x,y,u,u);g.strokeStyle='#b9c4be';g.lineWidth=2;g.strokeRect(x,y,u,u);g.fillStyle=k?'#fff':'#1d2521';tx(get(b,c),x+u/2,y+u/2,u-22,u-18,a)}g.strokeStyle='#1d2521';g.lineWidth=5;g.strokeRect(x0,y0,u*3,u*3)}
+ g.fillStyle='#53605a';g.font=`400 28px ${FT}`;g.fillText('Made at b-lavel.github.io',W/2,1950);return c}
+$('im').onclick=()=>paint().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mandala-chart.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png');
+edit();view();
+</script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

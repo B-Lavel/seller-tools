@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>만다라트 계획표 만들기: 폰에서 한 칸씩, 무료 인쇄와 그림 저장</title>
+<meta name="description" content="2027년 목표를 만다라트로 적어 보세요. 폰에서도 한 묶음씩 크게 적고, 막히면 예시를 누르면 됩니다. A4 인쇄와 그림 저장이 무료이고 가입이 필요 없습니다."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/mandalart.html">
+<meta name="twitter:card" content="summary_large_image"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/mandalart.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/mandalart-en.html"><meta property="og:type" content="website"><meta property="og:title" content="만다라트 계획표 만들기"><meta property="og:description" content="한 묶음씩 적고, 이번 주에 할 세 가지를 뽑아 보세요."><meta property="og:url" content="https://b-lavel.github.io/seller-tools/mandalart.html"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-mandalart.jpg">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f4f6f5;color:#1d2521;font:16px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 0 4px;line-height:1.3}h2{font-size:20px;margin:30px 0 8px}
+.sub{margin:0 0 20px;color:#53605a;max-width:62ch}.back{font-size:15px}.back a,.more a{color:#1f7a4d;font-weight:700}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+label,legend{font-weight:700;padding:0}fieldset{border:0;margin:0 0 22px;padding:0}legend{margin-bottom:6px}
+input{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%;font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.days label{text-align:center;font-size:15px}.days input{text-align:center;padding:10px 2px;font-size:16px}
+.bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-size:15px;font-weight:700;border:2px solid #1f7a4d;border-radius:8px;padding:8px 12px;background:#fff;color:#1f7a4d;cursor:pointer}button[aria-pressed=true]{background:#1f7a4d;color:#fff}
+.hint{margin:8px 0 0;font-size:14px;color:#53605a}:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
+#big{font-size:44px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}#why{margin:4px 0 16px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5e2}td{padding:10px 14px;border-bottom:1px solid #e8edea}td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{color:#9a2a1c;font-weight:700;margin:12px 0 0}.more p,.more li{max-width:62ch;color:#35413b}
+@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+main{max-width:1080px}button{min-height:44px}#wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 36px;align-items:start}#wrap h2{margin-top:0}
+#ed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#ed textarea{font:inherit;font-size:16px;line-height:1.35;width:100%;height:104px;resize:none;border:1px solid #87968e;border-radius:8px;padding:8px;background:#fff;color:inherit;word-break:break-word}
+#ed textarea.k{background:#1f7a4d;border-color:#1f7a4d;color:#fff;font-weight:700}#ed textarea.k::placeholder{color:#dcefe5}#ed textarea.on{background:#fff0b8;border-color:#a88414}
+#nav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}#nav b{font-size:17px;text-align:center}#idb{display:flex;flex-wrap:wrap;gap:6px}#idb button{font-weight:400;border:1px solid #87968e;color:#1d2521;padding:6px 10px}
+#pv{container-type:inline-size;background:#fff}#pg{padding:1.6cqw}#pg h3{font-size:3.6cqw;line-height:1.3;margin:0 0 1.2cqw;overflow-wrap:anywhere}#g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1cqw}
+#g button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));aspect-ratio:1;border:.3cqw solid #1d2521;min-height:0}#g button:focus-visible{outline:3px solid #0b57a4;outline-offset:1px}#g button.now{box-shadow:0 0 0 .7cqw #ffc94a}
+#g i{font-style:normal;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;border:.08cqw solid #b9c4be;padding:.3cqw;font-size:1.75cqw;line-height:1.22;word-break:keep-all;overflow-wrap:anywhere;aspect-ratio:1;min-width:0}#g i.l{font-size:1.45cqw}#g i.k{background:#1f7a4d;color:#fff;font-weight:700}#g i.a{background:#dcefe5;font-weight:700}#g i.d{background:#ffe08a}
+#wk{background:#fff;border:2px solid #1f7a4d;border-radius:8px;padding:14px 18px;margin-top:22px}#wk h2{margin:0 0 4px}#wl{list-style:none;margin:8px 0 0;padding:0}#wl label{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid #dfe5e2;font-weight:400}#wl input{width:24px;height:24px;flex:none;accent-color:#1f7a4d;padding:0}#wl small{color:#53605a;font-size:14px}#wl input:checked+span{text-decoration:line-through}
+.go{background:#1f7a4d;color:#fff}
+@media(max-width:760px){#wrap{grid-template-columns:minmax(0,1fr)}main{padding:18px 12px}}
+@media print{@page{size:A4 portrait;margin:10mm}html,body{background:#fff}body>*:not(main),main>*:not(#wrap),#wrap>*:not(#pw),#pw>*:not(#pv){display:none!important}main,#wrap{display:block;padding:0;margin:0;max-width:none}#g button.now{box-shadow:none}#pv *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
+<h1>만다라트 계획표 만들기</h1>
+<p class="sub">가운데에 큰 목표를 적고, 둘레 여덟 칸에 나눠 적습니다. 다 채우지 않아도 됩니다. 적은 내용은 이 기기에만 저장됩니다.</p>
+<div id="wrap"><section><h2 id="et"></h2><div id="ed"></div><div id="nav"><button type="button" id="pr">이전</button><b id="no"></b><button type="button" id="nx">다음</button></div>
+<p class="hint" id="ih"></p><div id="idb"></div></section>
+<section id="pw"><h2>내 계획표</h2><p class="hint" style="margin:0 0 8px" id="ct" role="status"></p><div id="pv"><div id="pg"><h3 id="ti"></h3><div id="g"></div></div></div><p class="hint">묶음을 누르면 그곳을 크게 적을 수 있습니다.</p>
+<div class="bt"><button type="button" id="im" class="go">그림으로 저장</button><button type="button" id="pt">인쇄하기</button><button type="button" id="ex">예시로 채우기</button><button type="button" id="cl">모두 지우기</button><button type="button" id="un" hidden>되돌리기</button></div></section></div>
+<section id="wk"><h2>이번 주에 할 세 가지</h2><p class="hint" id="wh" style="margin:0"></p><ul id="wl"></ul><div class="bt"><button type="button" id="rp">세 가지 뽑기</button></div></section>
+<section class="more"><h2>만다라트는 어떻게 쓰나요?</h2><p>먼저 가운데 묶음에 올해의 큰 목표 하나와, 그것을 이루는 데 필요한 여덟 가지를 적습니다. 여덟 가지는 바깥 묶음의 가운데로 하나씩 옮겨집니다. 그 둘레에 실제로 할 일을 적으면 됩니다.</p>
+<h2>잘 적는 요령</h2><p>'열심히 운동하기'보다 '하루 20분 걷기'처럼 했는지 안 했는지 알 수 있게 적으세요. 예순네 칸을 다 채우려고 애쓰기보다, 두세 묶음만 제대로 적고 시작하는 편이 쉽습니다.</p>
+<h2>다른 기기에서도 볼 수 있나요?</h2><p>아니요. 적은 내용은 지금 쓰는 브라우저에만 남습니다. 방문 기록과 사이트 데이터를 지우면 함께 사라지니, 다 적은 뒤에는 그림으로 저장해 두세요. 이 도구는 AI(Claude)로 만들었습니다.</p>
+<p>함께 보기: <a href="new-year-bingo.html">2027 새해 빙고</a>, <a href="calendar-2027.html">2027년 달력 만들기</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i),I=[["건강","건강|운동|몸|다이어트|체력|살",["하루 20분 걷기","물 여섯 잔 마시기","밤 12시 전에 자기","엘리베이터 대신 계단","건강검진 받기","야식은 주 1번만","아침 스트레칭 5분","운동한 날 달력에 표시"]],["돈","돈|저축|저금|절약|재테크|가계",["쓴 돈 매일 적기","안 쓰는 구독 끊기","배달은 주 1번","월급날 먼저 저축","사기 전에 하루 생각","비상금 만들기","매달 나가는 돈 확인","안 쓰는 물건 팔기"]],["공부","공부|영어|자격증|독서|책|성적|시험|배움",["하루 15분 책 읽기","영어 문장 하루 3개","배운 것 한 줄 적기","시험 날짜 정하기","강의 하나 끝까지 듣기","도서관 한 달에 1번","모르는 말 바로 찾기","함께 할 친구 찾기"]],["일","^일$|직장|회사|취업|이직|사업|가게|커리어|업무",["아침에 할 일 3개 적기","어려운 일 먼저 하기","책상 5분 정리","메일은 시간 정해 보기","잘한 일 적어 두기","이력서 새로 쓰기","퇴근하면 알림 끄기","새 도구 하나 배우기"]],["사람","사람|가족|친구|관계|부모|연애|아이",["부모님께 매주 전화","생일 먼저 챙기기","고맙다고 말하기","친구와 한 달에 1번 밥","휴대폰 놓고 대화하기","먼저 연락하기","약속 10분 일찍 가기","새 모임 한 번 나가기"]],["마음","마음|멘탈|습관|휴식|행복",["하루 한 줄 일기","자기 전 휴대폰 놓기","하루 10분 쉬기","산책하며 하늘 보기","남과 비교 줄이기","힘들면 말하기","좋아하는 음악 듣기","싫은 부탁 거절하기"]],["집","^집|살림|정리|청소|이사|인테리어",["하루 하나씩 버리기","설거지 바로 하기","아침에 이불 정리","냉장고 비우는 날","계절마다 옷장 정리","화분 하나 키우기","욕실 청소 주 1번","고장 난 것 고치기"]],["즐거움","즐거|취미|여행|놀|재미|문화",["안 가 본 동네 가기","영화 한 달에 1편","여행 한 번 가기","요리 하나 배우기","사진 10장 인화하기","악기나 그림 해 보기","게임은 시간 정해서","나에게 선물하기"]]],K='mandal1',ord=x=>x<4?x:x-1,pos=i=>i<4?i:i+1,esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const blank=()=>({g:'',a:Array(8).fill(''),t:Array.from({length:8},()=>Array(8).fill('')),d:{},w:[]});
+let S=blank(),B=-1,old=null;try{const v=JSON.parse(localStorage.getItem(K));if(v&&v.a?.length===8&&v.t?.length===8)S={...blank(),...v}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+/* B: -1은 가운데 묶음, 0~7은 바깥 묶음. b와 c는 3x3에서의 자리(0~8) */
+const get=(b,c)=>b===4?(c===4?S.g:S.a[ord(c)]):c===4?S.a[ord(b)]:S.t[ord(b)][ord(c)];
+function put(b,c,v){v=v.replace(/\s+/g,' ').slice(0,24);if(b===4){if(c===4)S.g=v;else S.a[ord(c)]=v}else if(c===4)S.a[ord(b)]=v;else{const i=ord(b),j=ord(c);S.t[i][j]=v;if(!v.trim())delete S.d[i+'-'+j]}}
+const bb=()=>B<0?4:pos(B),done=(b,c)=>b!==4&&c!==4&&!!S.d[ord(b)+'-'+ord(c)];
+function ideas(){if(B<0)return I.map(x=>x[0]).filter(t=>!S.a.includes(t));const n=S.a[B].trim(),m=n&&I.find(x=>new RegExp(x[1]).test(n));return m?m[2].filter(t=>!S.t[B].includes(t)):[]}
+function add(t){const b=bb();for(let c=0;c<9;c++)if(c!==4&&!get(b,c).trim()){put(b,c,t);return true}return false}
+function edit(){const b=bb();$('et').textContent=B<0?'큰 목표와 여덟 가지':(S.a[B].trim()||(B+1)+'번째 묶음')+'에 할 일';$('no').textContent=B<0?'가운데':(B+1)+' / 8';
+ $('ed').innerHTML=[...Array(9)].map((_,c)=>`<textarea data-c="${c}" maxlength="24" rows="3" class="${c===4?'k':done(b,c)?'on':''}" aria-label="${c===4?(B<0?'큰 목표':(B+1)+'번째 묶음 이름'):(ord(c)+1)+(B<0?'번째로 필요한 것':'번째 할 일')}" placeholder="${c===4?(B<0?'올해의 큰 목표':'묶음 이름'):''}">${esc(get(b,c))}</textarea>`).join('');tips()}
+function tips(){const L=ideas();$('idb').innerHTML=L.map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');$('ih').textContent=L.length?'막히면 눌러서 넣어 보세요.':B<0?'':S.a[B].trim()?'했는지 알 수 있게 적어 보세요. 예: 하루 20분 걷기':'초록 칸에 묶음 이름부터 적어 주세요. 예: 건강'}
+function view(){const n=S.t.flat().filter(t=>t.trim()).length,k=Object.keys(S.d).length;$('ti').textContent=S.g.trim()||'2027년 내 계획';$('ct').textContent=n?`할 일 ${n}개를 적었고, ${k}개를 했습니다.`:'아직 적은 할 일이 없습니다.';
+ $('g').innerHTML=[...Array(9)].map((_,b)=>`<button type="button" data-b="${b}" class="${b===bb()?'now':''}" aria-label="${b===4?'가운데 묶음':(ord(b)+1)+'번째 묶음 '+esc(S.a[ord(b)])} 적기">${[...Array(9)].map((_,c)=>{const t=get(b,c);return`<i class="${c===4?(b===4?'k':'a'):b===4?'a':done(b,c)?'d':''}${t.length>13?' l':''}">${esc(t)}</i>`}).join('')}</button>`).join('');week()}
+/* 이번 주: 아직 안 한 일에서, 되도록 서로 다른 묶음으로 셋 */
+const left=()=>{const o=[];S.t.forEach((r,i)=>r.forEach((t,j)=>{if(t.trim()&&!S.d[i+'-'+j])o.push([i,j])}));return o};
+function pick(R=Math.random){const L=left();for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]]}const o=[],u=new Set;for(const p of L)if(o.length<3&&!u.has(p[0])){u.add(p[0]);o.push(p)}for(const p of L)if(o.length<3&&!o.includes(p))o.push(p);S.w=o}
+function week(){S.w=S.w.filter(([i,j])=>S.t[i][j].trim());const L=left().length;$('wh').textContent=S.w.length?'하고 나면 표시하세요. 위 계획표에도 노랗게 칠해집니다.':L?'적은 할 일에서 세 가지만 골라 드립니다.':'할 일을 적으면 여기서 뽑을 수 있습니다.';$('rp').textContent=S.w.length?'다시 뽑기':'세 가지 뽑기';$('rp').disabled=!L;
+ $('wl').innerHTML=S.w.map(([i,j])=>`<li><label><input type="checkbox" data-k="${i}-${j}"${S.d[i+'-'+j]?' checked':''}><span>${esc(S.t[i][j])} <small>${esc(S.a[i])}</small></span></label></li>`).join('')}
+const all=()=>{save();edit();view()};
+$('ed').oninput=e=>{const c=+e.target.dataset.c;put(bb(),c,e.target.value);save();view();if(c===4||B<0)tips();if(c===4&&B>=0)$('et').textContent=(S.a[B].trim()||(B+1)+'번째 묶음')+'에 할 일'};
+$('idb').onclick=e=>{const t=e.target.dataset.t;if(!t)return;if(add(t))all();else $('ih').textContent='여덟 칸이 다 찼습니다. 바꾸려면 칸을 비워 주세요.'};
+const go=n=>{B=n;edit();view()};$('pr').onclick=()=>go(B<0?7:B-1);$('nx').onclick=()=>go(B>6?-1:B+1);
+$('g').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(b!=null){go(+b===4?-1:ord(+b));$('et').scrollIntoView({block:'nearest'})}};
+$('rp').onclick=()=>{pick();save();week()};$('wl').onchange=e=>{const k=e.target.dataset.k;if(e.target.checked)S.d[k]=1;else delete S.d[k];save();edit();view()};
+const swap=(n,m)=>{old=S;S=n;B=-1;$('un').hidden=false;$('un').textContent=m;all()};$('cl').onclick=()=>swap(blank(),'지운 것 되돌리기');$('ex').onclick=()=>swap({...blank(),g:'건강하고 즐거운 2027년',a:I.map(x=>x[0]),t:I.map(x=>[...x[2]])},'예시 넣기 전으로');$('un').onclick=()=>{S=old;$('un').hidden=true;all()};
+$('pt').onclick=()=>print();
+/* 그림: 글자가 칸에 들어갈 때까지 줄인다 */
+function lines(g,t,w){const o=[];let l='';for(const p of t.trim().split(' ')){let q=p;const n=l?l+' '+q:q;if(g.measureText(n).width<=w){l=n;continue}if(l){o.push(l);l=''}while(g.measureText(q).width>w&&q.length>1){let k=q.length-1;while(k>1&&g.measureText(q.slice(0,k)).width>w)k--;o.push(q.slice(0,k));q=q.slice(k)}l=q}if(l)o.push(l);return o}
+const FT='"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
+function fit(g,t,w,h,b,m=34){for(let f=m;;f-=2){g.font=`${b?700:400} ${f}px ${FT}`;const L=lines(g,t,w);if(L.length*f*1.25<=h||f<=16)return[L,f]}}
+function paint(){const W=1800,H=2000,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';
+ const tx=(t,x,y,w,h,b,m)=>{if(!t.trim())return;const[L,f]=fit(g,t,w,h,b,m);L.forEach((l,i)=>g.fillText(l,x,y+(i-(L.length-1)/2)*f*1.25))};
+ g.fillStyle='#1d2521';tx(S.g.trim()||'2027년 내 계획',W/2,90,1640,110,1,72);const u=188,gap=18,X=(W-u*9-gap*2)/2,Y=170;
+ for(let b=0;b<9;b++){const x0=X+(b%3)*(u*3+gap),y0=Y+(b/3|0)*(u*3+gap);for(let c=0;c<9;c++){const x=x0+(c%3)*u,y=y0+(c/3|0)*u,k=c===4&&b===4,a=c===4||b===4;g.fillStyle=k?'#1f7a4d':a?'#dcefe5':done(b,c)?'#ffe08a':'#fff';g.fillRect(x,y,u,u);g.strokeStyle='#b9c4be';g.lineWidth=2;g.strokeRect(x,y,u,u);g.fillStyle=k?'#fff':'#1d2521';tx(get(b,c),x+u/2,y+u/2,u-22,u-18,a)}g.strokeStyle='#1d2521';g.lineWidth=5;g.strokeRect(x0,y0,u*3,u*3)}
+ g.fillStyle='#53605a';g.font=`400 28px ${FT}`;g.fillText('b-lavel.github.io 에서 만들었어요',W/2,1950);return c}
+$('im').onclick=()=>paint().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='만다라트-계획표.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png');
+edit();view();
+</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
