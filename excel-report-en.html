@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Free tool: drop Excel or CSV sales files and get totals by product, store or month. No sign-up, no install, and files never leave your browser."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/excel-report-en.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/excel-report.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/excel-report-en.html"><title>Free Excel Sales Report Maker</title><meta property="og:type" content="website"><meta property="og:title" content="Free Excel Sales Report Maker"><meta property="og:description" content="Free tool: drop Excel or CSV sales files and get totals by product, store or month. No sign-up, no install, and files never leave your browser."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-excel-report-en.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Free tool: drop Excel or CSV sales files and get totals by product, store or month. No sign-up, no install, and files never leave your browser."><link rel="canonical" href="https://b-lavel.github.io/seller-tools/excel-report-en.html"><link rel="alternate" hreflang="ko" href="https://b-lavel.github.io/seller-tools/excel-report.html"><link rel="alternate" hreflang="en" href="https://b-lavel.github.io/seller-tools/excel-report-en.html"><title>Free Excel Sales Report Maker</title><meta property="og:type" content="website"><meta property="og:title" content="Free Excel Sales Report Maker"><meta property="og:description" content="Free tool: drop Excel or CSV sales files and get totals by product, store or month. No sign-up, no install, and files never leave your browser."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/img/og-excel-report.png"><meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -232,8 +232,8 @@ async function load(files){
   $('pick').hidden=false;draw()}
 $('file').onchange=e=>load(e.target.files);['by','col','val','tot'].forEach(i=>$(i).onchange=draw);
 ask();
-const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
-D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
+const D=$('drop'),isF=e=>[...e.dataTransfer.types].includes('Files');window.ondragover=e=>{if(!isF(e))return;e.preventDefault();D.classList.add('on')};window.ondragleave=e=>{if(!e.relatedTarget)D.classList.remove('on')};
+window.ondrop=e=>{if(!isF(e))return;e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 const book=()=>toXLSX([{name:'Report',...rep},{name:'Data',...origin}]);
 $('save').onclick=()=>{if(data.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet.';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='sales-report.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};

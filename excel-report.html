@@ -236,8 +236,8 @@ async function load(files){
   $('pick').hidden=false;draw()}
 $('file').onchange=e=>load(e.target.files);['by','col','val','tot'].forEach(i=>$(i).onchange=draw);
 ask();
-const D=$('drop');D.ondragover=e=>{e.preventDefault();D.classList.add('on')};D.ondragleave=()=>D.classList.remove('on');
-D.ondrop=e=>{e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
+const D=$('drop'),isF=e=>[...e.dataTransfer.types].includes('Files');window.ondragover=e=>{if(!isF(e))return;e.preventDefault();D.classList.add('on')};window.ondragleave=e=>{if(!e.relatedTarget)D.classList.remove('on')};
+window.ondrop=e=>{if(!isF(e))return;e.preventDefault();D.classList.remove('on');load(e.dataTransfer.files)};
 const book=()=>toXLSX([{name:'보고서',...rep},{name:'원본 자료',...origin}]);
 $('save').onclick=()=>{if(data.rows.length>1048575){$('msg').textContent='엑셀 한 시트에 들어가는 줄 수를 넘어 저장할 수 없습니다.';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='매출보고서.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
