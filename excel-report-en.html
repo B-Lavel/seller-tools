@@ -55,14 +55,14 @@ label.tot{display:block;padding:10px 0;font-weight:700}
 <label id="totl" class="tot" hidden><input id="tot" type="checkbox" checked> Leave out total rows</label>
 <div id="msg" role="status"></div>
 <div class="wrap" id="view" hidden></div><div class="askrow" id="cpr"><button id="tcopy" type="button">Copy table</button><span id="tdone" role="status"></span></div>
-<section class="more" id="ask"><h2>Build a tool like this with AI</h2><p id="askp">Copy this prompt into an AI such as Claude, ChatGPT or Gemini. Add your files first and it will use your own column names.</p>
-<textarea id="prompt" rows="9" spellcheck="false" aria-label="Prompt for the AI"></textarea>
-<div class="askrow"><button id="copy" type="button">Copy prompt</button><span id="copied" role="status"></span></div>
-<p class="small">The prompt includes your column names, never the contents of your files. Results differ between AIs, so check the totals with made-up data first.</p></section>
 <section class="more"><h2>How it works</h2><ul><li>Add one or more .xlsx or .csv files. The first row must hold the column names.</li><li>Choose the rows, the columns and the value to add up. Excel dates, and CSV dates written like 2026-10-03, can also be grouped by month.</li><li>Total and subtotal rows in your files are left out so nothing is counted twice, and you are told how many.</li><li>Save report downloads an Excel file with the totals and the original data.</li><li>Numbers must look like 1,234.56. Anything else, such as 1.234,56, is left out and counted for you.</li><li>Only the first visible sheet of an Excel file is read. Old .xls files and password-protected files are not supported.</li></ul>
 <p>Check the result before you rely on it for anything important. This tool was made by AI (Claude).</p>
 <h2>Something wrong, or missing?</h2><p><a href="https://github.com/B-Lavel/seller-tools/issues" rel="noopener">Tell us on GitHub</a>. Posts there are public and need a GitHub account, so please do not include private data.</p>
-<p>Only need to combine files? <a href="excel-merge-en.html">Merge Excel files</a> · <a href="bulk-invoice-en.html">Make invoices in bulk</a></p></section></main>
+<p>Only need to combine files? <a href="excel-merge-en.html">Merge Excel files</a> · <a href="bulk-invoice-en.html">Make invoices in bulk</a></p></section>
+<section class="more" id="ask"><h2>Build a tool like this with AI</h2><p id="askp">Copy this prompt into an AI such as Claude, ChatGPT or Gemini. Add your files first and it will use your own column names.</p>
+<textarea id="prompt" rows="9" spellcheck="false" aria-label="Prompt for the AI"></textarea>
+<div class="askrow"><button id="copy" type="button">Copy prompt</button><span id="copied" role="status"></span></div>
+<p class="small">The prompt includes your column names, never the contents of your files. Results differ between AIs, so check the totals with made-up data first.</p></section></main>
 <script>
 const $=id=>document.getElementById(id);
 function parseCSV(t){
@@ -238,5 +238,5 @@ const book=()=>toXLSX([{name:'Report',...rep},{name:'Data',...origin}]);
 $('save').onclick=()=>{if(data.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet.';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='sales-report.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('try').onclick=()=>load([["Downtown.csv", "Date,Product,Quantity,Amount\n2026-10-03,Americano,1,4000\n2026-10-07,Latte,4,18000\n2026-10-11,Cheesecake,7,42000\n2026-10-15,Americano,3,12000\n2026-10-19,Latte,6,27000\n2026-10-23,Cheesecake,2,12000\n2026-11-03,Americano,5,20000\n2026-11-07,Latte,1,4500\n2026-11-11,Cheesecake,4,24000\n2026-11-15,Americano,7,28000\n2026-11-19,Latte,3,13500\n2026-11-23,Cheesecake,6,36000"],["Riverside.csv", "Date,Product,Quantity,Amount\n2026-10-03,Latte,2,9000\n2026-10-07,Cheesecake,5,30000\n2026-10-11,Americano,1,4000\n2026-10-15,Latte,4,18000\n2026-10-19,Cheesecake,7,42000\n2026-10-23,Americano,3,12000\n2026-11-03,Latte,6,27000\n2026-11-07,Cheesecake,2,12000\n2026-11-11,Americano,5,20000\n2026-11-15,Latte,1,4500\n2026-11-19,Cheesecake,4,24000\n2026-11-23,Americano,7,28000"],["Airport.csv", "Date,Product,Quantity,Amount\n2026-10-03,Cheesecake,3,18000\n2026-10-07,Americano,6,24000\n2026-10-11,Latte,2,9000\n2026-10-15,Cheesecake,5,30000\n2026-10-19,Americano,1,4000\n2026-10-23,Latte,4,18000\n2026-11-03,Cheesecake,7,42000\n2026-11-07,Americano,3,12000\n2026-11-11,Latte,6,27000\n2026-11-15,Cheesecake,2,12000\n2026-11-19,Americano,5,20000\n2026-11-23,Latte,1,4500"]].map(([n,t])=>new File([t],n)));
-</script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-<script src="inapp.js" defer></script></body></html>
+</script><script src="inapp.js" defer></script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>

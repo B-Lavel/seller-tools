@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}:root{--bd:#1f4a3a;--dk:#143529;--ch:#ffe27a;--c:#1f6f54;--l:#e6f3ec}
 body{margin:0;background:var(--bd);color:#fff;font:17px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:1060px;margin:0 auto;padding:22px 16px 40px}h1{font-size:clamp(30px,8vw,52px);line-height:1.12;letter-spacing:-.05em;font-weight:900;margin:0 0 8px}h1 em{font-style:normal;color:var(--ch)}.in{margin:0 0 20px;font-size:18px}
+main{max-width:1060px;margin:0 auto;padding:22px 16px 40px}h1{font-size:clamp(30px,8vw,52px);line-height:1.12;letter-spacing:-.05em;font-weight:900;margin:0 0 8px}h1 .nb{white-space:nowrap}h1 em{font-style:normal;color:var(--ch)}.in{margin:0 0 20px;font-size:18px}
 .w{display:grid;grid-template-columns:1fr;gap:26px}button,input,textarea{font:inherit;color:#1c2b25}label.t,legend{display:block;font-weight:700;margin:0 0 6px;padding:0}
 textarea{display:block;width:100%;height:210px;border:0;border-radius:12px;padding:12px 14px;background:#fff;line-height:1.6;resize:vertical}input[type=text]{width:100%;height:48px;border:0;border-radius:12px;padding:0 14px;background:#fff}
 fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}.f{margin-top:18px}.n{margin:8px 0 0;font-weight:700;color:var(--ch);min-height:26px}.dup{background:var(--dk);border-radius:12px;padding:12px 14px;margin-top:8px}.dup p{margin:0 0 8px}.dup button{height:44px;border:0;border-radius:10px;padding:0 14px;background:#fff;margin:0 6px 6px 0;font-weight:700}
@@ -21,7 +21,7 @@ fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}.f{margin-top:18px}.n{ma
 #pr{display:none}@page{size:A4 portrait;margin:0}
 @media print{html,body{background:#fff;margin:0}main{display:none!important}#pr{display:block}}
 </style></head><body><main>
-<h1>이름만 붙여 넣으면<br><em>롤링페이퍼가 한 사람에 한 장씩</em></h1><p class="in">A4로 뽑아 교실에서 돌려 쓰세요. 자기 칸은 알아서 빠집니다.</p>
+<h1>이름만 붙여 넣으면<br><em>롤링페이퍼가 <span class="nb">한 사람에 한 장씩</span></em></h1><p class="in">A4로 뽑아 교실에서 돌려 쓰세요. 자기 칸은 알아서 빠집니다.</p>
 <div class="w"><div>
 <label class="t" for="nm">친구들 이름</label><textarea id="nm" spellcheck="false" autocomplete="off" placeholder="한 줄에 한 명씩 적거나&#10;엑셀 명단을 그대로 붙여 넣으세요"></textarea>
 <p class="n" id="ct" role="status"></p><div id="du"></div>
@@ -30,7 +30,7 @@ fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}.f{margin-top:18px}.n{ma
 <fieldset><label class="ck"><input type="checkbox" id="lb" checked>칸마다 쓰는 사람 이름 넣기</label><label class="ck"><input type="checkbox" id="te">선생님 칸도 넣기</label></fieldset>
 <button class="go" id="go" disabled>인쇄하기</button><p class="s" id="gs">이름을 두 명 이상 넣으면 인쇄할 수 있습니다.</p>
 </div><div class="pv"><div class="bar"><button id="pp" aria-label="앞 종이">‹</button><b id="who" aria-live="polite"></b><button id="nx" aria-label="다음 종이">›</button></div><div id="box"></div></div></div>
-<section class="how"><h2>알아 두세요</h2><ul><li>이름은 저장하지도 보내지도 않습니다. 창을 닫으면 사라집니다.</li><li>PDF로 받으려면 인쇄 창의 프린터 고르는 곳에서 'PDF로 저장'을 고르세요.</li><li>쓸 사람이 25명을 넘으면 한 사람에 두 장이 나옵니다. 양면으로 뽑으면 앞뒤 한 장이 됩니다.</li><li>한 번에 45명까지 됩니다.</li><li>카카오톡 같은 앱 안에서 열면 인쇄가 안 될 수 있습니다. 크롬이나 사파리에서 열어 주세요.</li><li>AI(Claude)가 만든 도구입니다. 많이 뽑기 전에 한 장만 먼저 뽑아 보세요.</li></ul></section>
+<section class="how"><h2>알아 두세요</h2><ul><li>이름은 저장하지도 보내지도 않습니다. 창을 닫으면 사라집니다.</li><li>PDF로 받으려면 인쇄 창의 프린터 고르는 곳에서 'PDF로 저장'을 고르세요.</li><li>쓸 사람이 25명을 넘으면 한 사람에 두 장이 나옵니다. 양면으로 뽑으면 앞뒤 한 장이 됩니다.</li><li>한 번에 45명까지 됩니다.</li><li>카카오톡 같은 앱 안에서 열면 인쇄가 안 될 수 있습니다. 크롬이나 사파리에서 열어 주세요.</li><li>AI(Claude)가 만든 도구입니다. 많이 뽑기 전에 한 장만 먼저 뽑아 보세요.</li></ul><p>함께 보기: <a href="seat-draw.html">교실 자리 뽑기</a>, <a href="roulette.html">경품 룰렛</a>, <a href="index.html?lang=ko">무료 도구 모음</a></p></section>
 </main><div id="pr"></div>
 <script>
 const $=i=>document.getElementById(i),MAX=45,CAP=25;
@@ -59,5 +59,6 @@ function build(){const f=document.createDocumentFragment(),o=opt();if(L.length>1
 CO.forEach((c,i)=>{const l=el('label'),r=el('input');r.type='radio';r.name='c';r.value=i;r.checked=!i;r.setAttribute('aria-label',c[0]);const s=el('span');s.style.background=c[1];l.append(r,s);$('cs').append(l)});
 document.querySelector('.w').addEventListener('input',draw);$('pp').onclick=()=>{at--;draw()};$('nx').onclick=()=>{at++;draw()};
 addEventListener('beforeprint',build);addEventListener('afterprint',()=>$('pr').replaceChildren());$('go').onclick=()=>{build();if(window.print)window.print()};addEventListener('resize',fit);draw();
-</script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-<script src="inapp.js" defer></script></body></html>
+</script>
+<script src="inapp.js" defer></script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</body></html>
