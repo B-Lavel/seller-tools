@@ -5,7 +5,7 @@
 <label id="lr" for="rate"></label><input id="rate" type="number" min="0" step="any" value="10">
 <button id="go"></button><div id="out" aria-live="polite"></div><small id="ai"></small>
 <script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
-var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=s.vat;
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.vat;
 $('l').innerHTML=langLinks();$('h').textContent=s.vat;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;
 $('lm').textContent=s.vatd;$('mode').options[0].text=s.m1;$('mode').options[1].text=s.m2;$('la').textContent=s.amt;$('lr').textContent=s.rate;$('go').textContent=s.go;
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}

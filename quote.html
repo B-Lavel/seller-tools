@@ -7,7 +7,7 @@
 <div id="out"></div><label id="ln"></label><input id="note"><p id="qv"></p>
 <button class="noprint" id="pr"></button><small class="noprint" id="ai"></small>
 <script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
-var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=s.quote;
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.quote;
 $('l').innerHTML=langLinks();$('h').textContent=s.qh;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;
 [['lto','qto'],['lfrom','qfrom'],['ld','qdate'],['thi','item'],['thq','qty'],['thu','unit'],['thl','line'],['add','add'],['lr','rate'],['ln','qnote'],['qv','qv'],['pr','print']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 var D=new Date();$('date').value=D.getFullYear()+'-'+String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');

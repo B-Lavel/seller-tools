@@ -576,7 +576,7 @@ function extras(b){var d=document.createElement('div'),h=document.createElement(
 function showPic(k){snd('btn');var p=$('pop'),d=document.createElement('div'),s=document.createElement('small');p.textContent='';d.appendChild(paint(k,460));d.appendChild(document.createTextNode(T.names[k.id]));s.textContent=fmt(k.mm)+' · '+fill(T.ate,{n:SV.dex[k.id]});d.appendChild(s);p.appendChild(d);p.hidden=false}
 function closeDex(){$('dex').hidden=true;$('pop').hidden=true}
 $('pop').onclick=function(){$('pop').hidden=true};
-document.title=T.title;cv.setAttribute('aria-label',T.aria);cv.setAttribute('role','application');
+cv.setAttribute('aria-label',T.aria);cv.setAttribute('role','application');
 $('logo').setAttribute('aria-label',T.title);$('logo').innerHTML='<span>'+T.logo[0]+'</span><br><span class="b">'+T.logo[1]+'</span>';$('tag').textContent=T.tag;
 $('bStart').textContent=T.start;$('bDex').textContent=$('bDex2').textContent=$('dexT').textContent=T.dex;$('bAgain').textContent=T.again;$('dexX').setAttribute('aria-label',T.close);
 $('bStart').onclick=$('bAgain').onclick=start;$('bDex').onclick=$('bDex2').onclick=function(){audio();openDex()};$('dexX').onclick=closeDex;$('snd').onclick=toggle;

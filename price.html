@@ -12,7 +12,7 @@
 <button id="go"></button><div id="out" aria-live="polite"></div><small id="note"></small><small id="ai"></small>
 <script src="calc.js"></script><script src="i18n.js"></script><script>
 var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};
-document.documentElement.lang=L;if(L!=='ko')document.title=s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
+document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.title;$('l').innerHTML=langLinks();$('h').textContent=s.title;
 $('back').textContent=s.back;$('back').href='index.html?lang='+L;
 [['lc','cost'],['ls','ship'],['lf','fee'],['la','ad'],['lg','margin'],['lp','price'],['go','go'],['note','note'],['ai','ai']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 $('lm').textContent={ko:'무엇을 구할까요?',en:'What do you want to find?',ja:'何を計算しますか?'}[L];$('mode').options[0].text=s.mode1;$('mode').options[1].text=s.mode2;

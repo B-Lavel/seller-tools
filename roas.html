@@ -12,7 +12,7 @@ var R={ko:{back:'← 처음으로',h:'손익분기 ROAS 계산기',lp:'판매가
 en:{back:'← Home',h:'Break-even ROAS Calculator',lp:'Selling price',lc:'Cost',ls:'Shipping paid by you',lf:'Total marketplace fee (%)',go:'Calculate',r1:'Profit per order before ads',r2:'Margin before ads',r3:'Break-even ROAS',r4:'Max ad spend per order',err:'Fees, cost and shipping already leave no profit, so it cannot be calculated.',note:'ROAS = ad-attributed revenue / ad spend x 100. Break-even ROAS = 100 / margin before ads x 100. Fee rates differ by marketplace; enter your own. Default values are examples.',ai:'Made by AI (Claude). Not a profit guarantee.'},
 ja:{back:'← ホーム',h:'損益分岐ROAS計算',lp:'販売価格',lc:'原価',ls:'送料(自己負担)',lf:'手数料合計(%)',go:'計算する',r1:'広告前の1件あたり利益',r2:'広告前の利益率',r3:'損益分岐ROAS',r4:'1件あたり使える最大広告費',err:'手数料・原価・送料だけで利益が出ないため計算できません。',note:'ROAS = 広告経由売上 ÷ 広告費 × 100。損益分岐ROAS = 100 ÷ 広告前利益率 × 100。手数料率は販路ごとに異なるのでご自身で入力してください。初期値は例です。',ai:'AI(Claude)が作成しました。利益を保証するものではありません。'}};
 var L=lang(),s=R[L],$=function(i){return document.getElementById(i)};
-document.documentElement.lang=L;if(L!=='ko')document.title=s.h;$('l').innerHTML=langLinks();$('h').textContent=s.h;$('back').textContent=s.back;$('back').href='index.html?lang='+L;
+document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.h;$('l').innerHTML=langLinks();$('h').textContent=s.h;$('back').textContent=s.back;$('back').href='index.html?lang='+L;
 [['lp','lp'],['lc','lc'],['ls','ls'],['lf','lf'],['go','go'],['note','note'],['ai','ai']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 function n(i){return parseFloat($(i).value)||0}
 function row(k,v){return '<div><span>'+k+'</span><b>'+v+'</b></div>'}

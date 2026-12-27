@@ -2,7 +2,7 @@
 <body><div class="l" id="l"></div><p><a id="back"></a></p><h1 id="h">글자 수 세기</h1>
 <textarea id="t" rows="8" style="width:100%;font-size:16px;padding:8px;box-sizing:border-box"></textarea><div id="out"></div><small id="ai"></small>
 <script src="calc3.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
-var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=s.cnt;
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.cnt;
 $('l').innerHTML=langLinks();$('h').textContent=s.cnt;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;$('t').placeholder=s.ph;
 function show(){var c=Calc3.count($('t').value);$('out').innerHTML=[['c1',c.chars],['c2',c.noSpace],['c3',c.utf8],['c4',c.euc],['c5',c.words],['c6',c.lines]].map(function(x){return '<div><span>'+s[x[0]]+'</span><b>'+x[1]+'</b></div>'}).join('')}
 $('t').oninput=show;show();
