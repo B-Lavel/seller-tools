@@ -2,14 +2,18 @@
 <body><div class="l" id="l"></div><p><a id="back"></a></p><h1 id="h">판매처 수수료 비교</h1><p id="ex"></p>
 <label id="lp" for="price"></label><input id="price" type="number" min="0" step="any" value="20000">
 <table><thead><tr><th id="tm"></th><th id="tf" style="width:90px"></th><th id="tx" style="width:100px"></th><th id="tn" class="r" style="width:100px"></th></tr></thead><tbody id="rows"></tbody></table>
-<button id="add"></button><small id="ai"></small>
+<p id="best" aria-live="polite"></p><button id="add"></button><small id="ai"></small>
+<style>#ko{margin-top:34px;border-top:1px solid #dbe2e7;padding-top:6px}#ko h2{font-size:20px;margin:26px 0 8px;line-height:1.35}#ko p,#ko ul{margin:8px 0}#ko ul{padding-left:20px}#ko li{margin:6px 0}#ko thead{display:table-header-group}#ko table{margin-top:10px;font-variant-numeric:tabular-nums}#ko td,#ko th{text-align:right;padding:8px 4px}#ko td:first-child,#ko th:first-child{text-align:left}#best{margin:16px 0 0;font-weight:700;font-size:18px}#best:empty{display:none}@media print{#ko{display:none}}</style><section id="ko"><h2>실제로 받는 돈 계산하는 법</h2><p>판매가에서 수수료와 건당 고정비를 뺍니다. 20,000원짜리를 수수료 12%, 건당 300원인 곳에서 팔면 20,000 - 2,400 - 300 = 17,300원입니다.</p>
+<h2>수수료율을 적기 전에 확인하세요</h2><ul><li>판매 수수료와 결제 수수료를 따로 받는 곳이면 두 비율을 더해서 적습니다.</li><li>안내된 수수료가 부가세 별도이면 1.1을 곱합니다. 10%라면 11%로 적습니다.</li><li>배송비에도 수수료가 붙는 곳이 있습니다. 그럴 때는 판매가에 배송비를 더해 비교하세요.</li><li>수수료율은 상품 종류마다 다르고 바뀌기도 합니다. 내 판매자 화면에 나온 숫자가 가장 정확합니다.</li></ul>
+<p>여기 나온 금액은 원가와 배송비를 빼기 전입니다. 남는 이익까지 보려면 판매가 계산기를 쓰세요.</p>
+<p>함께 보기: <a href="price.html">판매가와 마진 계산기</a>, <a href="vat.html">부가세 계산기</a></p></section>
 <script src="calc2.js"></script><script src="i18n.js"></script><script src="i18n2.js"></script><script>
-var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;if(L!=='ko')document.title=L==='ko'?document.title:s.fee;
+var L=lang(),s=T[L],$=function(i){return document.getElementById(i)};document.documentElement.lang=L;$('ko').hidden=L!=='ko';if(L!=='ko')document.title=L==='ko'?document.title:s.fee;
 $('l').innerHTML=langLinks();$('h').textContent=s.fee;$('back').textContent=s.back;$('back').href='index.html?lang='+L;$('ai').textContent=s.ai;$('ex').textContent=s.example;
 [['lp','sprice'],['tm','market'],['tf','feepct'],['tx','fixed'],['tn','net'],['add','addm']].forEach(function(p){$(p[0]).textContent=s[p[1]]});
 function f(x){return Number(x).toLocaleString(L==='ko'?'ko-KR':L==='ja'?'ja-JP':'en-US')}
 function addRow(n,p,x){var tr=document.createElement('tr');tr.innerHTML='<td><input class="n" value="'+n+'"></td><td><input class="f" type="number" min="0" step="any" value="'+p+'"></td><td><input class="x" type="number" min="0" value="'+x+'"></td><td class="r a"></td>';tr.oninput=calc;[].forEach.call(tr.children,function(td,i){var h=document.querySelectorAll('th')[i].textContent;if(h){td.dataset.l=h;var x=td.querySelector('input');if(x)x.setAttribute('aria-label',h)}});$('rows').appendChild(tr);calc()}
-function calc(){var pr=parseFloat($('price').value)||0;[].forEach.call($('rows').children,function(tr){var o=Calc2.payout(pr,parseFloat(tr.querySelector('.f').value)||0,parseFloat(tr.querySelector('.x').value)||0);tr.querySelector('.a').textContent=f(o.net)})}
+var B={ko:['가장 많이 받는 곳: ','원','이름 없는 판매처'],en:['You receive the most at: ','','unnamed shop'],ja:['受取額が最も多い: ','','名前のない販売先']}[L];function calc(){var top=null,tie=0,k=0,pr=parseFloat($('price').value)||0;[].forEach.call($('rows').children,function(tr){var o=Calc2.payout(pr,parseFloat(tr.querySelector('.f').value)||0,parseFloat(tr.querySelector('.x').value)||0);tr.querySelector('.a').textContent=f(o.net);k++;if(!top||o.net>top.n){top={n:o.net,t:tr.querySelector('.n').value.trim()||B[2]};tie=0}else if(o.net===top.n)tie=1});$('best').textContent=k>1&&!tie&&top.n>0?B[0]+top.t+' ('+f(top.n)+B[1]+')':''}
 $('price').oninput=calc;$('add').onclick=function(){addRow('',0,0)};addRow(s.mine+' A',10,0);addRow(s.mine+' B',5.5,0);addRow(s.mine+' C',12,300);
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 </body></html>
