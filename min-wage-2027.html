@@ -49,7 +49,7 @@ function show(){const a=read($('a').value),b=read($('b').value),h=read($('h').va
  if(err){$('big').textContent='-';$('big').className='';$('why').textContent=err;for(const k of['m6','m7','d6','d7','r6','r7'])$(k).textContent='-';$('hr').textContent=$('ws').textContent='';return}
  const pay=Math.round(a+b),c=calc(pay,h),g=c[7].gap;
  $('big').className=g<0?'no':'yes';$('big').textContent=g<0?`한 달 ${won(-g)} 모자라요`:g?'넘어요':'딱 맞아요';
- $('why').textContent=g<0&&c[6].gap>=0?'올해는 넘지만 내년 1월부터는 모자랍니다.':g<0?'올해 기준으로도 모자랍니다.':g?`최저 월급보다 한 달 ${won(g)} 많습니다.`:'최저 월급과 같습니다.';
+ $('why').textContent=g<0&&c[6].gap>=0?'2026년에는 넘지만 2027년 1월부터는 모자랍니다.':g<0?'2026년 기준으로도 모자랍니다.':g?`최저 월급보다 한 달 ${won(g)} 많습니다.`:'최저 월급과 같습니다.';
  for(const y of[6,7]){$('m'+y).textContent=won(c[y].need);$('d'+y).textContent=(c[y].gap>0?'+':'')+won(c[y].gap);$('r'+y).textContent=won(c.r)}
  $('hr').textContent=`한 달 ${(Math.round(c.t*100)/100).toLocaleString('ko-KR')}시간으로 계산했습니다.${h>=15?' 주휴 시간이 들어 있습니다.':' 한 주 15시간 미만이라 주휴 시간은 없습니다.'}`;
  if(Math.abs(g)<c[7].need*.003&&g)W.push('차이가 아주 작습니다. 한 달 시간을 어떻게 잡느냐에 따라 달라질 수 있으니 1350에 확인해 보세요.');
