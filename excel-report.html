@@ -103,18 +103,21 @@ async function parseXLSX(buf){
   path=path[0]==='/'?path.slice(1):'xl/'+path;
   const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
   const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
-  let isDate=[];
+  let isDate=[],code=[],time=[];
   if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
     tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
     const xfs=tags(st,'cellXfs')[0];
-    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[]}
+    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[];
+    if(xfs)tags(xfs,'xf').forEach((x,j)=>{const i=+x.getAttribute('numFmtId'),c=custom[i]||'';code[j]=/^0{2,}$/.test(c)?c.length:0;time[j]=(i>=18&&i<=21)||(/h/i.test(c)&&!/[yd]/i.test(c))})}
   const rows=[];
   for(const r of tags(xml(await z[path]()),'row')){const row=[];
     for(const c of tags(r,'c')){
       const ref=c.getAttribute('r');let i=row.length;
       if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
-      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
-      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
+      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'',st=+c.getAttribute('s'),plain=v!==''&&(!t||t==='n');
+      if(plain&&code[st]&&/^\d+$/.test(v)){row[i]=v.padStart(code[st],'0');continue}
+      if(plain&&time[st]){const m=Math.round(+v*1440);row[i]=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');continue}
+      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+(+v).toPrecision(15)):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
 const TOTAL=/^(.*\s)?(총\s*합\s*계|합\s*계|총\s*계|소\s*계|누\s*계)\s*:?$|^(총\s*)?계$|\s요약$|^(grand\s*|sub[-\s]*)?totals?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));

@@ -103,18 +103,21 @@ async function parseXLSX(buf){
   path=path[0]==='/'?path.slice(1):'xl/'+path;
   const b1904=/^(1|true)$/.test(tags(book,'workbookPr')[0]?.getAttribute('date1904')||'');
   const strs=z['xl/sharedStrings.xml']?tags(xml(await z['xl/sharedStrings.xml']()),'si').map(textOf):[];
-  let isDate=[];
+  let isDate=[],code=[],time=[];
   if(z['xl/styles.xml']){const st=xml(await z['xl/styles.xml']()),custom={};
     tags(st,'numFmt').forEach(f=>custom[f.getAttribute('numFmtId')]=f.getAttribute('formatCode').replace(/"[^"]*"|\[[^\]]*\]|\\./g,''));
     const xfs=tags(st,'cellXfs')[0];
-    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[]}
+    isDate=xfs?tags(xfs,'xf').map(x=>{const i=+x.getAttribute('numFmtId');return (i>=14&&i<=22)||/[ymdh]/i.test(custom[i]||'')}):[];
+    if(xfs)tags(xfs,'xf').forEach((x,j)=>{const i=+x.getAttribute('numFmtId'),c=custom[i]||'';code[j]=/^0{2,}$/.test(c)?c.length:0;time[j]=(i>=18&&i<=21)||(/h/i.test(c)&&!/[yd]/i.test(c))})}
   const rows=[];
   for(const r of tags(xml(await z[path]()),'row')){const row=[];
     for(const c of tags(r,'c')){
       const ref=c.getAttribute('r');let i=row.length;
       if(ref){i=0;for(const ch of ref.replace(/\d/g,''))i=i*26+ch.charCodeAt(0)-64;i--}
-      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'';
-      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+v):v}
+      const t=c.getAttribute('t'),v=tags(c,'v')[0]?.textContent??'',st=+c.getAttribute('s'),plain=v!==''&&(!t||t==='n');
+      if(plain&&code[st]&&/^\d+$/.test(v)){row[i]=v.padStart(code[st],'0');continue}
+      if(plain&&time[st]){const m=Math.round(+v*1440);row[i]=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');continue}
+      row[i]=t==='s'?strs[+v]:t==='inlineStr'?textOf(c):t==='b'?(v==='1'?'TRUE':'FALSE'):v!==''&&!t&&isDate[+c.getAttribute('s')]?dateText(+v,b1904):v!==''&&(!t||t==='n')?String(+(+v).toPrecision(15)):v}
     rows.push(Array.from(row,x=>x??''))}
   return rows}
 const TOTAL=/^(.*\s)?(grand\s*|sub[-\s]*)?totals?\s*:?$/i,isTotal=r=>r.some(c=>TOTAL.test(c.trim()));
@@ -238,5 +241,6 @@ const book=()=>toXLSX([{name:'Report',...rep},{name:'Data',...origin}]);
 $('save').onclick=()=>{if(data.rows.length>1048575){$('msg').textContent='Too many rows for one Excel sheet.';return}
 const a=document.createElement('a');a.href=URL.createObjectURL(book());a.download='sales-report.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('try').onclick=()=>load([["Downtown.csv", "Date,Product,Quantity,Amount\n2026-10-03,Americano,1,4000\n2026-10-07,Latte,4,18000\n2026-10-11,Cheesecake,7,42000\n2026-10-15,Americano,3,12000\n2026-10-19,Latte,6,27000\n2026-10-23,Cheesecake,2,12000\n2026-11-03,Americano,5,20000\n2026-11-07,Latte,1,4500\n2026-11-11,Cheesecake,4,24000\n2026-11-15,Americano,7,28000\n2026-11-19,Latte,3,13500\n2026-11-23,Cheesecake,6,36000"],["Riverside.csv", "Date,Product,Quantity,Amount\n2026-10-03,Latte,2,9000\n2026-10-07,Cheesecake,5,30000\n2026-10-11,Americano,1,4000\n2026-10-15,Latte,4,18000\n2026-10-19,Cheesecake,7,42000\n2026-10-23,Americano,3,12000\n2026-11-03,Latte,6,27000\n2026-11-07,Cheesecake,2,12000\n2026-11-11,Americano,5,20000\n2026-11-15,Latte,1,4500\n2026-11-19,Cheesecake,4,24000\n2026-11-23,Americano,7,28000"],["Airport.csv", "Date,Product,Quantity,Amount\n2026-10-03,Cheesecake,3,18000\n2026-10-07,Americano,6,24000\n2026-10-11,Latte,2,9000\n2026-10-15,Cheesecake,5,30000\n2026-10-19,Americano,1,4000\n2026-10-23,Latte,4,18000\n2026-11-03,Cheesecake,7,42000\n2026-11-07,Americano,3,12000\n2026-11-11,Latte,6,27000\n2026-11-15,Cheesecake,2,12000\n2026-11-19,Americano,5,20000\n2026-11-23,Latte,1,4500"]].map(([n,t])=>new File([t],n)));
-</script><script src="inapp.js" defer></script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
+</script>
+<script src="inapp.js" defer></script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 </body></html>
