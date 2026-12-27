@@ -42,4 +42,4 @@ try{if(navigator.canShare&&navigator.canShare({files:[new File(['a'],'a.jpg',{ty
 $('sh').onclick=function(){blob().then(function(b){return navigator.share({files:[new File([b],NM,{type:'image/jpeg'})]})}).catch(function(e){if(e.name!=='AbortError')$('msg').textContent='Sharing didn’t work here. Save the image and send it instead.'})};
 var d=new Date();if(d>=new Date(2027,0,18)&&d<new Date(2027,1,12))who='Lunar New Year';list();pics();$('t1').value=S[who][0][0];$('t2').value=S[who][0][1];draw();
 </script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-</body></html>
+<script src="inapp.js" defer></script></body></html>

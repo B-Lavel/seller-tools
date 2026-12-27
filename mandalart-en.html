@@ -79,4 +79,4 @@ function paint(){const W=1800,H=2000,c=document.createElement('canvas');c.width=
 $('im').onclick=()=>paint().toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mandala-chart.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},'image/png');
 edit();view();
 </script><p id="pvl"><a href="https://b-lavel.github.io/en/privacy.html">Privacy</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-</body></html>
+<script src="inapp.js" defer></script></body></html>
