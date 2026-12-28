@@ -11,13 +11,14 @@ main{max-width:960px;margin:0 auto;padding:36px 24px}h1{font-size:28px;margin:0 
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
 label,legend{font-weight:700;padding:0}fieldset{border:0;margin:0 0 22px;padding:0}legend{margin-bottom:6px}
 input{font:inherit;border:1px solid #87968e;border-radius:8px;background:#fff;color:inherit;padding:10px 12px;width:100%;font-variant-numeric:tabular-nums}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.days label{text-align:center;font-size:15px}.days input{text-align:center;padding:10px 2px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.days label{text-align:center;font-size:15px}.days input{text-align:center;padding:10px 2px;font-size:16px}
 .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}button{font:inherit;font-size:15px;font-weight:700;border:2px solid #1f7a4d;border-radius:8px;padding:8px 12px;background:#fff;color:#1f7a4d;cursor:pointer}button[aria-pressed=true]{background:#1f7a4d;color:#fff}
 .hint{margin:8px 0 0;font-size:14px;color:#53605a}:focus-visible{outline:3px solid #0b57a4;outline-offset:2px}
 #big{font-size:44px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}#why{margin:4px 0 16px}
 table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5e2}td{padding:10px 14px;border-bottom:1px solid #e8edea}td+td{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .warn{color:#9a2a1c;font-weight:700;margin:12px 0 0}.more p,.more li{max-width:62ch;color:#35413b}
-@media(max-width:720px){main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
+.gm{display:flex;gap:14px;align-items:center;margin:26px 0 0;padding:10px;border:1px solid #dfe5e2;border-radius:12px;background:#fff;color:inherit;text-decoration:none;max-width:520px}.gm img{width:104px;height:auto;border-radius:8px;flex:none}.gm b{display:block;color:#1f7a4d}.gm span{font-size:15px;color:#35413b}
+@media(max-width:720px){.yr{gap:6px}.yr button{flex:1;padding:8px 4px;font-size:14px;white-space:nowrap}main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
 #big{font-size:36px}#big.no{color:#9a2a1c}#big.yes{color:#1f7a4d}fieldset p.hint{margin-top:6px}th{padding:10px 14px;text-align:left;border-bottom:1px solid #dfe5e2;font-size:15px}th+th,td+td{text-align:right}
 @media(max-width:400px){td,th{padding:9px 8px;font-size:15px}#big{font-size:30px}}</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
 <h1>내 월급, 2027년 최저임금 넘을까?</h1>
@@ -28,7 +29,7 @@ table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5
 <fieldset><label for="h">한 주에 정한 근무 시간</label><input id="h" inputmode="decimal" maxlength="5"><div class="bt"><button type="button" data-h="40">주 40시간</button><button type="button" data-h="30">주 30시간</button><button type="button" data-h="20">주 20시간</button></div><p class="hint">쉬는 시간과 연장 근무는 빼고, 계약할 때 정한 시간입니다.</p></fieldset></form>
 <div aria-live="polite"><b>2027년 기준</b><div id="big"></div><p id="why"></p>
 <table><thead><tr><th scope="col"></th><th scope="col">2026년</th><th scope="col">2027년</th></tr></thead><tbody><tr><td>최저시급</td><td>10,320원</td><td>10,700원</td></tr><tr><td>이 시간의 최저 월급</td><td id="m6"></td><td id="m7"></td></tr><tr><td>내 월급과 차이</td><td id="d6"></td><td id="d7"></td></tr><tr><td>내 시급</td><td id="r6"></td><td id="r7"></td></tr></tbody></table>
-<p class="hint" id="hr"></p><div id="ws"></div></div></div>
+<p class="hint" id="hr"></p><div id="ws"></div><a class="gm" href="games/dawn-store.html"><img src="games/img/h-dawn-store.webp" width="104" height="71" alt="" loading="lazy"><span><b>쉬는 시간에 한 판: 새벽 편의점</b>편의점 알바가 되어 간식 괴물을 막는 3분 게임. 설치 없이 무료예요.</span></a></div></div>
 <section class="more"><h2>식대도 최저임금에 들어가나요?</h2><p>매달 현금으로 받는 식대와 교통비, 상여금은 2024년부터 전부 들어갑니다. 그 전에는 일부를 빼고 계산했습니다. 밥을 직접 주는 것처럼 현금이 아닌 것은 들어가지 않습니다.</p>
 <h2>빼고 계산하는 돈</h2><ul><li>연장 근무와 휴일 근무로 받은 돈, 야간 가산 수당</li><li>안 쓴 연차에 대한 수당</li><li>분기나 명절에 한 번 나오는 것처럼 매달 나오지 않는 상여금</li></ul>
 <h2>계산 방법</h2><p>월급을 한 달 시간으로 나눠 시급과 비교합니다. 한 달 시간에는 주휴 시간도 들어갑니다. 주 40시간이면 주휴 8시간을 더한 48시간에 한 달 평균 약 4.345주를 곱해 209시간입니다. 정부가 발표한 2027년 최저 월급 2,236,300원도 209시간으로 계산한 금액입니다.</p>
