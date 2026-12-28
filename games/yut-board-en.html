@@ -104,4 +104,4 @@ $('v').onclick=x=>{const b=x.target.closest('button');if(b&&!busy&&s.rolls)cast(
 const pick=x=>{const g=x.target.closest('[data-i]');if(g&&!busy&&!cpu())move(sel,+g.dataset.i)};$('bd').onclick=pick;$('bd').onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();pick(x)}};
 $('undo').onclick=()=>{if(busy||!H.length)return;ver++;do s=H.pop();while(solo()&&s.turn===1&&H.length);sel=null;say('Undone.');save();draw();turn()};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.s&&d.s.win<0){C={...C,...d.C};s=d.s;H=d.H||[];$('cont').hidden=false}}catch(x){}setup();
-</script></body></html>
+</script><script src="/seller-tools/visit.js" defer></script></body></html>

@@ -62,4 +62,4 @@ $('f').onsubmit=e=>{e.preventDefault();const r=parse($('b').value),bad=typeof r=
 const text=()=>'2027년 우리 나이\n'+[...P].reverse().map(p=>{const r=info(p);return `- ${p.n||p.y+'년생'}: 만 ${r.to}세(${r.first?'1월 1일':r.B}부터), 세는 나이 ${r.cnt}살, ${r.z}띠`}).join('\n')+'\nhttps://b-lavel.github.io/seller-tools/age-2027.html';
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('cm').textContent='복사했습니다. 가족 대화방에 붙여 넣어 보세요.'}catch(e){$('cm').textContent='복사가 막혀 있습니다. 화면을 캡처해 주세요.'}};
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-</body></html>
+<script src="/seller-tools/visit.js" defer></script></body></html>

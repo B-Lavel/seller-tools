@@ -69,4 +69,4 @@ const text=()=>'2027년 연차 계획 ('+L.size+'일)\n'+plan().map(([a,b])=>`- 
 $('copy').onclick=async()=>{if(!L.size){$('msg').textContent='달력에서 연차를 먼저 표시해 주세요.';return}try{await navigator.clipboard.writeText(text());$('msg').textContent='복사했습니다. 메신저에 붙여 넣으세요.'}catch(e){$('msg').textContent='복사가 막혀 있습니다. 달력 인쇄를 써 주세요.'}};
 rec();draw();
 </script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
-<script src="inapp.js" defer></script></body></html>
+<script src="inapp.js" defer></script><script src="/seller-tools/visit.js" defer></script></body></html>
