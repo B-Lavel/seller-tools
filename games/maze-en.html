@@ -82,7 +82,8 @@ function step(d){fade=Math.max(0,fade-d*2.5);if(msg&&(msg.t-=d)<=0)msg=null;if(f
   q.go+=d*(2.3+Math.min(1.2,fl*.08))*(q.s>0?.35:1);if(q.go>=1){q.x+=DX[q.d];q.y+=DY[q.d];q.go=0;q.mv=false}q.px=q.x+(q.mv?DX[q.d]*q.go:0);q.py=q.y+(q.mv?DY[q.d]*q.go:0);
   if(inv<=0&&Math.hypot(q.px-P.px,q.py-P.py)<.55){oil=Math.max(.1,oil-8);inv=2;q.s=3;say(X.ghost);SF.ghost();burst(P.px,P.py,'#c9c4ff',12)}})}
 /* 화면 */
-function size(){D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=dk.width=Math.round(W*D);cv.height=dk.height=Math.round(H*D);C=Math.round(Math.max(50,Math.min(84,Math.min(W/6.4,H/7.4))));if(open)paint();if(P){cam.x=(P.x+.5)*C;cam.y=(P.y+.5)*C}}
+var DQ=2,QN=0,QT=0;function slowF(q,on,now,set){if(!on||q>400){QN=QT=0;return}QT+=q;if(++QN<40)return;var v=QT/QN,i,L=[2,1.5,1.1];QN=QT=0;if(v>40)for(i=0;i<3;i++)if(L[i]<now-.01){DQ=L[i];set();return}}
+function size(){D=Math.min(DQ,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=dk.width=Math.round(W*D);cv.height=dk.height=Math.round(H*D);C=Math.round(Math.max(50,Math.min(84,Math.min(W/6.4,H/7.4))));if(open)paint();if(P){cam.x=(P.x+.5)*C;cam.y=(P.y+.5)*C}}
 function hash(a,b){var n=Math.sin(a*127.1+b*311.7+fl*17)*43758.5;return n-Math.floor(n)}
 function paint(){var m=C*.6,q=D,x,y,i,w=C*.3,k0=TH[th];bg.width=Math.round((nx*C+m*2)*q);bg.height=Math.round((ny*C+m*2)*q);var b=bg.getContext('2d');b.setTransform(q,0,0,q,m*q,m*q);b.fillStyle=k0[0];b.fillRect(-m,-m,nx*C+m*2,ny*C+m*2);
  for(y=0;y<ny;y++)for(x=0;x<nx;x++)for(i=0;i<4;i++){var u=hash(x*4+i,y),v=hash(y*4+i,x+50);b.fillStyle=i%2?k0[1]:k0[2];b.beginPath();b.ellipse((x+.2+u*.6)*C,(y+.2+v*.6)*C,C*(.05+u*.05),C*.04,u*3,0,TAU);b.fill()}
@@ -117,7 +118,7 @@ function draw(now){g.setTransform(D,0,0,D,0,0);g.fillStyle='#0b1620';g.fillRect(
  if(ph==='intro'){return}
  txt(X.fl(fl),16,30,24,'#fff','left');var bw=Math.min(W-205,300),n=oil/MAX,y=52,low=oil<10;g.fillStyle='#0c1a14';g.beginPath();g.roundRect(13,y-3,bw+6,24,12);g.fill();if(n>0){g.fillStyle=low?(Math.floor(now/250)%2?'#ff7a5c':'#ffb38a'):'#ffd23c';g.beginPath();g.roundRect(16,y,Math.max(18,bw*n),18,9);g.fill()}txt(Math.ceil(oil),16+bw/2,y+10,15,'#fff');
  if(I.key){g.globalAlpha=key.got?1:.35;pic('key',bw+38,y+9,30);g.globalAlpha=1}if(msg&&ph==='play'){var zz=Math.min(28,W/14),yy=Math.max(H*.2,top+10);txt(msg.s,W/2,yy,zz,'#fff3c4');if(msg.s2)txt(msg.s2,W/2,yy+zz*1.4,zz*.85,'#9ff5e6')}}
-var last=0;function loop(n){var d=Math.min(.05,(n-last)/1000||0);last=n;step(d);draw(n);requestAnimationFrame(loop)}
+var last=0;function loop(n){if(last)slowF(n-last,ph==='play',D,size);var d=Math.min(.05,(n-last)/1000||0);last=n;step(d);draw(n);requestAnimationFrame(loop)}
 /* 손가락: 민 쪽으로. 떼지 않고 방향만 바꿔도 된다 */
 cv.addEventListener('pointerdown',function(e){e.preventDefault();audio();sw={id:e.pointerId,x:e.clientX,y:e.clientY,d:-1,m:0};try{cv.setPointerCapture(e.pointerId)}catch(z){}});
 cv.addEventListener('pointermove',function(e){if(!sw||e.pointerId!==sw.id)return;var x=e.clientX-sw.x,y=e.clientY-sw.y,r=Math.hypot(x,y);if(r<16)return;var a=Math.abs(x),b=Math.abs(y);if(Math.max(a,b)>Math.min(a,b)*1.25){var d=a>b?(x>0?0:2):(y>0?1:3);if(d!==sw.d){sw.d=d;push(d,true)}sw.m=1}if(r>26){sw.x=e.clientX-x*20/r;sw.y=e.clientY-y*20/r}});
