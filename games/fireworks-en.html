@@ -18,8 +18,11 @@ button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:
 @media(max-width:420px){.r button{font-size:14px;padding:12px 6px}}
 @media(max-width:350px){#bar .r{flex-wrap:wrap}.r #send{flex:1 0 100%}}
 @media(max-height:460px){#lab{display:inline;margin-right:8px;font-size:15px}#clk{display:inline;font-size:20px}#bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bar form{flex:1}#bar .r{margin:0}#say{flex:1 0 100%;min-height:0;margin:0}.r button{flex:none}}
+#home{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));padding:8px 8px 4px;font-size:14px;line-height:1;font-weight:700;color:#cfd7ff;text-underline-offset:3px;text-shadow:0 1px 6px #0b1030}
+@media(max-width:600px){.ny #top{top:calc(36px + env(safe-area-inset-top))}}
 </style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="New Year Countdown Fireworks"><meta property="og:description" content="Write in the sky with fireworks and send it to a friend."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-fireworks-en.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/fireworks-en.html"><!--/og--></head><body>
 <canvas id="bg"></canvas><canvas id="fx" aria-label="Fireworks sky"></canvas>
+<a id="home" href="https://b-lavel.github.io/en/">More games</a>
 <div id="top"><div id="lab"></div><div id="clk"></div></div><div id="cd" aria-hidden="true"></div>
 <div id="bar"><p id="say" role="status"></p><form id="f"><input id="t" maxlength="14" autocomplete="off" aria-label="Message to write in the sky" placeholder="Your message (up to 14)"><button class="go">Launch</button></form>
 <div class="r"><button type="button" id="send" hidden>Send to a friend</button><button type="button" id="pre">Preview midnight</button><button type="button" id="snd" aria-pressed="true">Sound on</button></div></div>
@@ -27,8 +30,8 @@ button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:
 <script>
 // 이 프로그램은 AI(Claude)가 만들었습니다. 새해까지 남은 시간은 보는 사람의 기기 시계를 따릅니다.
 const EN=document.documentElement.lang==='en',S=EN?{
- left:y=>'Until '+y,d:'d',tap:'Type a message or tap the sky',demo:['Thank you','Miss you','Love you','Cheers!'],on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',pre:'This is a preview',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',new1:y=>'It is '+y+'!',again:'Play the show again',pre0:'Preview midnight',late:'Midnight has passed. Here are your fireworks!',awake:'Your screen will stay on until midnight',share:'I sent you a firework. Tap to see it!',empty:'Type something first'}:{
- left:y=>y+'년까지',d:'일',tap:'하고 싶은 말을 쓰거나 하늘을 눌러 보세요',demo:['고마웠어','보고 싶다','사랑해','수고했어'],on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',pre:'미리 보기예요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',new1:y=>y+'년 새해가 밝았어요',again:'새해 불꽃 다시 보기',pre0:'새해 미리 보기',late:'자정이 지났어요. 새해 불꽃을 쏠게요!',awake:'자정까지 화면이 꺼지지 않게 해 둘게요',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요'};
+ left:y=>'Until '+y,d:'d',tap:'Type a message or tap the sky',demo:['Thank you','Miss you','Love you','Cheers!'],on:'Sound on',off:'Sound off',new:y=>'Happy '+y+'!',end:'Happy New Year',pre:'This is a preview',copied:'Link copied. Paste it to a friend!',fail:'Could not copy. Copy this: ',new1:y=>'It is '+y+'!',again:'Play the show again',pre0:'Preview midnight',late:'Midnight has passed. Here are your fireworks!',awake:'Your screen will stay on until midnight',share:'I sent you a firework. Tap to see it!',empty:'Type something first',sent:'Send it and your friend sees this too',reply:'Send a firework back!',rph:'Your reply (up to 14)'}:{
+ left:y=>y+'년까지',d:'일',tap:'하고 싶은 말을 쓰거나 하늘을 눌러 보세요',demo:['고마웠어','보고 싶다','사랑해','수고했어'],on:'소리 켜짐',off:'소리 꺼짐',new:y=>y+'년이에요!',end:'새해 복 많이 받으세요',pre:'미리 보기예요',copied:'주소를 복사했어요. 친구에게 붙여 넣으세요!',fail:'복사가 안 돼요. 이 주소를 복사하세요: ',new1:y=>y+'년 새해가 밝았어요',again:'새해 불꽃 다시 보기',pre0:'새해 미리 보기',late:'자정이 지났어요. 새해 불꽃을 쏠게요!',awake:'자정까지 화면이 꺼지지 않게 해 둘게요',share:'불꽃을 보냈어요. 눌러서 보세요!',empty:'먼저 하고 싶은 말을 적어 주세요',sent:'친구에게 보내면 이 말이 그대로 터져요',reply:'나도 불꽃으로 답장해 보세요!',rph:'답장할 말 (14자까지)'};
 const $=i=>document.getElementById(i),fx=$('fx'),bg=$('bg'),g=fx.getContext('2d'),b=bg.getContext('2d'),R=Math.random,TAU=Math.PI*2;
 let W,H,D,G,off=0;const now=()=>Date.now()+off;
 /* 도시: 늘 같은 모양이 나오게 정해진 난수를 쓴다 */
@@ -78,7 +81,7 @@ function tickShow(d){const s=show;s.t+=d;if(s.real&&s.t<.5)s.t=Math.max(s.t,sinc
  if(t>7.8&&!s.w){s.w=1;word(S.end,W/2,G*.4,P[6],3)}if(t>21){show=null;$('say').textContent=''}}
 /* 한 장면 */
 let hudT='';
-function hud(){const y0=fresh();if(y0){const k='f'+y0;if(k!==hudT){hudT=k;$('clk').textContent=S.new1(y0);$('lab').textContent='';$('pre').textContent=S.again}return}if(hudT[0]==='f')$('pre').textContent=S.pre0;const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
+function hud(){const y0=fresh();document.body.classList.toggle('ny',!!y0);if(y0){const k='f'+y0;if(k!==hudT){hudT=k;$('clk').textContent=S.new1(y0);$('lab').textContent='';$('pre').textContent=S.again}return}if(hudT[0]==='f')$('pre').textContent=S.pre0;const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
 /* 시범: 처음 연 사람이 손대기 전까지 불꽃 글자를 몇 번 보여 준다. 누르거나 글을 쓰면 바로 그만둔다 */
 let demo=0,dt=0,dk=0;const quit=()=>{demo=-1};for(const e of['pointerdown','keydown','input'])addEventListener(e,quit,true);if(matchMedia('(prefers-reduced-motion: reduce)').matches)quit();
 function tickDemo(d){if(demo<0||show||!$('gift').hidden||document.hidden)return;if(left()<20){quit();return}dt+=d;if(dt<demo)return;demo=dt+5.2;const w=S.demo[dk%S.demo.length],s=dk%2?-1:1;launch(W/2,G*.4,{word:w,T:.8,c:P[1+dk%5]});launch(W*(.5-s*.31),G*.66,{T:1.5,s:.8,kind:['ring','heart'][dk%2]});launch(W*(.5+s*.3),G*.7,{T:2.1,s:.75,kind:['ball','two'][dk%2]});if(++dk>=8)quit()}
@@ -101,7 +104,7 @@ fx.addEventListener('pointerdown',e=>{$('t').blur();hit(e)});fx.addEventListener
 addEventListener('pointerdown',()=>{audio();if(ac&&ac.state==='suspended'&&on)ac.resume()},true);addEventListener('keydown',()=>{audio();if(ac&&ac.state==='suspended'&&on)ac.resume()},true);
 const clean=s=>[...String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim()].slice(0,14).join('');let msg='';
 function fire(s){msg=s;launch(W/2,G*.4,{word:s,T:.9,c:P[1+Math.floor(R()*5)]});setTimeout(()=>{launch(W*.16,G*.55);launch(W*.84,G*.55)},700);$('send').hidden=false}
-$('f').onsubmit=e=>{e.preventDefault();const s=clean($('t').value);if(!s){$('say').textContent=S.empty;return}$('say').textContent='';$('t').blur();fire(s)};
+$('f').onsubmit=e=>{e.preventDefault();const s=clean($('t').value);if(!s){$('say').textContent=S.empty;return}$('say').textContent=S.sent;$('t').blur();fire(s)};
 $('pre').onclick=()=>{const l=left();if(!show&&l>40)start(5,fresh()||year(),false)};
 $('snd').onclick=()=>{on=!on;$('snd').textContent=on?S.on:S.off;$('snd').setAttribute('aria-pressed',on);if(on){audio();if(ac)ac.resume()}else if(ac)ac.suspend()};
 const link=()=>(location.protocol==='file:'?'https://b-lavel.github.io/seller-tools/games/fireworks'+(EN?'-en':'')+'.html':location.origin+location.pathname)+'#m='+encodeURIComponent(msg);
@@ -111,7 +114,7 @@ addEventListener('visibilitychange',()=>{if(ac&&on)document.hidden?ac.suspend():
 let lock=null,asking=false,told=false;async function awake(){const want=!document.hidden&&(left()<3600||!!show);if(!want){if(lock){const k=lock;lock=null;try{await k.release()}catch(e){}}return}if(lock||asking||!navigator.wakeLock)return;asking=true;try{const k=await navigator.wakeLock.request('screen');lock=k;k.addEventListener('release',()=>{if(lock===k)lock=null});if(!told&&left()<3600&&!show){told=true;$('say').textContent=S.awake}}catch(e){}asking=false}
 setInterval(awake,5000);addEventListener('visibilitychange',awake);awake();
 /* 친구가 보낸 불꽃 */
-function gift(){const m=location.hash.match(/^#m=(.+)$/);if(!m)return;let s='';try{s=clean(decodeURIComponent(m[1]))}catch(e){}if(!s)return;$('gift').hidden=false;$('open').focus();$('open').onclick=()=>{$('gift').hidden=true;[.3,.7].forEach((x,i)=>setTimeout(()=>launch(W*x,G*.4),i*350));setTimeout(()=>fire(s),1500)}}
+function gift(){const m=location.hash.match(/^#m=(.+)$/);if(!m)return;let s='';try{s=clean(decodeURIComponent(m[1]))}catch(e){}if(!s)return;$('gift').hidden=false;$('open').focus();$('open').onclick=()=>{$('gift').hidden=true;[.3,.7].forEach((x,i)=>setTimeout(()=>launch(W*x,G*.4),i*350));/* 받은 말을 되돌려 보내지 않게, 내 말을 쏘기 전에는 보내기를 숨긴다 */setTimeout(()=>{fire(s);$('send').hidden=true;$('say').textContent=S.reply;$('t').placeholder=S.rph},1500)}}
 addEventListener('hashchange',gift);$('say').textContent=S.tap;gift();
 window.__game={demo:()=>demo,quit,state:()=>({sp:sp.length,rk:rk.length,shots,show:show&&show.t,left:left(),year:year()}),launch,word,start,fire,step,draw,points,setOff:v=>{off=v},awake,lock:()=>!!lock};
 </script><!--share--><script>window.gameResult=function(){return '';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/fireworks-en.html" data-title="New Year Countdown Fireworks" data-more="rhythm-en.html"></script><!--/share--><script src="/seller-tools/visit.js" defer></script></body></html>
