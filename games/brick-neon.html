@@ -257,7 +257,8 @@ function go(s) {
   if (s === 'over') {
     const rec = score > best;
     if (rec) { best = score; try { localStorage.setItem('neonBrickBest', best); } catch (e) {} }
-    set('#ff3b7f', '게임 끝', (rec ? '최고 점수를 새로 썼어요!' : '최고 점수 ' + best.toLocaleString()) + '\n' + level + '판까지, 가장 긴 콤보 ' + maxCombo, '다시 하기');
+    const left = bricks.length;                      // 졌을 때 얼마나 아까웠는지 알려 준다
+    set('#ff3b7f', left <= 5 ? left + '개만 더!' : '게임 끝', (rec ? '최고 점수를 새로 썼어요!' : '최고 점수 ' + best.toLocaleString()) + '\n' + level + '판 벽돌이 ' + left + '개 남았어요' + '\n가장 긴 콤보 ' + maxCombo, '다시 하기');
   }
 }
 $('main').onclick = () => {

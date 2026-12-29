@@ -358,7 +358,7 @@ function go(s) {
   big.hidden = s !== 'clear' && s !== 'over';
   big.textContent = score.toLocaleString();
   $('again').hidden = !(s === 'pause' || (top_ > 1 && (s === 'menu' || (s === 'over' && level > 1))));
-  $('again').textContent = s === 'menu' ? top_ + '판부터 이어서' : s === 'over' ? level + '판부터 다시' : '처음부터 다시 하기';
+  $('again').textContent = s === 'menu' ? top_ + '판부터 이어서' : s === 'over' ? '1판부터 다시' : '처음부터 다시 하기';
   const set = (c, t, m, b) => { $('overlay').style.setProperty('--c', c); $('title').textContent = t; $('msg').textContent = m; $('main').textContent = b; };
   if (s === 'menu') set('#25ecdf', '네온\n벽돌깨기 2', '폭탄 벽돌을 터뜨리고\n4판마다 나오는 대장 벽돌을 깨세요' + (best ? '\n최고 점수 ' + best.toLocaleString() : ''), '시작하기');
   if (s === 'pause') set('#8d6cff', '잠깐 멈춤', level + '판 · ' + ZONES[zoneOf(level)][0], '이어서 하기');
@@ -366,16 +366,17 @@ function go(s) {
   if (s === 'over') {
     const rec = score > best;
     if (rec) { best = score; try { localStorage.setItem('neon2Best', best); } catch (e) {} }
-    set('#ff3b7f', '게임 끝', (rec ? '최고 점수를 새로 썼어요!' : '최고 점수 ' + best.toLocaleString()) + '\n' + level + '판까지, 가장 긴 콤보 ' + maxCombo, '다시 하기');
+    const left = bricks.length;                      // 졌을 때 얼마나 아까웠는지 알려 준다
+    set('#ff3b7f', left <= 5 && !boss ? left + '개만 더!' : '게임 끝', (rec ? '최고 점수를 새로 썼어요!' : '최고 점수 ' + best.toLocaleString()) + '\n' + (boss ? level + '판 대장이 남았어요' : level + '판 벽돌이 ' + left + '개 남았어요') + '\n가장 긴 콤보 ' + maxCombo, level > 1 ? level + '판부터 다시' : '다시 하기');
   }
 }
 $('main').onclick = () => {
   audio();
   if (state === 'pause') go('play');
   else if (state === 'clear') { level++; loadLevel(); go('play'); }
-  else newGame();
+  else newGame(state === 'over' ? level : 1);
 };
-$('again').onclick = () => { audio(); newGame(state === 'menu' ? top_ : state === 'over' ? level : 1); };
+$('again').onclick = () => { audio(); newGame(state === 'menu' ? top_ : 1); };
 $('pauseBtn').onclick = () => { if (state === 'play' && !clearT) go('pause'); };
 const muteLabel = () => $('mute').textContent = muted ? '소리 켜기' : '소리 끄기';
 $('mute').onclick = () => { muted = !muted; if (out) out.gain.value = muted ? 0 : .32; muteLabel(); };

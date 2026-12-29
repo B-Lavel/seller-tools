@@ -257,7 +257,8 @@ function go(s) {
   if (s === 'over') {
     const rec = score > best;
     if (rec) { best = score; try { localStorage.setItem('neonBrickBest', best); } catch (e) {} }
-    set('#ff3b7f', 'Game over', (rec ? 'New best score!' : 'Best score ' + best.toLocaleString()) + '\nLevel ' + level + ', longest combo ' + maxCombo, 'Play again');
+    const left = bricks.length;
+    set('#ff3b7f', left <= 5 ? 'Just ' + left + ' more!' : 'Game over', (rec ? 'New best score!' : 'Best score ' + best.toLocaleString()) + '\n' + left + (left > 1 ? ' bricks' : ' brick') + ' left on level ' + level + '\nLongest combo ' + maxCombo, 'Play again');
   }
 }
 $('main').onclick = () => {

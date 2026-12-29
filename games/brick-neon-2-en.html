@@ -358,7 +358,7 @@ function go(s) {
   big.hidden = s !== 'clear' && s !== 'over';
   big.textContent = score.toLocaleString();
   $('again').hidden = !(s === 'pause' || (top_ > 1 && (s === 'menu' || (s === 'over' && level > 1))));
-  $('again').textContent = s === 'menu' ? 'Continue from level ' + top_ : s === 'over' ? 'Retry level ' + level : 'Start over';
+  $('again').textContent = s === 'menu' ? 'Continue from level ' + top_ : s === 'over' ? 'Start from level 1' : 'Start over';
   const set = (c, t, m, b) => { $('overlay').style.setProperty('--c', c); $('title').textContent = t; $('msg').textContent = m; $('main').textContent = b; };
   if (s === 'menu') set('#25ecdf', 'Neon\nBricks 2', 'Set off the bomb bricks.\nBeat a boss every 4 levels.' + (best ? '\nBest score ' + best.toLocaleString() : ''), 'Start');
   if (s === 'pause') set('#8d6cff', 'Paused', 'Level ' + level + ' · ' + ZONES[zoneOf(level)][0], 'Resume');
@@ -366,16 +366,17 @@ function go(s) {
   if (s === 'over') {
     const rec = score > best;
     if (rec) { best = score; try { localStorage.setItem('neon2Best', best); } catch (e) {} }
-    set('#ff3b7f', 'Game over', (rec ? 'New best score!' : 'Best score ' + best.toLocaleString()) + '\nLevel ' + level + ', longest combo ' + maxCombo, 'Play again');
+    const left = bricks.length;
+    set('#ff3b7f', left <= 5 && !boss ? 'Just ' + left + ' more!' : 'Game over', (rec ? 'New best score!' : 'Best score ' + best.toLocaleString()) + '\n' + (boss ? 'The level ' + level + ' boss is still up' : left + (left > 1 ? ' bricks' : ' brick') + ' left on level ' + level) + '\nLongest combo ' + maxCombo, level > 1 ? 'Retry level ' + level : 'Play again');
   }
 }
 $('main').onclick = () => {
   audio();
   if (state === 'pause') go('play');
   else if (state === 'clear') { level++; loadLevel(); go('play'); }
-  else newGame();
+  else newGame(state === 'over' ? level : 1);
 };
-$('again').onclick = () => { audio(); newGame(state === 'menu' ? top_ : state === 'over' ? level : 1); };
+$('again').onclick = () => { audio(); newGame(state === 'menu' ? top_ : 1); };
 $('pauseBtn').onclick = () => { if (state === 'play' && !clearT) go('pause'); };
 const muteLabel = () => $('mute').textContent = muted ? 'Sound on' : 'Sound off';
 $('mute').onclick = () => { muted = !muted; if (out) out.gain.value = muted ? 0 : .32; muteLabel(); };
