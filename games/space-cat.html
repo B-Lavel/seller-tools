@@ -21,7 +21,7 @@ var LANG = document.documentElement.lang === 'en' ? 'en' : 'ko';
 var STR={
  ko:{title:'우주 고양이',name:'우주 고양이',aria:'우주 고양이 게임. 누르면 위로, 떼면 아래로. C 키는 옷장',
   sky:['밤하늘','분홍 성운','초록 오로라','황금 은하'],
-  best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],zone:['','해파리가 둥실둥실','빛 고리를 통과해요','혜성이 날아와요!'],ring:'통과!',near:'아슬아슬!',
+  best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',have:'방패가 한 번 막아 줘요',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],zone:['','해파리가 둥실둥실','빛 고리를 통과해요','혜성이 날아와요!'],ring:'통과!',near:'아슬아슬!',
   newBest:'새 기록!',crash:'쾅!',score:'점수',dist:'거리',again:'다시 하기',paused:'잠깐 멈춤',resume:'누르면 계속',
   got:'모은 별',all:'전체',goals:'도전 목표',goalDone:'목표 달성!',today:'오늘: ',todayDone:'오늘의 도전 성공!',days:'{n}일째',cut:'한 판에 ',
   closet:'가게',max:'다 키웠어요',up:'키우기',lv:{mag:'별 자석',shd:'방패',pow:'무적'},lvd:{mag:'가까운 별을 끌어와요',shd:'방패 방울이 더 자주 나와요',pow:'무지개 별 무적이 길어져요'},tabs:{up:'능력',fur:'털 무늬',hat:'장식',jet:'불꽃'},buy:'사기',on:'입는 중',wear:'입기',need:'별 {n}개 더 모아요',
@@ -30,7 +30,7 @@ var STR={
    distAll:'모두 합쳐 {n}m 날기',starsAll:'모두 합쳐 별 {n}개',nearAll:'모두 합쳐 "아슬아슬!" {n}번'},goal1:{}},
  en:{title:'Space Cat: free browser game',name:'Space Cat',aria:'Space Cat game. Hold to fly up, let go to fall. Press C for the shop',
   sky:['Night Sky','Pink Nebula','Green Aurora','Golden Galaxy'],
-  best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],zone:['','Drifting jellyfish','Fly through the rings','Comets incoming!'],ring:'THROUGH!',near:'SO CLOSE!',
+  best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',have:'Shield: one free hit!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],zone:['','Drifting jellyfish','Fly through the rings','Comets incoming!'],ring:'THROUGH!',near:'SO CLOSE!',
   newBest:'New best!',crash:'Crash!',score:'Score',dist:'Distance',again:'Play again',paused:'Paused',resume:'Tap to go on',
   got:'Stars',all:'Total',goals:'Goals',goalDone:'Goal done!',today:'Today: ',todayDone:'Daily challenge done!',days:'Day {n}',cut:' in a run',
   closet:'Shop',max:'All maxed out',up:'Upgrade',lv:{mag:'Magnet',shd:'Shield',pow:'Rainbow'},lvd:{mag:'Pulls in nearby stars',shd:'Shield bubbles come more often',pow:'Rainbow power lasts longer'},tabs:{up:'Power',fur:'Fur',hat:'Extras',jet:'Flame'},buy:'Buy',on:'Wearing',wear:'Wear',need:'{n} more stars to go',
@@ -319,10 +319,11 @@ function rightX(){return WW;}
 var pressed=false, puffAcc=0, jetAcc=0, hitStop=0;
 function score(){return Math.floor(dist+bonus);}
 function setStage(s){if(s===stageNow)return;stageOld=stageNow;stageNow=s;stageMix=0;}
+var easyT=10; // 쉬운 구간(초)
 function start(){
   audioOn(); closet=false; phase='play'; paused=false; playT=0; overT=0; dist=0; bonus=0; mult=1; combo=0; power=0; grace=0; boost=1; speed=180;
   newBest=false;
-  cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150; shield=0; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
+  cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150; shield=best<400?1:0; easyT=best<400?16:10; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
   nearT=9; multT=9; banner=0; bannerN=''; ringN=0; setStage(0); sfx.start();
   run={stars:0,near:0,rainbow:0,smash:0,combo:0,prize:0}; toasts=[];
   runGoals=S.slots.map(function(q){return {q:JSON.parse(JSON.stringify(q)),done:false};});runGoals.push(dailyRow());
@@ -331,10 +332,10 @@ function start(){
 /* ───────── 장애물 놓기: 늘 닿을 수 있는 자리에 빈 길을 먼저 정한다 ───────── */
 function baseSpeed(){return Math.min(380,180+dist*0.2);}
 function spawn(){
-  var easy=playT<10, k=clamp(dist/1000,0,1), sp=baseSpeed();
+  var easy=playT<easyT, k=clamp(dist/1000,0,1), sp=baseSpeed();
   var T=easy?rnd(1.9,2.1):lerp(1.65,1.2,k)*rnd(0.95,1.2);
   var gap=easy?rnd(285,315):lerp(245,178,k)*rnd(0.96,1.12);
-  if(!easy){var ez=1-clamp((playT-10)/25,0,1);T+=0.3*ez;gap+=45*ez;}      // 10초 뒤부터 25초에 걸쳐 천천히 어려워진다
+  if(!easy){var ez=1-clamp((playT-easyT)/25,0,1);T+=0.3*ez;gap+=45*ez;}      // 10초 뒤부터 25초에 걸쳐 천천히 어려워진다
   gap=Math.min(gap,(FB-FT)*0.5);
   var x=lastRight+T*sp, z=Math.random(), kind;
   if(easy)kind=z<0.5?'rock1':z<0.75?'gate1':'gate';
@@ -453,7 +454,7 @@ function step(dt){
     if(cat.y>FB-cat.r*0.4){cat.y=FB-cat.r*0.4;if(cat.vy>0)cat.vy=0;}
     cat.rot+=(clamp(cat.vy/400,-1,1)*0.42-cat.rot)*Math.min(1,dt*10);
     var st=Math.floor(dist/250)%4;if(st!==stageNow){setStage(st);banner=1.9;bannerS=L.sky[st];sfx.stage();if(dist<1000&&st){bannerN=L.zone[st];force=['','jelly','ring','comet'][st];}}
-    if(introN<3&&dist>=INTRO[introN]){banner=1.9;bannerS=L.intro[introN];if(!force)force=['','move','ufo'][introN];introN++;sfx.tap();}
+    if(introN<3&&dist>=INTRO[introN]){banner=1.9;bannerS=introN===0&&shield?L.have:L.intro[introN];if(!force)force=['','move','ufo'][introN];introN++;sfx.tap();}
   }
   scroll+=sp*dt;
   // 불꽃
