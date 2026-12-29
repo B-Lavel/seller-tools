@@ -80,6 +80,8 @@ let combo = 0, comboT = 0, comboPop = 0, comboColor = '#fff', maxCombo = 0;
 let shake = 0, flash = 0, flashColor = '#fff', time = 0, slow = 0, clearT = 0, sinceItem = 0, shownScore = 0;
 let meteor = null, meteorT = 4, muted = false;
 try { best = +localStorage.getItem('neonBrickBest') || 0; } catch (e) {}
+let top_ = 1;
+try { top_ = +localStorage.getItem('neonTop') || (best >= 5000 ? 9 : 1); } catch (e) {}
 
 
 function makeCanvas(w, h, k, draw) {
@@ -215,6 +217,7 @@ const sfx = {
 
 
 function loadLevel() {
+  if (level > top_) { top_ = level; try { localStorage.setItem('neonTop', top_); } catch (e) {} }
   const map = LEVELS[(level - 1) % LEVELS.length], tough = level > LEVELS.length;
   bricks = [];
   map.forEach((line, r) => [...line].forEach((ch, c) => {
@@ -227,7 +230,8 @@ function loadLevel() {
 }
 function serve() { balls = [{ x: px, y: padY() - R, vx: 0, vy: 0, stuck: true, trail: [] }]; items = []; }
 function newGame() { level = 1; score = 0; shownScore = 0; lives = 3; maxCombo = 0; shards = []; pops = []; rings = []; loadLevel(); go('play'); }
-const baseSpeed = () => Math.min(520 + (level - 1) * 22, 700);
+const ease = () => top_ < 4 && level < 4 ? (4 - level) / 3 : 0;
+const baseSpeed = () => Math.min(520 + (level - 1) * 22, 700) * (1 - .26 * ease());
 function launch() {
   let fired = false;
   for (const b of balls) if (b.stuck) {
@@ -391,7 +395,7 @@ function update(real) {
 
   if (keys.ArrowLeft) tx = px - 60; if (keys.ArrowRight) tx = px + 60;
   wide = Math.max(0, wide - dt);
-  pw += ((wide > 0 ? PWIDE : PW) - pw) * Math.min(1, real * 12);
+  pw += ((wide > 0 ? PWIDE + 20 * ease() : PW + 44 * ease()) - pw) * Math.min(1, real * 12);
   px += (clamp(tx, pw / 2 + 4, W - pw / 2 - 4) - px) * (1 - Math.exp(-real * 38));
   px = clamp(px, pw / 2 + 4, W - pw / 2 - 4);
   padFlash = Math.max(0, padFlash - real * 4);

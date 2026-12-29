@@ -339,7 +339,7 @@ function newGame(from = 1) { level = from; score = 0; shownScore = 0; lives = 3;
 const hard = () => Math.min((level - 1) / 15, 1), padW = () => 82 - 18 * hard() + 44 * ease();
 const baseSpeed = () => (510 + 220 * hard()) * (boss ? .92 : 1) * (1 - .26 * ease());
 
-const ease = () => top_ === level && level < 4 ? (4 - level) / 3 : 0;
+const ease = () => top_ < 4 && level < 4 ? (4 - level) / 3 : 0;
 function launch() {
   let fired = false;
   for (const b of balls) if (b.stuck) {
