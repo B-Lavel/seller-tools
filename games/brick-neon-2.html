@@ -336,8 +336,10 @@ function loadLevel() {
 }
 function serve() { balls = [{ x: px, y: padY() - R, vx: 0, vy: 0, stuck: true, trail: [] }]; items = []; }
 function newGame(from = 1) { level = from; score = 0; shownScore = 0; lives = 3; maxCombo = 0; shards = []; pops = []; rings = []; loadLevel(); go('play'); }
-const hard = () => Math.min((level - 1) / 15, 1), padW = () => 82 - 18 * hard();
-const baseSpeed = () => (510 + 220 * hard()) * (boss ? .92 : 1);
+const hard = () => Math.min((level - 1) / 15, 1), padW = () => 82 - 18 * hard() + 44 * ease();
+const baseSpeed = () => (510 + 220 * hard()) * (boss ? .92 : 1) * (1 - .26 * ease());
+// 1~3판을 처음 만난 사람만: 판이 넓고 공이 느리다. 그 판을 깨고 나면 원래대로
+const ease = () => top_ === level && level < 4 ? (4 - level) / 3 : 0;
 function launch() {
   let fired = false;
   for (const b of balls) if (b.stuck) {
