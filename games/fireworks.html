@@ -18,11 +18,12 @@ button{font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;color:
 @media(max-width:420px){.r button{font-size:14px;padding:12px 6px}}
 @media(max-width:350px){#bar .r{flex-wrap:wrap}.r #send{flex:1 0 100%}}
 @media(max-height:460px){#lab{display:inline;margin-right:8px;font-size:15px}#clk{display:inline;font-size:20px}#bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#bar form{flex:1}#bar .r{margin:0}#say{flex:1 0 100%;min-height:0;margin:0}.r button{flex:none}}
-#home{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));padding:8px 8px 4px;font-size:14px;line-height:1;font-weight:700;color:#cfd7ff;text-underline-offset:3px;text-shadow:0 1px 6px #0b1030}
+#bng{left:auto!important;right:calc(8px + env(safe-area-inset-right));color:#ffe08a!important}
+#home,#bng{position:fixed;left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));padding:8px 8px 4px;font-size:14px;line-height:1;font-weight:700;color:#cfd7ff;text-underline-offset:3px;text-shadow:0 1px 6px #0b1030}
 @media(max-width:600px){.ny #top{top:calc(36px + env(safe-area-inset-top))}}
 </style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="새해 카운트다운 불꽃놀이"><meta property="og:description" content="내가 쓴 말이 불꽃 글자로 터져요. 친구에게도 보내 보세요."><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-fireworks.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/fireworks.html"><!--/og--></head><body>
 <canvas id="bg"></canvas><canvas id="fx" aria-label="불꽃놀이 화면"></canvas>
-<a id="home" href="https://b-lavel.github.io/">다른 게임</a>
+<a id="home" href="https://b-lavel.github.io/">다른 게임</a><a id="bng" href="https://b-lavel.github.io/seller-tools/new-year-bingo.html" hidden>새해 빙고</a>
 <div id="top"><div id="lab"></div><div id="clk"></div></div><div id="cd" aria-hidden="true"></div>
 <div id="bar"><p id="say" role="status"></p><form id="f"><input id="t" maxlength="14" autocomplete="off" aria-label="불꽃으로 쓸 말" placeholder="불꽃으로 쓸 말 (14자까지)"><button class="go">쏘기</button></form>
 <div class="r"><button type="button" id="send" hidden>친구에게 보내기</button><button type="button" id="pre">새해 미리 보기</button><button type="button" id="snd" aria-pressed="true">소리 켜짐</button></div></div>
@@ -81,7 +82,7 @@ function tickShow(d){const s=show;s.t+=d;if(s.real&&s.t<.5)s.t=Math.max(s.t,sinc
  if(t>7.8&&!s.w){s.w=1;word(S.end,W/2,G*.4,P[6],3)}if(t>21){show=null;$('say').textContent=''}}
 /* 한 장면 */
 let hudT='';
-function hud(){const y0=fresh();document.body.classList.toggle('ny',!!y0);if(y0){const k='f'+y0;if(k!==hudT){hudT=k;$('clk').textContent=S.new1(y0);$('lab').textContent='';$('pre').textContent=S.again}return}if(hudT[0]==='f')$('pre').textContent=S.pre0;const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
+function hud(){const y0=fresh();$('bng').hidden=new Date(now()).getMonth()%11>0;document.body.classList.toggle('ny',!!y0);if(y0){const k='f'+y0;if(k!==hudT){hudT=k;$('clk').textContent=S.new1(y0);$('lab').textContent='';$('pre').textContent=S.again}return}if(hudT[0]==='f')$('pre').textContent=S.pre0;const l=Math.max(0,left()),d=Math.floor(l/86400),h=Math.floor(l/3600)%24,m=Math.floor(l/60)%60,s=Math.floor(l)%60,z=n=>String(n).padStart(2,'0'),t=(d?d+S.d+' ':'')+z(h)+':'+z(m)+':'+z(s);if(t!==hudT){hudT=t;$('clk').textContent=t;$('lab').textContent=S.left(year())}}
 /* 시범: 처음 연 사람이 손대기 전까지 불꽃 글자를 몇 번 보여 준다. 누르거나 글을 쓰면 바로 그만둔다 */
 let demo=0,dt=0,dk=0;const quit=()=>{demo=-1};for(const e of['pointerdown','keydown','input'])addEventListener(e,quit,true);if(matchMedia('(prefers-reduced-motion: reduce)').matches)quit();
 function tickDemo(d){if(demo<0||show||!$('gift').hidden||document.hidden)return;if(left()<20){quit();return}dt+=d;if(dt<demo)return;demo=dt+5.2;const w=S.demo[dk%S.demo.length],s=dk%2?-1:1;launch(W/2,G*.4,{word:w,T:.8,c:P[1+dk%5]});launch(W*(.5-s*.31),G*.66,{T:1.5,s:.8,kind:['ring','heart'][dk%2]});launch(W*(.5+s*.3),G*.7,{T:2.1,s:.75,kind:['ball','two'][dk%2]});if(++dk>=8)quit()}
