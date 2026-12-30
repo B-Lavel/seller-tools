@@ -26,7 +26,7 @@ var X={mult:'x',combo:'in a row',fever:'Mole party!',miss:'Missed',oops:'That wa
 var $=function(i){return document.getElementById(i)},cv=$('c'),g=cv.getContext('2d'),W,H,D,F,TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,I={},rnd=Math.random;
 var LEN=30,PT={mole:1,helmet:3,gold:5},S={best:0,mute:false};
 try{var q=JSON.parse(localStorage.getItem('moleSave2')||'{}');S.best=+q.best||0;S.mute=!!q.mute}catch(e){}
-function save(){try{localStorage.setItem('moleSave2',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('moleSave2',JSON.stringify(Object.assign({},S,{best:Math.max(S.best,ph==='play'||ph==='count'?score:0)})))}catch(e){}}
 var ph='intro',t=0,score=0,combo=0,maxC=0,hits=0,bunny=0,gauge=0,fever=0,next=0,shake=0,cnt=0,holes=[],fx=[],shown=0,beat=0,lv=0,sp=0,pass=0,GOAL=[60,80,85,85];
 for(var i=0;i<9;i++)holes.push({s:0,k:'',a:0,t:0,stay:0,hp:0,sq:0,cool:0,mv:0,sn:0});
 /* 소리: 낮은 소리는 걸러 낸다 */
@@ -89,7 +89,7 @@ var last=0;function loop(n){var d=Math.min(.05,(n-last)/1000||0);last=n;step(d);
 cv.addEventListener('pointerdown',function(e){e.preventDefault();audio();var b=-1,m=9e9;holes.forEach(function(h,i){var p=pos(i),dx=(e.clientX-p.x)/(p.r*1.28),up=h.s?2.1*h.a:0,yy=p.y-e.clientY,dy=yy>0?yy/(p.r*Math.max(.62,up)):-yy/(p.r*.6);if(Math.abs(dx)<=1&&dy<=1){var q=Math.abs(dx)+(h.s===1?0:2);if(q<m){m=q;b=i}}});if(b>=0)hit(b)});
 var KY={KeyQ:0,KeyW:1,KeyE:2,KeyA:3,KeyS:4,KeyD:5,KeyZ:6,KeyX:7,KeyC:8,Numpad7:0,Numpad8:1,Numpad9:2,Numpad4:3,Numpad5:4,Numpad6:5,Numpad1:6,Numpad2:7,Numpad3:8};
 addEventListener('keydown',function(e){if(e.repeat||e.ctrlKey||e.metaKey)return;if(e.code in KY&&ph==='play'){e.preventDefault();hit(KY[e.code])}});
-function mu(){$('mu').textContent=S.mute?X.off:X.on}$('mu').onclick=function(){S.mute=!S.mute;save();mu();audio()};mu();$('st').onclick=$('ag').onclick=start;addEventListener('resize',size);size();
+function mu(){$('mu').textContent=S.mute?X.off:X.on}$('mu').onclick=function(){S.mute=!S.mute;save();mu();audio()};mu();$('st').onclick=$('ag').onclick=start;addEventListener('resize',size);function saveMid(){if((ph==='play'||ph==='count'?score:0)>S.best)save()}document.addEventListener('visibilitychange',function(){if(document.hidden)saveMid()});addEventListener('pagehide',saveMid);size();
 Object.keys(IMG).forEach(function(k){var m=new Image();m.onload=function(){I[k]=m;if(k==='bg')paint()};m.src=IMG[k]});document.querySelectorAll('[data-i]').forEach(function(m){m.src=IMG[m.dataset.i]});
 window.__game={state:function(){return{phase:ph==='over'&&$('over').hidden?'ending':ph,t:t,score:score,combo:combo,maxC:maxC,hits:hits,bunny:bunny,fever:fever,best:S.best,lv:lv,sp:sp,goal:goal()}},go:function(n,time){lv=n;field();cnt=.05;if(time!=null){ph='play';t=time}},setT:function(v){t=v},holes:function(){return holes.map(function(h,i){var p=pos(i);return{i:i,s:h.s,k:h.k,sn:h.sn,mv:h.mv,t:h.t,a:h.a,x:p.x,y:p.y-p.r*.9,r:p.r}})},hit:hit,start:start,
  sim:function(re,er,ch){start();ph='play';var busy=0,lost=[];while(ph!=='over'&&lv<12){if(ph==='count'){ph='play'}var d=1/60,l0=lv;step(d);busy-=d;holes.forEach(function(h,i){if(h.s===1&&busy<=0&&h.t>=re*(th()===2?1.15:1)){if(h.k==='bunny'&&!h.sn){if(!h.seen){h.seen=1;if(rnd()<er){hit(i);busy=ch}}}else{h.seen=0;hit(rnd()<er?(i+1)%9:i);busy=ch}}if(h.s!==1)h.seen=0})}return{score:score,hits:hits,maxC:maxC,bunny:bunny,lv:lv}}};

@@ -26,7 +26,7 @@ var X={turbo:'Power dash!',lost:'Battery -5',gift:'5 batteries: one free hit!',n
 var $=function(i){return document.getElementById(i)},cv=$('c'),g=cv.getContext('2d'),W,H,D,U,GY,VW,TAU=Math.PI*2,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,I={},rnd=Math.random;
 var G=2100,JV=760,J2=650,PX=85,FULL=15,S={best:0,mute:false};
 try{var q=JSON.parse(localStorage.getItem('runnerSave2')||'{}');S.best=+q.best||0;S.mute=!!q.mute}catch(e){}
-function save(){try{localStorage.setItem('runnerSave2',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('runnerSave2',JSON.stringify(Object.assign({},S,{best:Math.max(S.best,ph==='play'||ph==='fall'?Math.floor(dist/40):0)})))}catch(e){}}
 var zn=0,ph='intro',P,dist=0,spd=0,obs=[],bats=[],fx=[],gen=0,bat=0,got=0,smash=0,turbo=0,inv=0,shake=0,mile=0,t=0,dead=0,held=false,buf=0,chain=0,chT=0;
 /* 소리: 낮은 소리는 걸러 낸다 */
 var AC=null,out;function audio(){if(!AC){try{var C0=window.AudioContext||window.webkitAudioContext;if(!C0)return;AC=new C0();var hp=AC.createBiquadFilter(),cp=AC.createDynamicsCompressor();hp.type='highpass';hp.frequency.value=320;out=AC.createGain();out.gain.value=.5;out.connect(hp);hp.connect(cp);cp.connect(AC.destination)}catch(e){AC=null}}if(AC&&AC.state==='suspended'){try{var p=AC.resume();p&&p.catch&&p.catch(function(){})}catch(e){}}}
@@ -56,7 +56,7 @@ function finish(){ph='over';var m=Math.floor(dist/40),nb=m>S.best;if(nb){S.best=
 function step(d){
  fx=fx.filter(function(f){f.a+=d;if(f.w)f.y+=(f.l>1?0:55)*d;else{f.x+=f.vx*d;f.y+=f.vy*d;f.vy-=(f.s?620:120)*d}return f.a<f.l});shake=Math.max(0,shake-d);
  if(ph==='fall'){dead+=d;P.v-=G*d;P.y+=P.v*d;P.r+=9*d;if(dead>.95)finish();return}
- if(ph!=='play')return;t+=d;turbo=Math.max(0,turbo-d);inv=Math.max(0,inv-d);buf=Math.max(0,buf-d);chT-=d;if(chT<0)chain=0;
+ if(ph!=='play')return;t+=d;inv=Math.max(0,inv-d);if(turbo>0&&(turbo-=d)<=0){turbo=0;inv=Math.max(inv,.8)}buf=Math.max(0,buf-d);chT-=d;if(chT<0)chain=0;
  var sp=speed()*(turbo>0?1.45:1);spd+=(sp-spd)*Math.min(1,d*6);var dx=spd*d;dist+=dx;gen-=dx;
  if(P.y>0||P.v>0){P.v-=G*d;P.y+=P.v*d;if(P.r<0)P.r=Math.min(0,P.r+TAU*d/.42);if(P.y<=0){P.y=0;P.v=0;P.n=0;P.r=0;P.up=0;P.sq=.2;SF.land();puff(PX,0,3);if(buf>0){var h=held;jump();if(!h)release()}}}
  P.sq*=Math.max(0,1-d*9);if(turbo>0&&rnd()<d*50)fx.push({x:PX-24,y:P.y+14+rnd()*44,vx:-260,vy:0,a:0,l:.3,c:rnd()<.5?'#5eead4':'#fff3a6',r:3+rnd()*5});
@@ -107,7 +107,7 @@ function draw(now){g.setTransform(D,0,0,D,0,0);g.save();if(shake>0)g.translate(M
 var last=0;function loop(n){var d=Math.min(.05,(n-last)/1000||0);last=n;step(d/2);step(d/2);draw(n);requestAnimationFrame(loop)}
 cv.addEventListener('pointerdown',function(e){e.preventDefault();audio();jump()});addEventListener('pointerup',release);addEventListener('pointercancel',release);addEventListener('blur',release);
 var JK={Space:1,ArrowUp:1,KeyW:1};addEventListener('keydown',function(e){if(!(e.code in JK)||e.ctrlKey||e.metaKey)return;if(ph==='play'||ph==='fall'){e.preventDefault();if(!e.repeat){audio();jump()}}});addEventListener('keyup',function(e){if(e.code in JK)release()});
-function mu(){$('mu').textContent=S.mute?X.off:X.on}$('mu').onclick=function(){S.mute=!S.mute;save();mu();audio()};mu();$('st').onclick=$('ag').onclick=start;addEventListener('resize',size);size();
+function mu(){$('mu').textContent=S.mute?X.off:X.on}$('mu').onclick=function(){S.mute=!S.mute;save();mu();audio()};mu();$('st').onclick=$('ag').onclick=start;addEventListener('resize',size);function saveMid(){if((ph==='play'||ph==='fall'?Math.floor(dist/40):0)>S.best)save()}document.addEventListener('visibilitychange',function(){if(document.hidden)saveMid()});addEventListener('pagehide',saveMid);size();
 Object.keys(IMG).forEach(function(k){var m=new Image();m.onload=function(){I[k]=m};m.src=IMG[k]});document.querySelectorAll('[data-i]').forEach(function(m){m.src=IMG[m.dataset.i]});
 /* 시험용 자동 조작: sd는 누르는 때의 흔들림(초), miss는 아예 놓치는 비율 */
 function bot(sd,miss){obs.forEach(function(o){if(o.th===undefined){o.th=.36+(rnd()+rnd()+rnd()-1.5)*sd*2;o.no=rnd()<miss}});if(P.y>0||P.n)return;var o=obs.find(function(o){return o.x>PX-10&&o.k!=='high'&&o.k!=='spring'});if(o&&!o.no){var n=obs.find(function(z){return z!==o&&z.k==='cactus'&&Math.abs(z.x-o.x)<60&&z.x>o.x}),c=n?(o.x+n.x)/2:o.x;if((c-PX)/(spd+o.v)<=o.th)jump()}}
