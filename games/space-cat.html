@@ -113,9 +113,9 @@ function readSave(){
   for(i=0;i<3;i++)if(!S.slots[i])S.slots[i]=newSlot(i);
 }
 function persist(){
-  S.best=best;
+  S.best=phase==='play'?Math.max(best,score()):best;
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  try{localStorage.setItem('spaceCatBest',String(best));}catch(e){}
+  try{localStorage.setItem('spaceCatBest',String(S.best));}catch(e){}
 }
 readSave();
 function addStars(n){S.stars=int(S.stars+n);}
@@ -1087,10 +1087,11 @@ window.addEventListener('keydown',function(e){
   keyDown=true;go();
 });
 window.addEventListener('keyup',function(e){if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){keyDown=false;if(!anyDown())setPress(false);}});
+function keep(){runGoals.forEach(function(r,i){var q=S.slots[i];if(q&&!r.done&&r.q.r!==undefined&&slotKey(q)===slotKey(r.q))q.p=goalOf(r.q).now;});persist();} // 판 중간 저장
 function letGo(){ptrs={};keyDown=false;pressed=false;}
 window.addEventListener('blur',letGo);
-document.addEventListener('visibilitychange',function(){if(document.hidden){letGo();if(phase==='play'){paused=true;persist();}}last=-1;});
-window.addEventListener('pagehide',function(){if(phase==='play')persist();});
+document.addEventListener('visibilitychange',function(){if(document.hidden){letGo();if(phase==='play'){paused=true;keep();}}last=-1;});
+window.addEventListener('pagehide',function(){if(phase==='play')keep();});
 window.addEventListener('storage',function(e){if(e.key===KEY)readSave();}); // 다른 탭에서 바뀐 저장을 이어받는다
 window.addEventListener('resize',fit);
 
