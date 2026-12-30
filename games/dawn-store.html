@@ -74,6 +74,15 @@ function stains(){for(const q of S.Z){const k=Math.min(1,q.t*9),al=Math.min(1,(7
 function bits(q){const life=q.big?.9:q.pr?.75:.55,k=q.t/life,c=DC[q.k]||'#fff',by=q.y+(q.r||18),n=q.big?26:q.pr?18:8,cs=PC[q.k];
  if(q.t<.13){const u=q.t/.13;g.globalAlpha=1-u*.7;draw(q.k,q.x,by+4,1,.45*u,1)}g.globalAlpha=k<.6?1:1-(k-.6)/.4;g.lineWidth=2;g.strokeStyle='#14162e';
  for(let i=0;i<n;i++){const a=i/n*TAU+q.x,sp=(q.big?230:q.pr?150:92)*(.6+.4*Math.sin(i*7+q.y)**2),up=(q.big?300:q.pr?235:150)*(.7+.3*Math.cos(i*5)),z=Math.max(0,up*q.t-(q.big?560:560)*q.t*q.t),w=(q.big?17:q.pr?14:8.5)*(1-.45*k)*(1-.25*(i%3)),x=q.x+Math.cos(a)*sp*q.t,y=by+Math.sin(a)*sp*.5*q.t-z-6;g.save();g.translate(x,y);g.rotate(a+q.t*(i%2?11:-9));g.fillStyle=cs?cs[i%cs.length]:c;g.beginPath();if(i%3===2)g.arc(0,0,w*.5,0,TAU);else{g.moveTo(-w*.6,-w*.4);g.lineTo(w*.5,-w*.55);g.lineTo(w*.6,w*.35);g.lineTo(-w*.35,w*.55);g.closePath()}g.stroke();g.fill();g.fillStyle='rgba(255,255,255,.45)';g.fillRect(-w*.3,-w*.32,w*.35,w*.22);g.restore()}g.globalAlpha=1}
+// 괴물 걸음: 말랑한 것은 통통 뛰고(내려앉을 때 납작), 두 발은 뒤뚱뒤뚱, 대장은 쿵쿵. GT=[위아래, 눌림, 기울기]
+const GT=[0,0,0],HOP={jelly:[9,430],pudding:[7,520],hodu:[8,380],mandu:[8,460],goguma:[6,540],cotton:[8,600],pop:[8,440]};
+function gait(e,ts){const h=HOP[e.k];let y=0,q=0,w=0;
+ if(e.fz>0){y=e.k==='bat'?-12:0}
+ else if(e.boss){const a=ts/230+e.p,z=Math.sin(a);y=-Math.abs(z)*9;q=.05*Math.max(0,1-Math.abs(z)*3)-.015;w=z*.035;if(e.st===1)w=rnd(-.04,.04)}
+ else if(e.k==='bat'){const z=Math.sin(ts/75+e.p);y=-14-z*4;q=z*.1;w=Math.sin(ts/260+e.p)*.12}
+ else if(h){const u=(ts/h[1]+e.p)%1;if(u<.24){q=.17*Math.sin(u/.24*Math.PI)}else{const v=Math.sin((u-.24)/.76*Math.PI);y=-h[0]*v;q=-.1*v}}
+ else{const z=Math.sin(ts/125+e.p);y=-Math.abs(z)*4;w=z*.13;q=.03-Math.abs(z)*.05;if(e.k==='corn'&&(S.t+e.p)%1<.5)y-=Math.sin((S.t+e.p)%1*TAU)*15}
+ GT[0]=y;GT[1]=q;GT[2]=w}
 // 주인공: 움직인 만큼 다리가 돌고, 서 있으면 숨 쉬고 눈을 깜빡인다. 쏘는 순간 살짝 밀린다. 시간은 게임 시간이라 멈추면 같이 멈춘다
 let HP=0,HT=0;function hero(){const v=hyp(S.vx,S.vy),mv=v>15,d=Math.min(.05,Math.max(0,S.t-HT));HT=S.t;let k,q,sq,rot;
  if(mv){HP=(HP+d*24*Math.min(1.5,Math.max(.6,v/150)))%12;k='run'+(HP|0);q=Math.abs(Math.sin((HP+1)*Math.PI/6));sq=.03-q*.05;rot=.05*S.face}
@@ -281,7 +290,7 @@ function render(ts){const d=fit.d*Z;let sx=0,sy=0;if(shake>0){sx=rnd(-1,1)*shake
  if(P('magnet')){g.strokeStyle='rgba(255,140,150,.2)';g.lineWidth=2;g.beginPath();g.arc(S.x,S.y-18,pick(),0,TAU);g.stroke()}
  const O=S.E.filter(vis);O.push(S);for(const q of S.A)O.push({bal:q,y:q.y});for(const q of S.K)if(q.go)O.push({car:q,y:q.y+LANE-8});O.sort((a,c)=>a.y-c.y);
  for(const e of O){if(e.bal){balloon(e.bal,ts);continue}if(e.car){const q=e.car;for(let i=3;i;i--){g.globalAlpha=.09*(4-i);draw(q.k,q.x-q.f*i*26,q.y+LANE-4,q.f)}g.globalAlpha=1;draw(q.k,q.x,q.y+LANE-4+Math.sin(ts/28)*1.5,q.f);continue}if(e===S){hero();continue}
-  const q=Math.sin(ts/120+e.p),bs=e.boss;let rot=0;if(bs&&e.st===1)rot=rnd(-.04,.04);draw(e.k,e.x,e.y+4-Math.abs(q)*(bs?7:4)-(e.k==='bat'?12:e.k==='corn'&&!(e.fz>0)&&(S.t+e.p)%1<.5?Math.sin((S.t+e.p)%1*TAU)*15:0),e.x<S.x?1:-1,e.fz>0?0:q*.05,e.h>0,rot);if(e.fz>0||e.sl>0){g.fillStyle=e.fz>0?'rgba(150,230,255,.55)':'rgba(120,200,255,.22)';g.beginPath();g.ellipse(e.x,e.y-e.r*.9,e.r*1.15,e.r*1.2,0,0,TAU);g.fill();if(e.fz>0){g.strokeStyle='rgba(240,252,255,.9)';g.lineWidth=2;g.stroke()}}}
+  gait(e,ts);draw(e.k,e.x,e.y+4+GT[0],e.x<S.x?1:-1,GT[1],e.h>0,GT[2]);if(e.fz>0||e.sl>0){g.fillStyle=e.fz>0?'rgba(150,230,255,.55)':'rgba(120,200,255,.22)';g.beginPath();g.ellipse(e.x,e.y-e.r*.9,e.r*1.15,e.r*1.2,0,0,TAU);g.fill();if(e.fz>0){g.strokeStyle='rgba(240,252,255,.9)';g.lineWidth=2;g.stroke()}}}
  for(const p of S.P){if(p.k==='micro'){const u=p.d-p.t,b=u<.6?1+.12*Math.sin(ts/28):1+.03*Math.sin(ts/90);draw('micro',p.x,p.y+8,1,0,u<.35&&(ts/60|0)%2,0,b);g.textAlign='center';g.font='900 17px "Malgun Gothic"';g.lineWidth=4;g.strokeStyle='#14162e';g.fillStyle='#ffd84d';const v=u<.35?'땡!':Math.ceil(u);g.strokeText(v,p.x,p.y-46);g.fillText(v,p.x,p.y-46)}
   else if(p.k==='cart'){for(let i=1;i<4;i++){g.globalAlpha=.16*(4-i)/2;draw('cart',p.x-p.f*i*20,p.y,p.f)}g.globalAlpha=1;draw('cart',p.x,p.y+Math.sin(ts/30)*2,p.f)}
   else if(p.k==='rec'){if(p.tr.length>1){g.lineCap='round';g.strokeStyle='#8f97c9';g.lineWidth=p.ev?17:10;g.beginPath();p.tr.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.strokeStyle='#fff';g.lineWidth=p.ev?13:7;g.stroke()}draw('receipt',p.x,p.y+18,1,0,0,p.t*9)}
