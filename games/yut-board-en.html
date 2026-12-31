@@ -54,18 +54,18 @@ function best(s,up=0){let b=null,bs=-1e9;for(const x of moves(s)){const T=s.turn
 return{WAIT,OUT,NAME,FLAT,NAK,next,path,left,start,cast,toss,moves,move,best}})();
 </script><script>
 const $=i=>document.getElementById(i),Y=Yut,COL=['#8e2a22','#1c4a80','#22603f','#5a3380'],PC=['#d63a2c','#2a72c4','#2f9259','#8a50bd'],KEY='yutboard1en',e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let C={mode:'real',level:'easy',teams:2,pieces:4,back:false,nak:false,names:['Red','Blue','Green','Purple']},s,H=[],sel=null,busy=false,ver=0;
+let C={mode:'real',level:'easy',teams:2,pieces:4,back:false,nak:false,names:['Red','Blue','Green','Purple']},s,H=[],sel=null,busy=false,ver=0,P=null;
 const XY=[];for(let i=0;i<5;i++){XY[i]=[318,318-i*55.2];XY[5+i]=[318-i*55.2,42];XY[10+i]=[42,42+i*55.2];XY[15+i]=[42+i*55.2,318]}XY[22]=[180,180];[[20,5,1],[21,5,2],[25,10,1],[26,10,2],[23,15,2],[24,15,1],[27,0,2],[28,0,1]].forEach(([n,c,k])=>XY[n]=XY[c].map(v=>v+(180-v)*k/3));
 const SH=[k=>`<circle r="${k*.42}"/>`,k=>`<path d="M0 ${-k*.52}L${k*.5} ${k*.36}H${-k*.5}Z"/>`,k=>`<rect x="${-k*.38}" y="${-k*.38}" width="${k*.76}" height="${k*.76}"/>`,k=>`<path d="M0 ${-k*.6}L${k*.5} 0L0 ${k*.6}L${-k*.5} 0Z"/>`];
 const pc=(t,k,n)=>`<circle r="${k}" fill="${PC[t]}" stroke="#fff" stroke-width="3"/>`+(n>1?`<text y="${k*.38}" text-anchor="middle" font-size="${k*1.1}" font-weight="700" fill="#fff">${n}</text>`:`<g fill="#fff">${SH[t](k)}</g>`);
-const wait=ms=>new Promise(r=>setTimeout(r,ms)),solo=()=>C.mode==='solo',cpu=()=>solo()&&s.turn===1&&s.win<0,save=()=>{try{localStorage.setItem(KEY,JSON.stringify({C,s,H:H.slice(-30)}))}catch(x){}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),solo=()=>C.mode==='solo',cpu=()=>solo()&&s.turn===1&&s.win<0,save=()=>{try{localStorage.setItem(KEY,JSON.stringify({C:{...P,names:C.names,level:C.level},s,H:H.slice(-30)}))}catch(x){}};
 function setup(){for(const k of['mode','level','teams','pieces'])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(C[k])===b.dataset.v));$('rules').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!C[b.dataset.v]));$('ft').hidden=$('nm').hidden=solo();$('lv').hidden=!solo();$('nm').innerHTML='<legend>Team names</legend>'+Array.from({length:C.teams},(_,i)=>`<label class="n"><svg viewBox="-20 -20 40 40" aria-hidden="true">${pc(i,17,1)}</svg><input maxlength="8" aria-label="Name of team ${i+1}" data-i="${i}" value="${e(C.names[i])}"></label>`).join('')}
 for(const k of['mode','level','teams','pieces'])$(k).onclick=x=>{const b=x.target.closest('button');if(!b)return;C[k]=k==='mode'||k==='level'?b.dataset.v:+b.dataset.v;if(k==='teams')C.pieces=C.teams>2?2:4;setup()};
 $('rules').onclick=x=>{const b=x.target.closest('button');if(b){C[b.dataset.v]=!C[b.dataset.v];setup()}};$('nm').oninput=x=>C.names[+x.target.dataset.i]=x.target.value;
 const name=t=>solo()?['You','Computer'][t]:C.names[t].trim()||`Team ${t+1}`;
-function begin(){ver++;s=Y.start({teams:solo()?2:C.teams,pieces:C.pieces,back:C.back,nak:C.nak});H=[];sel=null;busy=false;$('sticks').classList.remove('go');$('pop').innerHTML='';show();say('');draw()}
+function begin(){ver++;P={...C};s=Y.start({teams:solo()?2:C.teams,pieces:C.pieces,back:C.back,nak:C.nak});H=[];sel=null;busy=false;$('sticks').classList.remove('go');$('pop').innerHTML='';show();say('');draw()}
 function show(){$('set').hidden=true;$('play').hidden=false;scrollTo(0,0)}
-$('go').onclick=begin;$('again').onclick=begin;$('quit').onclick=()=>{ver++;busy=false;$('play').hidden=true;$('set').hidden=false;document.body.style.removeProperty('--t');$('cont').hidden=s.win>=0;setup()};$('cont').onclick=()=>{show();say('');draw();turn()};
+$('go').onclick=begin;$('again').onclick=begin;$('quit').onclick=()=>{ver++;busy=false;$('play').hidden=true;$('set').hidden=false;document.body.style.removeProperty('--t');$('cont').hidden=s.win>=0;setup()};$('cont').onclick=()=>{C={...P,names:C.names,level:C.level};show();say('');draw();turn()};
 let AC,mute=false;try{mute=localStorage.getItem('yutmute')==='1'}catch(x){}
 const N=[587,659,784,880,988,1175,1319,1568];
 function wood(c,o,t,f,g){for(const[k,a,d]of[[1,1,.07],[2.71,.45,.035],[4.9,.2,.02]]){const q=c.createOscillator(),v=c.createGain();q.frequency.setValueAtTime(f*k*1.04,t);q.frequency.exponentialRampToValueAtTime(f*k,t+.02);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g*a,t+.002);v.gain.exponentialRampToValueAtTime(.0001,t+d);q.connect(v).connect(o);q.start(t);q.stop(t+d+.01)}}
@@ -103,5 +103,5 @@ async function turn(){if(!cpu()||busy)return;const g=ver,T=s;await wait(900);if(
 $('v').onclick=x=>{const b=x.target.closest('button');if(b&&!busy&&s.rolls)cast(+b.dataset.v)};$('throw').onclick=toss;$('q').onclick=x=>{const b=x.target.closest('button');if(b){sel=+b.dataset.v;draw()}};
 const pick=x=>{const g=x.target.closest('[data-i]');if(g&&!busy&&!cpu())move(sel,+g.dataset.i)};$('bd').onclick=pick;$('bd').onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();pick(x)}};
 $('undo').onclick=()=>{if(busy||!H.length)return;ver++;do s=H.pop();while(solo()&&s.turn===1&&H.length);sel=null;say('Undone.');save();draw();turn()};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.s&&d.s.win<0){C={...C,...d.C};s=d.s;H=d.H||[];$('cont').hidden=false}}catch(x){}if(/[?&]solo=top/.test(location.search)&&$('cont').hidden){C.mode='solo';C.level='top';C.teams=2}setup();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.s&&d.s.win<0){C={...C,...d.C};P={...C};s=d.s;H=d.H||[];$('cont').hidden=false}}catch(x){}if(/[?&]solo=top/.test(location.search)&&$('cont').hidden){C.mode='solo';C.level='top';C.teams=2}setup();
 </script><script src="/seller-tools/visit.js" defer></script></body></html>
