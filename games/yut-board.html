@@ -115,5 +115,5 @@ async function turn(){if(!cpu()||busy)return;const g=ver,T=s;await wait(900);if(
 $('v').onclick=x=>{const b=x.target.closest('button');if(b&&!busy&&s.rolls)cast(+b.dataset.v)};$('throw').onclick=toss;$('q').onclick=x=>{const b=x.target.closest('button');if(b){sel=+b.dataset.v;draw()}};
 const pick=x=>{const g=x.target.closest('[data-i]');if(g&&!busy&&!cpu())move(sel,+g.dataset.i)};$('bd').onclick=pick;$('bd').onkeydown=x=>{if(x.key==='Enter'||x.key===' '){x.preventDefault();pick(x)}};
 $('undo').onclick=()=>{if(busy||!H.length)return;ver++;do s=H.pop();while(solo()&&s.turn===1&&H.length);sel=null;say('되돌렸어요.');save();draw();turn()};
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.s&&d.s.win<0){C={...C,...d.C};s=d.s;H=d.H||[];$('cont').hidden=false}}catch(x){}setup();
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.s&&d.s.win<0){C={...C,...d.C};s=d.s;H=d.H||[];$('cont').hidden=false}}catch(x){}if(/[?&]solo=top/.test(location.search)&&$('cont').hidden){C.mode='solo';C.level='top';C.teams=2}setup();
 </script><script src="/seller-tools/visit.js" defer></script></body></html>
