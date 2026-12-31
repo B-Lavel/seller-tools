@@ -26,7 +26,8 @@ var STR = {
   c10:'좋아요!', c20:'굉장해요!', c30:'바다가 들썩!', c40:'멈출 수 없어!', c50:'전설의 한 번!',
   sweep:'싹쓸이!', win:'성공!', lose:'아쉬워요!', far:'다시 한 번!', more:'{n}마리만 더!', tip:'더 많이 모일 때 눌러 봐요', count:'{t}마리 중 {n}마리', newBest:'새 기록! {n} 연쇄',
   next:'다음 판', again:'다시 하기', levels:'판 고르기',
-  day:'오늘의 판', dayHud:'오늘의 판 {n} · 기회 {t}번', dayLeft:'날마다 새 판 · 기회 {n}번 남음', dayBest:'오늘 최고 {n}마리 · 기회 {t}번 남음', dayDone:'오늘 최고 {n}마리 · 새 판까지 {t}', hm:'{n}시간 {t}분', streak:'{n}일 연속!', dayAgain:'한 번 더! ({n}번 남음)', dayEnd:'첫 화면으로', dayTip:'세 번 모두 똑같이 움직여요', dayShut:'내일 또 만나요' },
+  day:'오늘의 판', dayHud:'오늘의 판 {n} · 기회 {t}번', dayLeft:'날마다 새 판 · 기회 {n}번 남음', dayBest:'오늘 최고 {n}마리 · 기회 {t}번 남음', dayDone:'오늘 최고 {n}마리 · 새 판까지 {t}', hm:'{n}시간 {t}분', streak:'{n}일 연속!', dayAgain:'한 번 더! ({n}번 남음)', dayEnd:'첫 화면으로', dayTip:'세 번 모두 똑같이 움직여요', dayShut:'내일 또 만나요',
+  quiz:'문제 풀기', qHud:'문제 {n} / {t}', qAll:'{n}마리를 다 터뜨리려면?', qWait:'잘 보세요, 곧 멈춰요', qAsk:'몇 번을 눌러 볼까요?', qNo:'{n}번은 여기까지예요', qYes:'{n}번이 답이었어요', qAgain:'다른 번호 눌러 보기', qNext:'다음 문제', qEnd:'5문제 중 {n}문제를 한 번에 맞혔어요', qPlay:'게임 하러 가기', qFirst:'문제 처음부터' },
  en:{ title:'One Tap Pop', logo:['One Tap','Pop!'],
   aria:'One Tap Pop game. Wait for the jellies to gather, then tap once to start a chain. Press M for sound',
   sub:'You only get one tap', start:'Start', cont:'Play level {n}', pick:'Levels',
@@ -36,7 +37,8 @@ var STR = {
   c10:'Nice!', c20:'Amazing!', c30:'Ocean party!', c40:'Unstoppable!', c50:'Legendary tap!',
   sweep:'Clean sweep!', win:'You did it!', lose:'So close!', far:'One more try!', more:'Just {n} more!', tip:'Wait for a bigger bunch', count:'{n} of {t} popped', newBest:'New best! {n} chain',
   next:'Next level', again:'Try again', levels:'Levels',
-  day:'Daily pop', dayHud:'Daily {n} · taps left: {t}', dayLeft:'A new level every day · taps left: {n}', dayBest:'Best today: {n} · taps left: {t}', dayDone:'Best today: {n} · new level in {t}', hm:'{n}h {t}m', streak:'{n}-day streak!', dayAgain:'Try again (left: {n})', dayEnd:'Home', dayTip:'They move the same way every try', dayShut:'See you tomorrow' }
+  day:'Daily pop', dayHud:'Daily {n} · taps left: {t}', dayLeft:'A new level every day · taps left: {n}', dayBest:'Best today: {n} · taps left: {t}', dayDone:'Best today: {n} · new level in {t}', hm:'{n}h {t}m', streak:'{n}-day streak!', dayAgain:'Try again (left: {n})', dayEnd:'Home', dayTip:'They move the same way every try', dayShut:'See you tomorrow',
+  quiz:'Puzzles', qHud:'Puzzle {n} / {t}', qAll:'Which one pops all {n}?', qWait:'Watch closely...', qAsk:'Pick a number', qNo:'Number {n} stops here', qYes:'Number {n} was the answer', qAgain:'Try another number', qNext:'Next puzzle', qEnd:'{n} of 5 right on the first try', qPlay:'Play the game', qFirst:'Start over' }
 };
 (function(){
 'use strict';
@@ -122,6 +124,16 @@ function dayLevel(n){                                   // 목표는 원래 판�
   return {n:a.slice(0,5),goal:goal,total:t,s2:Math.min(t-1,goal+Math.max(1,Math.round((t-goal)*.4))),s3:Math.min(t,goal+Math.max(2,Math.round((t-goal)*.8))),pat:a[6],f:a[7],c:a[8],P:a[9]};
 }
 
+/* ───────── 문제 풀기: [판, 씨앗, 멈출 때(1/120초), 1·2·3번 젤리]. 첫 문제가 영상에 나온 장면 ───────── */
+var QZ=[[10,41,480,[18,17,1]],[5,26,480,[0,10,15]],[10,7,480,[15,5,18]],[10,45,384,[5,8,15]],[10,21,384,[25,15,0]]], quiz=0, qPick=0, qStep=0, qAcc=0, qTry=0, qOk=[];
+function qRand(s){return function(){s=(s+0x6D2B79F5)|0;var t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function beginQ(n,fast){                                // fast: 같은 문제를 다시 볼 때는 멈춘 장면부터
+  J=[];if(quiz!==n){qTry=0;if(n===1)qOk=[];}quiz=n;resize();
+  begin(QZ[n-1][0],0,n);qStep=qAcc=qPick=0;
+  if(fast){while(qStep<QZ[n-1][2]){step(STEP);qStep++;}J.forEach(function(j){j.in=1;j.wait=0;});phase='ask';}
+}
+function pickQ(i){if(phase!=='ask')return;var j=J[QZ[quiz-1][3][i-1]];qPick=i;qTry++;qAcc=0;phase='wait';doTap(j.x,j.y);}
+
 /* ───────── 저장 (막히거나 깨져도 게임은 계속) ───────── */
 var KEY='onePopSave1', S={v:1,max:1,stars:[],best:0,mute:false,dn:0,dt:0,db:0,sk:0,sd:0};   // dn 날짜, dt 쓴 기회, db 오늘 최고, sk 며칠째, sd 마지막으로 한 날
 function int(v,m){return typeof v==='number'&&isFinite(v)&&v>0?Math.min(Math.floor(v),m):0;}
@@ -194,12 +206,13 @@ function music(){
 /* ───────── 화면 크기 ───────── */
 var bgc=document.createElement('canvas'), low=0;
 function resize(){
-  var vw=window.innerWidth||390, vh=window.innerHeight||844, w=vw, oH=H, oW=W, a0=FX0, a1=FX1, o0=FY0, o1=FY1, hh;
-  if(vw/vh>1.9)w=Math.round(vh*1.9);
+  var vw=window.innerWidth||390, vh=window.innerHeight||844, w, qk=1, oH=H, oW=W, a0=FX0, a1=FX1, o0=FY0, o1=FY1, hh;
+  if(quiz){qk=Math.min(vw/432,vh/768);vw=432;vh=768;}
+  w=vw;if(vw/vh>1.9)w=Math.round(vh*1.9);
   hh=clamp(vh/.78,560,700);W=Math.max(390,Math.round(hh*w/vh));WIDE=W>560;
   DPR=Math.min(window.devicePixelRatio||1,low>1?1:low?1.5:2.5);
-  cv.style.width=w+'px';cv.style.height=vh+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(vh*DPR);
-  SC=w/W;H=vh/SC;RES=70/SC;FX1=W-12;FY0=112;FY1=H-84;U=W>390?Math.max(1,Math.sqrt((FX1-FX0)*(FY1-FY0)/237168)):1;rayG=null;gradC={};
+  cv.style.width=w*qk+'px';cv.style.height=vh*qk+'px';cv.width=Math.round(w*qk*DPR);cv.height=Math.round(vh*qk*DPR);
+  SC=w/W;H=vh/SC;SC*=qk;RES=70/SC;FX1=W-12;FY0=112;FY1=H-84;U=W>390?Math.max(1,Math.sqrt((FX1-FX0)*(FY1-FY0)/237168)):1;rayG=null;gradC={};
   drawBack();
   if(oH!==H||oW!==W){
     if(J.length){var fx=function(x){return FX0+(x-a0)*(FX1-FX0)/(a1-a0);},fy=function(y){return FY0+(y-o0)*(FY1-FY0)/(o1-o0);};J.forEach(function(j){j.x=fx(j.x);j.hx=fx(j.hx);j.y=fy(j.y);j.hy=fy(j.hy);});fit();newCycle(false);}
@@ -319,8 +332,9 @@ function fit(){                                         // 젤리와 파동 크�
   J.forEach(function(j){j.r=clamp(REACH*.285,14.5*U,27*U)*(j.kind==='big'?1.5:j.kind==='rain'?1.15:1);});
 }
 function beginDay(){if(left()>0)begin(0,today());}
-function begin(n,dn){
-  day=dn||0;if(day){C=dayLevel(day);RN=seed(day*13+5);}else{level=clamp(Math.floor(n)||1,1,9999);C=levelOf(level);}
+function begin(n,dn,q){
+  if(!q&&quiz){J=[];quiz=0;resize();}
+  day=dn||0;if(day){C=dayLevel(day);RN=seed(day*13+5);}else{level=clamp(Math.floor(n)||1,1,9999);C=levelOf(level);if(q)RN=qRand(QZ[q-1][1]);}
   J=[];waves=[];hits=[];parts=[];blots=[];zaps=[];tags=[];rings=[];big=null;popped=0;win=false;stars=0;slow=0;popGap=0;reached=false;newBest=false;clock=0;endT=0;shake=0;rays=0;flash=0;
   var ks=[],i,k,q,b,bd,d,x,y,n0=C.total,idx=[];
   KN.forEach(function(kn,m){for(k=0;k<C.n[m];k++)ks.push(kn);});shuffle(ks);
@@ -388,6 +402,7 @@ function special(n){
 }
 function sweepFx(){var i,y=H*.46;SFX.sweep();tags=[{s:L.sweep,t:0,d:2.3,y:y,z:70,c:'#ff3f7e'}];burstBub(120);rays=2.4;raysK=4;flash=.4;big=null;for(i=0;i<6;i++)rings.push({x:W/2,y:y,t:-i*.09,d:1.3,r0:20,r1:520,c:RB[i],w:16});for(i=0;i<90;i++)spray(W/2,y,RB[i%6],1,560);}
 function finish(){
+  if(quiz){win=popped===C.total;stars=win?3:0;if(win)qOk[quiz-1]=qTry===1;return;}
   win=popped>=C.goal;stars=!win?0:popped>=C.s3?3:popped>=C.s2?2:1;
   if(day){newBest=popped>S.db&&S.db>0;S.db=Math.max(S.db,popped);S.best=Math.max(S.best,popped);store();return;}
   if(popped>S.best){newBest=popped>=5&&S.best>0;S.best=popped;}
@@ -397,6 +412,7 @@ function finish(){
 function live(w){return w.t<=w.up+w.hold;}
 function step(h){                                       // 한 걸음 (최대 1/120초)
   var i,j,w,k,d,e,all;
+  if(phase==='ask')return;
   if(phase==='wait'){moveJ(h);return;}
   moveJ(h*(phase==='chain'?.34:.6));
   for(i=waves.length-1;i>=0;i--){w=waves[i];w.t+=h;w.r=w.R*outC(w.t/w.up);if(w.t>w.up+w.hold+.3){waves.splice(i,1);continue;}
@@ -475,6 +491,8 @@ function barAt(n){                                      // 별 셋의 자리는 
   return n<=C.goal?.58*n/C.goal:n<=C.s2?.58+.18*(n-C.goal)/(C.s2-C.goal):n<=C.s3?.76+.18*(n-C.s2)/(C.s3-C.s2):.94+.06*(n-C.s3)/Math.max(1,C.total-C.s3);
 }
 function drawHud(){
+  if(quiz){iconBtn('home',34,34,toTitle,icBack);iconBtn('snd',W-34,34,mute,icSnd);txt(say(L.qHud,quiz,QZ.length),W/2,22,16,INK,'rgba(255,255,255,.75)',4,W-120);
+    txt(phase==='chain'?popped+' / '+C.total:say(L.qAll,C.total),W/2,54,phase==='chain'?32:25,INK,'#fff',7,W-120);return;}
   var w=Math.min(W-148,440),x0=W/2-w/2,y=78,p=barAt(popped),go=phase!=='wait',z=1+hudPop*.16;
   iconBtn('home',34,34,day?toTitle:toPick,day?icBack:icGrid);iconBtn('snd',W-34,34,mute,icSnd);
   txt(day?say(L.dayHud,md(day),TRY-(S.dn===day?S.dt:0)):say(L.level,level),W/2,20,WIDE?18:15,INK,'rgba(255,255,255,.75)',4,W-120);
@@ -490,12 +508,19 @@ function tipBar(s,kind){                                // 아래쪽 한 줄 설
   if(kind){j=tipJ[kind]||(tipJ[kind]=mk(kind,13,0,0));j.in=1;j.blink=1;j.x=x-w/2+28;j.y=y+2;drawJelly(j,T);txt(s,x+20,y+1,17,INK,0,0,w-70);}
   else txt(s,x,y+1,17,INK,0,0,w-28);
 }
+var QC=['#3b82f6','#ff7a1f','#e0297a'];
+function drawQ(){                                       // 번호표: 젤리를 따라다니다가 멈추면 누를 수 있다
+  QZ[quiz-1][3].forEach(function(k,i){var j=J[k],on=phase==='ask',id='q'+(i+1),r=26+(on?Math.sin(menuT*5+i)*1.6:0)-(press&&press.id===id?3:0),x=j.x+(j.x<W-70?28:-28),y=j.y-28;if(j.dead||phase==='chain'&&i+1!==qPick)return;
+    g.strokeStyle='#fff';g.lineWidth=6;circ(j.x,j.y,r);g.stroke();g.strokeStyle=QC[i];g.lineWidth=3.6;g.stroke();
+    g.fillStyle=QC[i];circ(x,y,17);g.fill();g.strokeStyle='#fff';g.lineWidth=2.6;g.stroke();txt(i+1,x,y+1,22,'#fff');
+    if(on)btns.push({id:id,x:j.x-38,y:j.y-46,w:76,h:80,fn:pickQ.bind(null,i+1)});});
+}
 function drawPlay(){
   var i,j,k,n,z,s;drawBlots();drawRays();
   drawWaves();
   if(big&&phase==='chain'&&popped>1){n=Math.min(popped,45);z=78+n*3;k=1+.42*Math.max(0,1-big.t/.16);
     g.save();g.translate(W/2,H*.46);g.scale(k,k);g.globalAlpha=endT?Math.max(0,1-endT*1.6):.96;txt(popped,0,0,z,'#fff',popped<10?'#ff9f2e':popped<20?'#ff5c8d':popped<30?'#b45cff':'#ff3f7e',13+n*.14,330);txt(L.chain,0,-z*.5-20,22,'#fff',INK,6);g.restore();g.globalAlpha=1;}
-  if(phase==='wait'&&hover){g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=2.5;g.setLineDash([7,8]);circ(hover.x,hover.y,REACH);g.stroke();g.setLineDash([]);g.globalAlpha=1;}
+  if(phase==='wait'&&hover&&!quiz){g.globalAlpha=.55;g.strokeStyle='#fff';g.lineWidth=2.5;g.setLineDash([7,8]);circ(hover.x,hover.y,REACH);g.stroke();g.setLineDash([]);g.globalAlpha=1;}
   for(i=0;i<J.length;i++)if(!J[i].dead)drawJelly(J[i],T);
   drawRings();drawZaps();drawParts();
   for(i=0;i<tags.length;i++){j=tags[i];k=j.t/j.d;s=backOut(j.t/.28);g.save();g.translate(W/2,j.y);g.scale(s,s);g.rotate(Math.sin(j.t*7)*.03);g.globalAlpha=k>.82?1-(k-.82)/.18:1;
@@ -509,10 +534,15 @@ function drawResult(){
   rr(cx-pw/2,top+7,pw,ph,34);g.fillStyle='rgba(10,100,130,.35)';g.fill();rr(cx-pw/2,top,pw,ph,34);g.fillStyle='#fbfffd';g.fill();g.strokeStyle='#8fe9e2';g.lineWidth=5;g.stroke();
   for(i=0;i<3;i++){q=win&&i<stars?backOut((resT-.3-i*.24)/.3):0;y=top+(i===1?6:18);z(i);}
   function z(i){var r=i===1?37:31,x=cx+(i-1)*76;star(x,y,r,'#d4eef0','#fff',10);if(resT>.3+i*.24&&q>0)star(x,y,r*q,'#ffc928','#ff9d00',5);}
-  txt(popped===C.total?L.sweep:win?L.win:near?L.lose:L.far,cx,top+80,36,win?'#ff3f7e':'#1b86a5',0,0,pw-40);
+  txt(popped===C.total?L.sweep:win?L.win:near&&!quiz?L.lose:L.far,cx,top+80,36,win?'#ff3f7e':'#1b86a5',0,0,pw-40);
   txt(say(L.count,popped,C.total),cx,top+117,20,INK,0,0,pw-40);
-  txt(win?(newBest?say(L.newBest,popped):say(L.was,C.goal)):near?say(L.more,C.goal-popped):L.tip,cx,top+144,17,win&&!newBest?'#5b9fae':'#ff7a1f',0,0,pw-40);
-  if(day){i=left();if(S.dn!==day)i=0;
+  if(quiz)txt(win?(quiz===QZ.length?say(L.qEnd,qOk.filter(Boolean).length):say(L.qYes,qPick)):say(L.qNo,qPick),cx,top+144,17,win?'#5b9fae':'#ff7a1f',0,0,pw-40);
+  else txt(win?(newBest?say(L.newBest,popped):say(L.was,C.goal)):near?say(L.more,C.goal-popped):L.tip,cx,top+144,17,win&&!newBest?'#5b9fae':'#ff7a1f',0,0,pw-40);
+  if(quiz){q=quiz<QZ.length;
+    if(win){if(q){button('next',cx,top+192,pw-50,58,L.qNext,true,function(){beginQ(quiz+1);});button('home',cx,top+262,190,46,L.dayEnd,false,toTitle);}
+      else{button('play',cx,top+192,pw-50,58,L.qPlay,true,function(){begin(S.max);});button('again',cx,top+262,190,46,L.qFirst,false,function(){beginQ(1);});}}
+    else{button('again',cx,top+192,pw-50,58,L.qAgain,true,function(){beginQ(quiz,true);});button('next',cx,top+262,190,46,q?L.qNext:L.dayEnd,false,q?function(){beginQ(quiz+1);}:toTitle);}}
+  else if(day){i=left();if(S.dn!==day)i=0;
     if(i>0){button('again',cx,top+192,pw-50,58,say(L.dayAgain,i),true,beginDay);button('home',cx,top+262,190,46,L.dayEnd,false,toTitle);}
     else{txt((S.sk>1?say(L.streak,S.sk)+' ':'')+L.dayShut,cx,top+186,21,'#ff3f7e',0,0,pw-40);button('home',cx,top+242,pw-50,58,L.dayEnd,true,toTitle);}}
   else if(win){button('next',cx,top+192,pw-50,58,L.next,true,function(){begin(level+1);});button('again',cx-69,top+262,128,46,L.again,false,function(){begin(level);});button('pick',cx+69,top+262,128,46,L.levels,false,toPick);}
@@ -522,7 +552,7 @@ function drawResult(){
 /* 첫 화면과 판 고르기 */
 var deco=[], page=0;
 function initDeco(){deco=[['norm',26,.13,.09,0],['big',36,.88,0,0],['bolt',25,.86,.13,0],['twin',25,.12,0,0],['rain',30,.24,.87,0],['norm',25,.8,.88,1],['norm',21,.52,.9,3],['norm',20,.5,.09,2]].map(function(a){var j=mk(a[0],a[1],0,0);j.r0=a[1];j.bx=a[2];j.by2=a[3];j.ci=a[4];return j;});}
-function clearPlay(){phase='menu';J=[];waves=[];hits=[];parts=[];rings=[];tags=[];blots=[];zaps=[];slow=0;}
+function clearPlay(){if(quiz){J=[];quiz=0;resize();}phase='menu';J=[];waves=[];hits=[];parts=[];rings=[];tags=[];blots=[];zaps=[];slow=0;}
 function toTitle(){clearPlay();view='title';menuT=0;}
 function toPick(){clearPlay();view='pick';page=Math.floor((Math.min(level,S.max)-1)/30);}
 function drawTitle(h){
@@ -533,8 +563,9 @@ function drawTitle(h){
   g.save();g.translate(cx,y+48);g.rotate(-.05);g.scale(pk,pk);txt(L.logo[1],0,0,108,'#ffe14f','#ff5c8d',24,W-60);g.restore();
   txt(L.sub,cx,y+142,19,INK,'rgba(255,255,255,.8)',5,W-40);
   button('start',cx,sy,250,66,S.max>1?say(L.cont,S.max):L.start,true,function(){begin(S.max);});
-  button('day',cx-79,sy+80,150,52,left()>0?L.day:L.dayShut,false,beginDay);
-  button('pick',cx+79,sy+80,150,52,L.pick,false,function(){level=S.max;toPick();});
+  button('day',cx-118,sy+80,112,52,left()>0?L.day:L.dayShut,false,beginDay);
+  button('quiz',cx,sy+80,112,52,L.quiz,false,function(){beginQ(1);});
+  button('pick',cx+118,sy+80,112,52,L.pick,false,function(){level=S.max;toPick();});
   i=left();j=S.dn===today()?S.db:0;p=new Date();q=1440-p.getHours()*60-p.getMinutes();
   txt((S.sk>1&&S.sd>=today()-1?say(L.streak,S.sk)+' ':'')+(i===TRY?say(L.dayLeft,i):i?say(L.dayBest,j,i):say(L.dayDone,j,say(L.hm,Math.floor(q/60),q%60))),cx,sy+124,16,INK,'rgba(255,255,255,.8)',5,W-30);
 }
@@ -561,7 +592,8 @@ function draw(h){
   if(flash>0){g.fillStyle='rgba(255,255,255,'+Math.min(.6,flash)+')';g.fillRect(0,0,W,H);}
   if(slow>0){g.globalAlpha=Math.min(1,slow*2)*.55;g.lineWidth=4;for(i=0;i<6;i++){g.strokeStyle=RB[i];rr(3+i*4,3+i*4,W-6-i*8,H-6-i*8,26);g.stroke();}g.globalAlpha=1;}
   drawHud();
-  if(phase==='wait'&&day){if(clock<7)tipBar(L.dayTip);}
+  if(quiz){if(phase!=='result')drawQ();if(phase==='wait')tipBar(L.qWait);else if(phase==='ask')tipBar(L.qAsk);}
+  else if(phase==='wait'&&day){if(clock<7)tipBar(L.dayTip);}
   else if(phase==='wait'){k=NEWAT[level];if(k)tipBar(L.kind[k],k);else if(L['hint'+level])tipBar(L['hint'+level]);}
   if(phase==='result'){btns=[];drawResult();iconBtn('snd',W-34,34,mute,icSnd);while(starSaid<stars&&resT>.34+starSaid*.24)SFX.star(starSaid++);}else starSaid=0;
 }
@@ -573,7 +605,8 @@ function frame(now){
   dt=clamp(dt,0,.05);h=dt;
   if(slow>0){slow-=dt;h=dt*(slow>.3?.34:slow>0?lerp(1,.34,slow/.3):1);}
   T+=h;menuT+=dt;if(phase==='result')resT+=dt;
-  if(view==='play'){n=Math.max(1,Math.ceil(h/STEP-.05));for(i=0;i<n;i++)step(h/n);faces(h);}
+  if(view==='play'&&quiz){qAcc+=h;while(qAcc>=STEP-1e-9&&phase!=='ask'){qAcc-=STEP;step(STEP);if(phase==='wait'&&++qStep>=QZ[quiz-1][2]){phase='ask';qAcc=0;SFX.star(2);}}faces(h);}
+  else if(view==='play'){n=Math.max(1,Math.ceil(h/STEP-.05));for(i=0;i<n;i++)step(h/n);faces(h);}
   music();stepSea(h);stepFx(h);draw(dt);
   if(!raf)raf=requestAnimationFrame(frame);
 }
@@ -590,7 +623,7 @@ cv.addEventListener('pointerdown',function(e){
   if(e.isPrimary===false||e.button>0)return;e.preventDefault();wake();try{cv.focus({preventScroll:true});}catch(x){}
   var p=at(e),b=find(p);press=null;
   if(b){if(phase!=='result'||resT>.3)press={id:b.id};return;}
-  if(phase==='wait'&&p.y>FY0-22)doTap(p.x,p.y);
+  if(phase==='wait'&&!quiz&&p.y>FY0-22)doTap(p.x,p.y);
 });
 cv.addEventListener('pointermove',function(e){hover=e.pointerType==='mouse'?at(e):null;if(hover&&(hover.y<FY0-14||hover.y>FY1+14))hover=null;});
 cv.addEventListener('pointerleave',function(){hover=null;});
@@ -600,18 +633,20 @@ cv.addEventListener('contextmenu',function(e){e.preventDefault();});
 window.addEventListener('keydown',function(e){
   if(e.repeat)return;
   if(e.key==='m'||e.key==='M'){wake();mute();}
-  else if(e.key==='Escape'){if(view==='play'&&!day)toPick();else toTitle();}
+  else if(quiz&&phase==='ask'&&/^[123]$/.test(e.key)){wake();pickQ(+e.key);}
+  else if(e.key==='Escape'){if(view==='play'&&!day&&!quiz)toPick();else toTitle();}
   else if((e.key==='Enter'||e.key===' ')&&(phase==='menu'||phase==='result'&&resT>.3)){var b=btns.filter(function(b){return b.main;})[0];if(b){e.preventDefault();wake();SFX.btn();b.fn();}}
 });
 window.addEventListener('resize',resize);
 
 /* ───────── 시험과 촬영용 ───────── */
 window.__game={
-  state:function(){return {phase:phase,level:level,goal:C.goal,total:C.total,day:day?md(day):'',popped:popped,win:win,stars:stars,W:W,H:H};},
+  state:function(){return {phase:phase,level:level,goal:C.goal,total:C.total,day:day?md(day):'',popped:popped,quiz:quiz,pick:qPick,win:win,stars:stars,W:W,H:H};},
   jellies:function(){return J.filter(function(j){return !j.dead;}).map(function(j){return {x:j.x,y:j.y,r:j.r,kind:j.kind,hp:j.hp};});},
   start:function(n){begin(n===undefined?S.max:n);},
   startDay:function(n){if(n){S.dt=0;S.dn=0;begin(0,n);}else beginDay();},
   today:today,
+  quiz:beginQ,
   tap:function(x,y){return doTap(x,y);},
   layout:function(){return {W:W,H:H,SC:SC,reach:REACH,btns:btns.map(function(b){return {id:b.id,x:b.x*SC,y:b.y*SC,w:b.w*SC,h:b.h*SC};})};},
   view:function(v){if(v==='pick')toPick();else toTitle();},
@@ -620,8 +655,10 @@ window.__game={
   tune:function(sec){var x=new OfflineAudioContext(1,Math.ceil(44100*sec),44100),v=x.createGain(),hp=x.createBiquadFilter();hp.type='highpass';hp.frequency.value=420;v.gain.value=.65;v.connect(hp);hp.connect(x.destination);for(var n=0;n*BEAT<sec;n++)beatAt(x,v,n,n*BEAT);return x.startRendering().then(function(b){return b.getChannelData(0);});},
   save:function(){return JSON.parse(JSON.stringify(S));}
 };
-initDeco();resize();initSea();go();
+initDeco();resize();initSea();
+(function(){var m=/[?&]q=([1-5])\b/.exec(location.search);if(m)beginQ(+m[1]);})();
+go();
 })();
 </script>
-<!--share--><script>window.gameResult=function(){var s=__game.state();return s.phase==='result'?'I popped '+s.popped+' of '+s.total+' jellies with one tap on '+(s.day?'the '+s.day+' daily level':'level '+s.level)+' of One Tap Pop. Can you beat me?':'';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/one-pop-en.html" data-title="One Tap Pop" data-more="space-cat-en.html"></script><!--/share--><script src="/seller-tools/visit.js" defer></script></body>
+<!--share--><script>window.gameResult=function(){var s=__game.state();return s.phase==='result'?'I popped '+s.popped+' of '+s.total+' jellies with one tap on '+(s.quiz?'puzzle '+s.quiz:s.day?'the '+s.day+' daily level':'level '+s.level)+' of One Tap Pop. Can you beat me?':'';};</script><script src="more.js" data-url="https://b-lavel.github.io/seller-tools/games/one-pop-en.html" data-title="One Tap Pop" data-more="space-cat-en.html"></script><!--/share--><script src="/seller-tools/visit.js" defer></script></body>
 </html>
