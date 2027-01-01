@@ -311,7 +311,15 @@ function render(ts){const d=fit.d*Z;let sx=0,sy=0;if(shake>0){sx=rnd(-1,1)*shake
  g.setTransform(fit.d,0,0,fit.d,0,0);for(const f of S.F){const x=(f.x-S.x)*Z,y=(f.y-S.y)*Z;if(Math.abs(x)>W/2-20||Math.abs(y)>H/2-30){const a=Math.atan2(y,x),q=Math.min((W/2-34)/Math.max(.01,Math.abs(Math.cos(a))),(H/2-64)/Math.max(.01,Math.abs(Math.sin(a))));g.save();g.translate(W/2+Math.cos(a)*q,H/2+Math.sin(a)*q);g.rotate(a);g.fillStyle='#ffe26e';g.beginPath();g.moveTo(16,0);g.lineTo(-9,11);g.lineTo(-9,-11);g.fill();g.restore()}}
  if(S.hurt>0||S.hp/S.mhp<.3&&phase==='play'){const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.65);v.addColorStop(0,'rgba(255,30,50,0)');v.addColorStop(1,`rgba(255,30,50,${Math.max(S.hurt*2,.28+.1*Math.sin(ts/160))})`);g.fillStyle=v;g.fillRect(0,0,W,H)}
  if(S.double>0){g.strokeStyle='rgba(255,220,80,.75)';g.lineWidth=7;g.strokeRect(4,4,W-8,H-8)}
+ moveHint(ts);
  if(inp.touch){g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.arc(inp.touch.x,inp.touch.y,46,0,TAU);g.fill();const m=hyp(inp.tx,inp.ty)||1,q=Math.min(m,40);g.fillStyle='rgba(255,255,255,.38)';g.beginPath();g.arc(inp.touch.x+inp.tx/m*q,inp.touch.y+inp.ty/m*q,20,0,TAU);g.fill()}}
+const FING=matchMedia('(pointer:coarse)').matches;
+function moveHint(ts){if(phase!=='play'||S.mvd)return;const v=dir();if(v[0]||v[1]){S.mvd=1;return}if(S.t<1.5)return;
+ const c=ts/1000%3.2/3.2,a=Math.sin(c*TAU),low=H<480,x=low?W*.24:W/2,y=low?H*.5:H/2+Math.min(H*.2,150),ty=low?y+80:y-64,d=a*34;g.save();g.globalAlpha=Math.min(1,(S.t-1.5)/.4);
+ g.fillStyle='rgba(20,22,46,.55)';g.beginPath();g.arc(x,y,48,0,TAU);g.fill();g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();
+ g.fillStyle='#fff';for(const q of[-1,1]){g.beginPath();g.moveTo(x+q*74,y);g.lineTo(x+q*60,y-10);g.lineTo(x+q*60,y+10);g.fill()}
+ g.fillStyle='#5dff9b';g.beginPath();g.arc(x+d,y,21,0,TAU);g.fill();g.stroke();
+ g.textAlign='center';g.font='900 21px "Malgun Gothic",sans-serif';g.lineWidth=5;g.strokeStyle='#14162e';g.fillStyle='#fff';const m=FING?'Drag to move':'Move with the mouse or arrow keys';g.strokeText(m,x,ty);g.fillText(m,x,ty);g.restore()}
 let last=0;function slow(q){if(phase!=='play'||q>400){QN=QT=0;return}QT+=q;if(++QN<40)return;const v=QT/QN;QN=QT=0;if(v>40&&fit.d>1.1){DQ=fit.d>1.5?1.5:1.1;fit()}}
 /* 첫 화면 시범: 뒤에서 게임이 저절로 돈다. SIM을 켜고 한 걸음씩 가므로 소리, 말, 기록이 나오지 않는다 */
 let DT=0;const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
