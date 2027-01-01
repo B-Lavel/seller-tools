@@ -19,12 +19,12 @@ table{border-collapse:collapse;width:100%;background:#fff;border:1px solid #dfe5
 .warn{color:#9a2a1c;font-weight:700;margin:12px 0 0}.more p,.more li{max-width:62ch;color:#35413b}
 .gm{display:flex;gap:14px;align-items:center;margin:26px 0 0;padding:10px;border:1px solid #dfe5e2;border-radius:12px;background:#fff;color:inherit;text-decoration:none;max-width:520px}.gm img{width:104px;height:auto;border-radius:8px;flex:none}.gm b{display:block;color:#1f7a4d}.gm span{font-size:15px;color:#35413b}
 @media(max-width:720px){.yr{gap:6px}.yr button{flex:1;padding:8px 4px;font-size:14px;white-space:nowrap}main{padding:22px 16px}h1{font-size:24px}.two{grid-template-columns:minmax(0,1fr);gap:8px}}
-</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
+.days input.eg{color:#6a766f;font-style:italic}</style></head><body><main><p class="back"><a href="index.html?lang=ko">무료 도구 모음</a></p>
 <h1>알바 주휴수당 계산기</h1>
 <p class="sub">시급과 근무 시간만 넣으세요. 적은 내용은 인터넷으로 보내지 않습니다.</p>
 <div class="two"><form onsubmit="return false" autocomplete="off">
 <fieldset><label for="pay">시급 (원)</label><input id="pay" inputmode="numeric" maxlength="9"><div class="bt yr"><button type="button" data-y="2026">2026년 최저 10,320원</button><button type="button" data-y="2027">2027년 최저 10,700원</button></div></fieldset>
-<fieldset><legend>요일별 근무 시간</legend><div class="days" id="days"></div>
+<fieldset><legend>요일별 근무 시간</legend><div class="days" id="days"></div><p class="hint" id="egn">회색 숫자는 예시입니다. 내 시간을 적으면 지워집니다.</p>
 <div class="bt"><button type="button" data-p="0,0,0,0,0,8,8">주말 8시간</button><button type="button" data-p="5,5,5,0,0,0,0">주 3일 5시간</button><button type="button" data-p="8,8,8,8,8,0,0">주 5일 8시간</button></div>
 <p class="hint">쉬는 시간은 빼고, 계약할 때 정한 시간을 적어 주세요. 6시간 30분은 6.5입니다.</p></fieldset></form>
 <div aria-live="polite"><b>1주 주휴수당</b><div id="big"></div><p id="why"></p>
@@ -60,5 +60,8 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>set(b.dataset.p.s
 document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{$('pay').value=MIN[b.dataset.y].toLocaleString('ko-KR');show()});
 document.querySelector('form').addEventListener('input',show);
 $('pay').value=(MIN[new Date().getFullYear()]||MIN[2027]).toLocaleString('ko-KR');set([5,5,5,5,0,0,0]);
+/* 처음 시간은 예시(회색). 한 칸이라도 직접 적으면 나머지 예시는 지운다. 주말만 적었는데 예시 20시간이 더해지지 않게 */
+let eg=true;const dd=D.map((_,i)=>$('d'+i)),plain=()=>{eg=false;dd.forEach(e=>e.classList.remove('eg'));$('egn').hidden=true};dd.forEach(e=>{if(e.value)e.classList.add('eg');e.addEventListener('focus',()=>setTimeout(()=>e.select(),0));e.addEventListener('input',()=>{if(eg){plain();dd.forEach(x=>{if(x!==e)x.value=''})}})});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',plain));
 </script><script src="/seller-tools/visit.js" defer></script><p id="pvl"><a href="https://b-lavel.github.io/privacy.html">개인정보 안내</a></p><style>#pvl{clear:both;width:100%;text-align:center;margin:20px 0 8px;font-size:15px}#pvl a{display:inline-block;padding:12px 16px;color:inherit}@media print{#pvl{display:none!important}}</style>
 </body></html>
