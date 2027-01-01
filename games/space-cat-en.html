@@ -1107,6 +1107,11 @@ window.__game={
   press:setPress
 };
 
+/* 첫 화면에서만 보이는 공략 글 단추(새 창). 영어 글은 아직 없어 한국어판만 */
+if(LANG==='ko')(function(){var a=document.createElement('a');a.id='gl';a.href='https://b-lavel.github.io/space-cat-guide.html';a.target='_blank';a.rel='noopener';a.textContent='잘하는 법';
+  a.style.cssText='position:fixed;z-index:5;transform:translateX(-50%);padding:9px 14px;border-radius:14px;white-space:nowrap;font:700 15px/20px "Malgun Gothic","Apple SD Gothic Neo",sans-serif;text-decoration:none;background:rgba(255,255,255,.16);color:#fff';document.body.appendChild(a);
+  ['keydown','pointerdown','pointerup','touchstart'].forEach(function(k){a.addEventListener(k,function(e){e.stopPropagation();});});
+  setInterval(function(){var on=phase==='menu'&&!closet;a.style.display=on?'':'none';if(on){var r=cv.getBoundingClientRect();var side=r.width>r.height*0.62;a.style.transform=side?'none':'translateX(-50%)';a.style.left=side?r.left+12+'px':r.left+r.width/2+'px';a.style.top=side?r.top+12+'px':r.top+Math.max(4,36*r.width/W-19)+'px';}},120);})();
 fit();buildStars();
 requestAnimationFrame(frame);
 })();
