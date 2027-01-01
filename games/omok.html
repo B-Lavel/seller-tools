@@ -10,7 +10,7 @@ header,#lv,#day,#ctl,#end{width:min(100%,560px)}header{display:flex;align-items:
 </style><!--og--><meta property="og:type" content="website"><meta property="og:title" content="오목 AI 대결"><meta property="og:description" content="AI와 두는 무료 오목. 쉬움부터 최강까지, 어디까지 이길 수 있나요?"><meta property="og:image" content="https://b-lavel.github.io/seller-tools/games/img/og-omok.jpg"><meta property="og:url" content="https://b-lavel.github.io/seller-tools/games/omok.html"><!--/og--></head><body><header><h1>오목 AI 대결</h1><span id="rec"></span></header><div id="lv" role="group" aria-label="AI 실력"></div><button id="day">오늘의 한 수</button><p id="msg" role="status"></p><canvas id="c" tabindex="0" aria-label="오목판. 화살표로 옮기고 엔터로 둡니다"></canvas>
 <div id="ctl"><button id="put" hidden>여기에 두기</button><button id="undo">무르기</button><button id="hint">힌트</button><button id="new">새 판</button><button id="side">흰 돌로</button></div>
 <details><summary>규칙</summary><ul><li>가로, 세로, 대각선으로 먼저 다섯 개를 이으면 이깁니다. 여섯 개도 이긴 것으로 칩니다.</li><li>검은 돌이 먼저 둡니다. 대신 검은 돌은 열린 3을 한 번에 두 개 만드는 자리(3-3)에 둘 수 없고, 그 자리에는 빨간 X가 나옵니다.</li><li>폰에서는 눌러서 자리를 고른 뒤 '여기에 두기'를 누릅니다.</li><li>오늘의 한 수는 날마다 바뀌는 문제입니다. 4를 이어 만들면 흰 돌은 막을 수밖에 없습니다. 끝까지 이기는 첫 수를 찾아보세요.</li><li>무르기나 힌트를 쓴 판은 이겨도 전적에 넣지 않습니다.</li></ul></details>
-<p style="font-size:15px">AI(Claude)가 만든 게임입니다 · <a href="https://b-lavel.github.io/">다른 게임</a></p>
+<p style="font-size:15px">AI(Claude)가 만든 게임입니다<br><a href="https://b-lavel.github.io/omok-guide.html" target="_blank" rel="noopener">오목 이기는 법</a> · <a href="https://b-lavel.github.io/">다른 게임</a></p>
 <script>
 const BIAS=1,DEP=1; // 두뇌시험으로 고른 값(더 깊게 보면 오히려 약했다)
 // 오목 두뇌. 화면과 상관없이 돈다. 판 b: 225칸, 0 빈칸 1 검은 돌 2 흰 돌
