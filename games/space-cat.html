@@ -24,7 +24,7 @@ var STR={
   best:'최고 기록',how:'누르면 위로, 떼면 아래로',tap:'눌러서 시작',power:'무적!',shield:'방패!',saved:'살았다!',have:'방패가 한 번 막아 줘요',intro:['방패 방울을 먹어 봐요','움직이는 레이저!','UFO 조심!'],zone:['','해파리가 둥실둥실','빛 고리를 통과해요','혜성이 날아와요!'],ring:'통과!',near:'아슬아슬!',
   newBest:'새 기록!',crash:'쾅!',more:function(n){return n+'점만 더!'},score:'점수',dist:'거리',again:'다시 하기',paused:'잠깐 멈춤',resume:'누르면 계속',
   got:'모은 별',all:'전체',goals:'도전 목표',goalDone:'목표 달성!',today:'오늘: ',todayDone:'오늘의 도전 성공!',days:'{n}일째',cut:'한 판에 ',
-  closet:'가게',max:'다 키웠어요',up:'키우기',lv:{mag:'별 자석',shd:'방패',pow:'무적'},lvd:{mag:'가까운 별을 끌어와요',shd:'방패 방울이 더 자주 나와요',pow:'무지개 별 무적이 길어져요'},tabs:{up:'능력',fur:'털 무늬',hat:'장식',jet:'불꽃'},buy:'사기',on:'입는 중',wear:'입기',need:'별 {n}개 더 모아요',
+  closet:'가게',max:'다 키웠어요',up:'키우기',lv:{mag:'별 자석',shd:'방패',pow:'무적'},lvd:{mag:'가까운 별을 끌어와요',shd:'방패 방울이 더 자주 나와요',pow:'무적이 길어지고, 끝나면 방패도 줘요'},tabs:{up:'능력',fur:'털 무늬',hat:'장식',jet:'불꽃'},buy:'사기',on:'입는 중',wear:'입기',need:'별 {n}개 더 모아요',
   items:{cheese:'치즈',black:'검은 고양이',gray:'회색 줄무늬',calico:'삼색',none:'없음',flower:'꽃',beanie:'털모자',patch:'안대',crown:'왕관',fire:'주황',ice:'파랑',magic:'보라'},
   goal:{dist:'한 판에 {n}m 가기',stars:'한 판에 별 {n}개 모으기',near:'한 판에 "아슬아슬!" {n}번',rainbow:'한 판에 무지개 별 {n}개',combo:'별 {n}개 이어 먹기',smash:'한 판에 운석 {n}개 부수기',stage:'{s}까지 가기',score:'한 판에 {n}점 넘기',
    distAll:'모두 합쳐 {n}m 날기',starsAll:'모두 합쳐 별 {n}개',nearAll:'모두 합쳐 "아슬아슬!" {n}번'},goal1:{}},
@@ -33,7 +33,7 @@ var STR={
   best:'Best',how:'Hold to fly, let go to fall',tap:'Tap to start',power:'INVINCIBLE!',shield:'SHIELD!',saved:'SAVED!',have:'Shield: one free hit!',intro:['Grab the shield bubble','Moving lasers!','Watch out: UFOs!'],zone:['','Drifting jellyfish','Fly through the rings','Comets incoming!'],ring:'THROUGH!',near:'SO CLOSE!',
   newBest:'New best!',crash:'Crash!',more:function(n){return 'Just '+n+' more!'},score:'Score',dist:'Distance',again:'Play again',paused:'Paused',resume:'Tap to go on',
   got:'Stars',all:'Total',goals:'Goals',goalDone:'Goal done!',today:'Today: ',todayDone:'Daily challenge done!',days:'Day {n}',cut:' in a run',
-  closet:'Shop',max:'All maxed out',up:'Upgrade',lv:{mag:'Magnet',shd:'Shield',pow:'Rainbow'},lvd:{mag:'Pulls in nearby stars',shd:'Shield bubbles come more often',pow:'Rainbow power lasts longer'},tabs:{up:'Power',fur:'Fur',hat:'Extras',jet:'Flame'},buy:'Buy',on:'Wearing',wear:'Wear',need:'{n} more stars to go',
+  closet:'Shop',max:'All maxed out',up:'Upgrade',lv:{mag:'Magnet',shd:'Shield',pow:'Rainbow'},lvd:{mag:'Pulls in nearby stars',shd:'Shield bubbles come more often',pow:'Longer power, then a free shield'},tabs:{up:'Power',fur:'Fur',hat:'Extras',jet:'Flame'},buy:'Buy',on:'Wearing',wear:'Wear',need:'{n} more stars to go',
   items:{cheese:'Ginger',black:'Black',gray:'Gray tabby',calico:'Calico',none:'None',flower:'Flower',beanie:'Beanie',patch:'Eye patch',crown:'Crown',fire:'Orange',ice:'Blue',magic:'Purple'},
   goal:{dist:'Fly {n}m in a run',stars:'Get {n} stars in a run',near:'{n} close calls in a run',rainbow:'{n} rainbows in a run',combo:'{n} stars in a row',smash:'Smash {n} rocks in a run',stage:'Reach the {s}',score:'Score {n} in a run',
    distAll:'Fly {n}m in total',starsAll:'Get {n} stars in total',nearAll:'{n} close calls in total'},goal1:{near:'Get a close call',rainbow:'Catch a rainbow star'}}
@@ -62,7 +62,7 @@ var SHOP={
 };
 SHOP.up=[['mag',0],['shd',0],['pow',0]];                       // 능력: 옷과 달리 단계로 산다
 var KINDS=['fur','hat','jet'], TABS=['up'].concat(KINDS), UPC=[60,180,400];
-var UPV={mag:[0,85,115,150],shd:[300,230,175,125],pow:[5,6,7,8.5]};
+var UPV={mag:[0,85,115,150],shd:[300,175,125,90],pow:[5,6,7,8.5],often:[1,0.8,0.7,0.6],rest:[0,170,160,150]};
 function lv(id){return S.up[id]||0;}
 function upv(id){return UPV[id][lv(id)];}
 function full(k,id){return k==='up'?lv(id)>=UPC.length:has(k,id);}
@@ -323,7 +323,7 @@ var easyT=10; // 쉬운 구간(초)
 function start(){
   audioOn(); closet=false; phase='play'; paused=false; playT=0; overT=0; dist=0; bonus=0; mult=1; combo=0; power=0; grace=0; boost=1; speed=180;
   newBest=false;
-  cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150; shield=best<400?1:0; easyT=best<400?16:10; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
+  cat.y=H*0.45; cat.vy=-120; cat.rot=0; cat.spin=0; obs=[]; stars=[]; pops=[]; parts=[]; lastC=cat.y; lastRight=cat.x+322; nextRainbow=150*UPV.often[lv('pow')]; shield=best<400?1:0; easyT=best<400?16:10; nextShield=-1; introN=0; force=''; shake=0; flash=0; hitStop=0;
   nearT=9; multT=9; banner=0; bannerN=''; ringN=0; setStage(0); sfx.start();
   run={stars:0,near:0,rainbow:0,smash:0,combo:0,prize:0}; toasts=[];
   runGoals=S.slots.map(function(q){return {q:JSON.parse(JSON.stringify(q)),done:false};});runGoals.push(dailyRow());
@@ -372,13 +372,13 @@ function spawn(){
   obs.push(o);
   // 별: 앞 길에서 다음 길로 이어지는 부드러운 줄
   var x0=lastRight+34, x1=x+w/2, n=Math.max(3,Math.round((x1-x0)/72)), gid=++groupId;
-  var rainbow=dist>nextRainbow, bub=!rainbow&&!shield&&dist>nextShield, ri=Math.floor(n/2);
+  var rainbow=dist>nextRainbow&&(power<=0||!lv('pow')), bub=!rainbow&&!shield&&dist>nextShield, ri=Math.floor(n/2);
   if(Math.random()<0.88||rainbow||bub){
     for(var i=0;i<n;i++){
       var u=i/(n-1), rb=rainbow&&i===ri, sh=bub&&i===ri;
       stars.push({x:lerp(x0,x1,u),y:lerp(lastC,c,smooth(u)),g:gid,rb:rb,sh:sh,ph:rnd(0,TAU),r:rb||sh?24:15});
     }
-    if(rainbow)nextRainbow=dist+rnd(330,430);
+    if(rainbow)nextRainbow=dist+rnd(330,430)*UPV.often[lv('pow')];   // 무적을 키우면 무지개 별도 더 자주
     if(bub)nextShield=dist+upv('shd')*rnd(0.87,1.13);
   }
   lastC=c; lastRight=x+w;
@@ -444,7 +444,7 @@ function step(dt){
     cat.vy+=900*dt;cat.y+=cat.vy*dt;cat.rot+=cat.spin*dt;
   }else{
     playT+=dt;
-    if(power>0){power-=dt;if(power<=0){power=0;grace=0.8;}}else if(grace>0)grace=Math.max(0,grace-dt);
+    if(power>0){power-=dt;if(power<=0){power=0;grace=0.8;nextRainbow=Math.max(nextRainbow,dist+UPV.rest[lv('pow')]);if(lv('pow')&&!shield){shield=1;pop(L.shield,cat.x+50,cat.y-54,40,'#9df0ff');sfx.shield();}}}else if(grace>0)grace=Math.max(0,grace-dt);
     boost+=((power>0?1.4:1)-boost)*Math.min(1,dt*4);
     speed=baseSpeed()*boost;sp=speed;
     dist+=sp*dt/PXM;
