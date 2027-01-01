@@ -37,5 +37,9 @@ var on=function(){if(!held||cd)return;cd=3;away.style.fontSize='96px';away.textC
 away.addEventListener('click',on);['pointerdown','pointerup'].forEach(function(k){away.addEventListener(k,function(e){e.stopPropagation()})});
 addEventListener('keydown',function(e){if(!held)return;e.stopImmediatePropagation();if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)on()}},true);
 document.addEventListener('visibilitychange',function(){if(document.hidden&&(held||playing()))hold();else if(held)try{away.focus({preventScroll:true})}catch(e){}})}
+// 아이폰은 전화가 오면 소리가 'interrupted'(끊김)가 된다. 게임마다 'suspended'만 살피므로, 한 번 나던 소리가 끊겼으면 돌아와서 누를 때 여기서 되살린다. 불꽃놀이는 소리를 끌 때 일부러 멈추므로 뺀다.
+if(id0!=='fireworks'&&window.Proxy){var acs=[];['AudioContext','webkitAudioContext'].forEach(function(k){var C=window[k];if(C)window[k]=new Proxy(C,{construct:function(t,a){var c=Reflect.construct(t,a);acs.push({c:c,was:false});try{c.addEventListener('statechange',function(){acs.forEach(function(o){if(o.c===c&&c.state==='running')o.was=true})})}catch(e){}return c}})});
+var back=function(){if(!document.hidden)acs.forEach(function(o){if(o.c.state==='running')o.was=true;else if(o.was&&o.c.state!=='closed')try{var p=o.c.resume();p&&p.catch&&p.catch(function(){})}catch(e){}})};
+['pointerup','click','keydown'].forEach(function(k){addEventListener(k,back,true)});document.addEventListener('visibilitychange',back)}
 var since=0;setInterval(function(){var r='';try{r=window.gameResult();}catch(e){}if(r){text=r;if(!since){since=Date.now();aim()}d.hidden=Date.now()-since<900;}else{since=0;d.hidden=true;}versus(r)},200);
 })();
