@@ -336,7 +336,7 @@ function spawn(){
   var T=easy?rnd(1.9,2.1):lerp(1.65,1.2,k)*rnd(0.95,1.2);
   var gap=easy?rnd(285,315):lerp(245,178,k)*rnd(0.96,1.12);
   if(!easy){var ez=1-clamp((playT-easyT)/25,0,1);T+=0.3*ez;gap+=45*ez;}      // 10초 뒤부터 25초에 걸쳐 천천히 어려워진다
-  gap=Math.min(gap,(FB-FT)*0.5);
+  gap=Math.min(gap,(FB-FT)*0.6);      // 0.5였을 때는 짧은 화면에서 시작부터 틈이 좁았다(1-2)
   var x=lastRight+T*sp, z=Math.random(), kind;
   if(easy)kind=z<0.5?'rock1':z<0.75?'gate1':'gate';
   else kind=z<0.26?'gate':z<0.54?'rocks':z<0.68?'rock1':z<0.76?'gate1':z<0.88?(dist>INTRO[2]?'ufo':'rock1'):(dist>INTRO[1]?'move':'gate');
