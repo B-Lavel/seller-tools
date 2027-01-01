@@ -20,7 +20,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 button:active{transform:translateY(2px)}
 button:focus-visible{outline:3px solid #3f7d3a;outline-offset:2px}
 #menu{justify-content:space-between;padding:9% 16px 11%;pointer-events:none}
-#menu button{pointer-events:auto}
+#menu button,#gl{pointer-events:auto}
+#gl{position:absolute;left:10px;top:10px;padding:11px 15px;border-radius:99px;background:#fffaf0e6;color:#5a3b2e;font-weight:800;font-size:15px;line-height:20px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 #5a3b2e33}#gl:focus-visible{outline:3px solid #3f7d3a;outline-offset:2px}
 h1{margin:0;font-weight:900;font-size:calc(66*var(--u));line-height:1.02;letter-spacing:-.03em;text-align:center;color:#ff7259;text-shadow:0 0 1px #fff,3px 0 0 #fff,-3px 0 0 #fff,0 3px 0 #fff,0 -3px 0 #fff,3px 3px 0 #fff,-3px 3px 0 #fff,3px -3px 0 #fff,-3px -3px 0 #fff,0 8px 0 #c98a4a66}
 h1 span{display:inline-block}
 h1 .b{color:#5f9f3f}
@@ -71,7 +72,7 @@ h1 .b{color:#5f9f3f}
 <body>
 <div id="g">
 <canvas id="c" tabindex="0"></canvas>
-<section class="scr" id="menu"><div class="col" style="gap:0"><h1 id="logo"></h1><p id="tag"></p></div><div class="col"><div class="day" id="day"></div><div id="btns"><button class="big" id="bStart"></button><button class="big sub" id="bDex"></button></div></div></section>
+<section class="scr" id="menu"><!--ko--><a id="gl" href="https://b-lavel.github.io/gulp-blob-guide.html" target="_blank" rel="noopener">잘하는 법</a><!--/ko--><div class="col" style="gap:0"><h1 id="logo"></h1><p id="tag"></p></div><div class="col"><div class="day" id="day"></div><div id="btns"><button class="big" id="bStart"></button><button class="big sub" id="bDex"></button></div></div></section>
 <button id="snd" hidden></button>
 <section class="scr" id="over" hidden><div class="card"><div id="oLine"></div><div id="oCmp"></div><div id="oBest"></div><div id="oItems"></div><div id="oDay"></div><div id="oDex"></div><div class="row"><button class="big" id="bAgain"></button><button class="big sub" id="bDex2"></button></div></div></section>
 <section class="scr" id="dex" hidden><div id="dexHead"><span id="dexT"></span><i id="dexN"></i><button id="dexX">✕</button></div><div id="dexB"></div><div id="pop" hidden></div></section>
