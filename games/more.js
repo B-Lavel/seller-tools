@@ -23,5 +23,9 @@ b.onclick=async function(){if(busy)return;busy=true;var t=text,n=V?num():0,to=ur
   if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:title,text:t,url:to});return;}catch(e){if(e&&e.name==='AbortError')return;}}
   try{await navigator.clipboard.writeText(t+'\n'+to);b.textContent=T.c;}catch(e){b.textContent=T.f;}
   setTimeout(function(){b.textContent=T.s;},2200);}finally{busy=false;}};
+// 끝나는 순간에도 화면을 계속 누르고 있으면 '다시 하기'가 눌려 점수를 못 본다. 끝난 뒤 0.7초 동안은 누르기를 받지 않는다.
+var endAt=0,skip=false;function ended(){var r='';try{r=window.gameResult()}catch(e){}if(!r)endAt=0;else if(!endAt)endAt=Date.now();return r}
+['pointerdown','click','keydown'].forEach(function(k){addEventListener(k,function(e){if(!e.isTrusted||k==='keydown'&&e.key!==' '&&e.key!=='Enter')return;var early=!!ended()&&Date.now()-endAt<700;if(k==='pointerdown')skip=early;if(early||k==='click'&&skip&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)});
+setInterval(ended,60);
 var since=0;setInterval(function(){var r='';try{r=window.gameResult();}catch(e){}if(r){text=r;if(!since){since=Date.now();aim()}d.hidden=Date.now()-since<900;}else{since=0;d.hidden=true;}versus(r)},200);
 })();
