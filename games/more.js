@@ -27,5 +27,15 @@ b.onclick=async function(){if(busy)return;busy=true;var t=text,n=V?num():0,to=ur
 var endAt=0,skip=false;function ended(){var r='';try{r=window.gameResult()}catch(e){}if(!r)endAt=0;else if(!endAt)endAt=Date.now();return r}
 ['pointerdown','click','keydown'].forEach(function(k){addEventListener(k,function(e){if(!e.isTrusted||k==='keydown'&&e.key!==' '&&e.key!=='Enter')return;var early=!!ended()&&Date.now()-endAt<700;if(k==='pointerdown')skip=early;if(early||k==='click'&&skip&&e.detail){e.stopImmediatePropagation();e.preventDefault()}},true)});
 setInterval(ended,60);
+// 멈춤 화면이 없는 게임: 하다가 전화나 다른 앱으로 화면을 벗어나면 멈추고, 돌아와서 누르면 셋을 센 뒤 이어 한다. 그림 그리기(requestAnimationFrame)를 붙잡아 두는 방식이다.
+if({runner:1,mole:1,maze:1,'ox-survival':1}[id0]){var raf=window.requestAnimationFrame,held=null,wait=[],cd=0,tm=0;
+window.requestAnimationFrame=function(f){if(held){wait.push(f);return 0}return raf.call(window,f)};
+var away=document.createElement('button');away.type='button';away.id='away';away.hidden=true;away.style.cssText='position:fixed;inset:0;z-index:12;width:100%;height:100%;border:0;border-radius:0;margin:0;padding:20px;background:rgba(20,16,52,.72);color:#fff;font:700 24px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;white-space:pre-line;cursor:pointer;touch-action:manipulation';document.body.appendChild(away);
+var playing=function(){try{return !/^(menu|intro|over|ready)$/.test(__game.state().phase)&&!window.gameResult()}catch(e){return false}};
+var hold=function(){clearInterval(tm);cd=0;held=true;away.style.fontSize='24px';away.textContent=en?'Paused\nTap to keep playing':'잠깐 멈췄어요\n누르면 이어서 해요';away.hidden=false};
+var on=function(){if(!held||cd)return;cd=3;away.style.fontSize='96px';away.textContent=3;tm=setInterval(function(){if(--cd>0){away.textContent=cd;return}clearInterval(tm);held=null;away.hidden=true;var w=wait;wait=[];w.forEach(function(f){raf.call(window,f)})},600)};
+away.addEventListener('click',on);['pointerdown','pointerup'].forEach(function(k){away.addEventListener(k,function(e){e.stopPropagation()})});
+addEventListener('keydown',function(e){if(!held)return;e.stopImmediatePropagation();if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)on()}},true);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&(held||playing()))hold();else if(held)try{away.focus({preventScroll:true})}catch(e){}})}
 var since=0;setInterval(function(){var r='';try{r=window.gameResult();}catch(e){}if(r){text=r;if(!since){since=Date.now();aim()}d.hidden=Date.now()-since<900;}else{since=0;d.hidden=true;}versus(r)},200);
 })();
