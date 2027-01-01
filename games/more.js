@@ -41,5 +41,12 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&(hel
 if(id0!=='fireworks'&&window.Proxy){var acs=[];['AudioContext','webkitAudioContext'].forEach(function(k){var C=window[k];if(C)window[k]=new Proxy(C,{construct:function(t,a){var c=Reflect.construct(t,a);acs.push({c:c,was:false});try{c.addEventListener('statechange',function(){acs.forEach(function(o){if(o.c===c&&c.state==='running')o.was=true})})}catch(e){}return c}})});
 var back=function(){if(!document.hidden)acs.forEach(function(o){if(o.c.state==='running')o.was=true;else if(o.was&&o.c.state!=='closed')try{var p=o.c.resume();p&&p.catch&&p.catch(function(){})}catch(e){}})};
 ['pointerup','click','keydown'].forEach(function(k){addEventListener(k,back,true)});document.addEventListener('visibilitychange',back)}
+// 화면을 끌어서 하는 게임: 폰 가장자리에서 끌면 '뒤로 가기'가 되어 하던 판이 날아간다. 하는 중의 첫 뒤로 가기는 게임만 멈추고, 한 번 더 하면 나간다. 하는 중이 아니면 바로 나간다.
+if({'dawn-store':1,'gulp-blob':1,maze:1,'moon-merge':1,'brick-neon':1,'brick-neon-2':1}[id0]&&history.pushState&&matchMedia('(pointer: coarse)').matches){
+var live=function(){var q='';try{q=__game.state().phase}catch(e){try{q=state}catch(x){}}return q==='play'||q==='pick'},mine=function(){return !!(history.state&&history.state.keep)};
+['pointerup','click'].forEach(function(k){addEventListener(k,function(){setTimeout(function(){if(live()&&!mine())try{history.pushState({keep:1},'')}catch(e){}},0)},true)});
+addEventListener('popstate',function(){if(mine())return;if(!live()){history.back();return}
+try{Object.defineProperty(document,'hidden',{configurable:true,get:function(){return true}});document.dispatchEvent(new Event('visibilitychange'))}finally{delete document.hidden}
+var n=document.createElement('div');n.setAttribute('role','status');n.textContent=en?'Go back once more to leave':'한 번 더 뒤로 가면 나가요';n.style.cssText='position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:13;width:max-content;max-width:90vw;padding:10px 18px;border-radius:22px;background:#ffdc4a;color:#1a1730;font:700 16px/1.3 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;pointer-events:none';document.body.appendChild(n);setTimeout(function(){n.remove()},2600)})}
 var since=0;setInterval(function(){var r='';try{r=window.gameResult();}catch(e){}if(r){text=r;if(!since){since=Date.now();aim()}d.hidden=Date.now()-since<900;}else{since=0;d.hidden=true;}versus(r)},200);
 })();
