@@ -104,9 +104,10 @@ const sndT={};function snd(k,f,d=.08,type='triangle',v=.08,gap=.05,to){if(mute||
 const jingle=(ns,st=.075,v=.07)=>ns.forEach((n,i)=>setTimeout(()=>snd('j'+i,n,.22,'triangle',v,0),i*st*1000));
 const SCALE=[523,587,659,784,880,1047,1175,1319,1568,1760,2093];
 /* ---------- 배경음: 220Hz 위의 가벼운 소리만, 마디마다 가락을 새로 짠다 ---------- */
-const MU={on:0,bar:0,next:0,g:null,last:4,mot:null},BAR=60/108*4,N0=[0,2,4,5,7,9,11],hz=d=>261.63*2**((N0[((d%7)+7)%7]+12*Math.floor(d/7))/12);
+const MU={on:0,bar:0,next:0,g:null,last:4,mot:null,sig:[]},BAR=60/108*4,N0=[0,2,4,5,7,9,11],hz=d=>261.63*2**((N0[((d%7)+7)%7]+12*Math.floor(d/7))/12);
 const PROG=[[3,4,2,5],[0,5,3,4],[3,2,1,4],[5,3,0,4],[1,4,0,5]],BOSSP=[[5,3,1,2],[5,1,3,2]];
-function barNotes(n,boss){const o=[],set=boss?BOSSP:PROG,pr=set[Math.floor(n/4)%set.length],ch=pr[n%4],dn=n%16>=8||boss,Q=BAR/16;
+function barNotes(n,boss){const l=MU.last,m=MU.mot;let b,k;for(let i=0;i<9;i++){MU.last=l;MU.mot=m;b=barTry(n,boss);k=b.map(q=>q[0].toFixed(2)+q[1].toFixed(0)).join();if(!MU.sig.includes(k))break}MU.sig.push(k);if(MU.sig.length>40)MU.sig.shift();return b}
+function barTry(n,boss){const o=[],set=boss?BOSSP:PROG,pr=set[Math.floor(n/4)%set.length],ch=pr[n%4],dn=n%16>=8||boss,Q=BAR/16;
  // 통통 튀는 화음: 마디마다 순서가 다름
  const ord=[[0,2,4,7,4,2],[0,4,2,6,4,7],[2,4,7,4,0,4],[0,2,6,4,2,7]][Math.random()*4|0],pos=boss?[0,2,4,6,8,10,12,14]:[0,3,6,8,11,14];pos.forEach((q,i)=>{if(Math.random()<.9)o.push([q*Q,hz(ch+ord[i%6]-(ch>3?7:0)),.34,'triangle',.03])});
  // 가락: 짧은 모양을 만들어 조금씩 바꿔 쓰고, 네 마디 중 한 마디는 쉰다
